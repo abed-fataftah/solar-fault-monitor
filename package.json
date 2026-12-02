@@ -1,0 +1,14 @@
+{
+  "name": "solar-fault-monitor",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.7",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @solar/server --filter @solar/web dev",
+    "build": "pnpm --filter @solar/server --filter @solar/web build",
+    "typecheck": "pnpm -r typecheck"
+  }
+}

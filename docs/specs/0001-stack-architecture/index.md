@@ -1,7 +1,7 @@
 # 0001. Stack and architecture for the solar panel fault monitor
 
 **Date**: 2026-12-02
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 

@@ -35,7 +35,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 ### 1. Stack & architecture
 Choose the online server and hosting, how push notifications reach the phone, the 3D library for the app, and how the web app gets installed to the home screen (needed for push, especially on iPhone).
 **Done when:** the choices are recorded in a spec, and an empty app and server run locally and deploy to a public HTTPS address.
-spec [0001](../specs/0001-stack-architecture/index.md)
+spec [0001](../specs/0001-stack-architecture/index.md) · code in `apps/`, `packages/shared/`, `firmware/`, `render.yaml`
 - [x] Decide the stack (spec): `/architect stack & architecture`
 - [ ] Scaffold from the decision: `/develop stack & architecture`
 - [ ] Verify it: `/check verify stack & architecture`

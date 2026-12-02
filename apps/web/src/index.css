@@ -1,0 +1,22 @@
+/* Placeholder styles. The design system comes with feature 4. */
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  background: #0b0f14;
+  color: #e6edf3;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+}
+
+main {
+  text-align: center;
+  padding-inline: 1rem;
+}
+
+[data-state='online'] { color: #3fb950; }
+[data-state='unreachable'] { color: #f85149; }
