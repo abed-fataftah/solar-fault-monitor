@@ -1,0 +1,354 @@
+import type { FaultDto } from '@solar/shared'
+import { useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { currentLocale } from '@/i18n'
+import { AppShell } from '../app-shell'
+import { Button } from '../button'
+import { CauseSheet } from '../cause-sheet'
+import { cn } from '../cn'
+import { FaultCard } from '../fault-card'
+import { icons } from '../icons'
+import { LanguageButton } from '../language-button'
+import { announce } from '../live-region'
+import { PanelThumb } from '../panel-thumb'
+import type { PanelPart } from '../fault-part'
+import { StatusBadge } from '../status-badge'
+import { Switch } from '../switch'
+import { TabBar } from '../tab-bar'
+import { Toast } from '../toast'
+import { ValueTile } from '../value-tile'
+import { isFramed } from './params'
+import * as sample from './samples'
+import { SHOWCASE_MARKER, showcaseStrings } from './strings'
+
+// Dev only (`pnpm dev`, path /ui): every component in every state, in both
+// directions. main.tsx imports this behind import.meta.env.DEV.
+
+const FRAMED = isFramed()
+
+const PARTS: readonly PanelPart[] = [
+  'junction_box',
+  'cells_shaded',
+  'cells_all',
+  'wiring',
+  'controller',
+]
+
+export function Showcase() {
+  useTranslation() // re-render on language change
+  const s = showcaseStrings[currentLocale()]
+  const [width, setWidth] = useState<'phone' | 'full'>('full')
+
+  return (
+    <AppShell
+      activeTab="live"
+      header={
+        <>
+          <StatusBadge kind="online" />
+          <LanguageButton />
+        </>
+      }
+    >
+      <div data-showcase={SHOWCASE_MARKER} className="flex flex-col gap-10 pt-2">
+        {!FRAMED && (
+          <div className="flex flex-col gap-3">
+            <h1 className="text-title font-medium">{s.title}</h1>
+            <p className="max-w-[65ch] text-body text-muted-foreground">{s.intro}</p>
+            <div role="group" aria-label={s.width} className="flex flex-wrap gap-2">
+              <Button
+                variant={width === 'phone' ? 'primary' : 'secondary'}
+                aria-pressed={width === 'phone'}
+                onClick={() => setWidth('phone')}
+              >
+                {s.phone}
+              </Button>
+              <Button
+                variant={width === 'full' ? 'primary' : 'secondary'}
+                aria-pressed={width === 'full'}
+                onClick={() => setWidth('full')}
+              >
+                {s.full}
+              </Button>
+            </div>
+          </div>
+        )}
+        {width === 'phone' && !FRAMED ? (
+          // Our own dev page on the same origin; it needs its scripts and modules.
+          // oxlint-disable-next-line react/iframe-missing-sandbox
+          <iframe
+            title={s.frameTitle}
+            src={`/ui?frame=1&lng=${currentLocale()}`}
+            className="mx-auto h-[844px] w-[390px] rounded-sheet border border-border"
+          />
+        ) : (
+          <Sections />
+        )}
+      </div>
+    </AppShell>
+  )
+}
+
+function Section({ title, children }: { readonly title: string; readonly children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-4">
+      <h2 className="text-card-title font-semibold">{title}</h2>
+      {children}
+    </section>
+  )
+}
+
+function State({ label, children }: { readonly label: string; readonly children: ReactNode }) {
+  return (
+    <div className="flex flex-col items-start gap-2">
+      {children}
+      <span className="text-micro text-subtle">{label}</span>
+    </div>
+  )
+}
+
+const FORCED_FOCUS = 'outline-2 outline-offset-2 outline-ring'
+
+function Sections() {
+  const { t } = useTranslation()
+  const s = showcaseStrings[currentLocale()]
+  const [alerts, setAlerts] = useState(false)
+  const [sheetFault, setSheetFault] = useState<FaultDto | null>(null)
+  const [sheetOpen, setSheetOpen] = useState(false)
+  const openSheet = (fault: FaultDto) => {
+    setSheetFault(fault)
+    setSheetOpen(true)
+  }
+  const [toast, setToast] = useState<string | null>(null)
+  const [arrived, setArrived] = useState<FaultDto | null>(null)
+
+  const showToast = (text: string) => {
+    setToast(null)
+    window.requestAnimationFrame(() => setToast(text))
+  }
+
+  const arrive = () => {
+    const now = new Date().toISOString()
+    setArrived({ ...sample.overheatOpen, id: Date.now(), detectedAt: now, openedAt: now })
+    announce(t('faults.overheat.title'))
+  }
+
+  const clear = () => {
+    if (arrived === null || arrived.clearedAt !== null) return
+    setArrived({ ...arrived, clearedAt: new Date().toISOString() })
+    announce(t('fault.backToNormal'))
+  }
+
+  return (
+    <>
+      <Section title={s.buttons}>
+        <div className="flex flex-wrap gap-4">
+          <State label={`${s.primary} · ${s.normal}`}>
+            <Button>{t('actions.showOn3d')}</Button>
+          </State>
+          <State label={s.hover}>
+            <Button className="bg-primary-hover">{t('actions.showOn3d')}</Button>
+          </State>
+          <State label={s.pressed}>
+            <Button className="bg-primary-pressed">{t('actions.showOn3d')}</Button>
+          </State>
+          <State label={s.focus}>
+            <Button className={FORCED_FOCUS}>{t('actions.showOn3d')}</Button>
+          </State>
+          <State label={s.disabled}>
+            <Button disabled>{t('actions.turnOnAlerts')}</Button>
+          </State>
+          <State label={`${s.secondary} · ${s.normal}`}>
+            <Button variant="secondary">{t('actions.allFaults')}</Button>
+          </State>
+          <State label={s.hover}>
+            <Button variant="secondary" className="bg-secondary-hover">
+              {t('actions.allFaults')}
+            </Button>
+          </State>
+          <State label={s.link}>
+            <Button asChild variant="secondary">
+              <a href="/history">
+                {t('actions.allFaults')}
+                <icons.showArrow aria-hidden="true" className="rtl:rotate-180" />
+              </a>
+            </Button>
+          </State>
+        </div>
+        <div className="max-w-(--layout-max-phone)">
+          <State label={s.block}>
+            <Button size="block">
+              {t('actions.showOn3d')}
+              <icons.showArrow aria-hidden="true" className="rtl:rotate-180" />
+            </Button>
+          </State>
+        </div>
+      </Section>
+
+      <Section title={s.topBar}>
+        <div className="flex flex-wrap items-start gap-3">
+          <State label={s.badges}>
+            <div className="flex flex-wrap gap-2.5">
+              <StatusBadge kind="online" />
+              <StatusBadge kind="connecting" />
+              <StatusBadge kind="offline" offlineSeconds={sample.OFFLINE_SECONDS} />
+              <StatusBadge kind="night" />
+              <StatusBadge kind="demo" />
+            </div>
+          </State>
+          <State label={s.language}>
+            <LanguageButton />
+          </State>
+        </div>
+        <div className="flex flex-wrap items-start gap-6">
+          <State label={alerts ? s.on : s.off}>
+            <Switch checked={alerts} onCheckedChange={setAlerts} label="alerts.label" />
+          </State>
+          <State label={s.on}>
+            <Switch checked onCheckedChange={() => undefined} label="alerts.label" />
+          </State>
+          <State label={s.focus}>
+            <div className="[&_[data-slot=switch]]:outline-2 [&_[data-slot=switch]]:outline-offset-2 [&_[data-slot=switch]]:outline-ring">
+              <Switch checked onCheckedChange={() => undefined} label="alerts.label" />
+            </div>
+          </State>
+        </div>
+      </Section>
+
+      <Section title={s.tiles}>
+        <div className="grid max-w-(--layout-max-phone) grid-cols-2 gap-3">
+          <ValueTile
+            metric="wattage"
+            unit="W"
+            value={sample.reading.wattageW}
+            state="normal"
+            hero
+          />
+          <ValueTile metric="voltage" unit="V" value={sample.reading.voltageV} state="normal" />
+          <ValueTile metric="current" unit="A" value={sample.reading.currentA} state="normal" />
+          <ValueTile metric="temperature" unit="°C" value={sample.reading.tempC} state="fault" />
+          <ValueTile metric="light" unit="%" value={24} state="fault" severity="warning" />
+          <ValueTile
+            metric="voltage"
+            unit="V"
+            value={sample.reading.voltageV}
+            state="stale"
+            staleAt={sample.staleAt}
+          />
+          <ValueTile metric="light" unit="%" value={null} state="loading" />
+        </div>
+        <p className="text-micro text-subtle">
+          {[s.hero, s.normal, s.normal, s.fault, s.faultWarning, s.stale, s.loading].join(' · ')}
+        </p>
+      </Section>
+
+      <Section title={s.tabs}>
+        <div className="max-w-(--layout-max-phone)">
+          <TabBar activeKey="live" placement="inline" />
+        </div>
+        <p className="text-micro text-subtle">{s.tabsNote}</p>
+      </Section>
+
+      <Section title={s.faults}>
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <State label={s.critical}>
+            <FaultCard
+              fault={sample.overheatOpen}
+              onOpenCause={() => openSheet(sample.overheatOpen)}
+              onShow={() => showToast(s.showOn3dNote)}
+            />
+          </State>
+          <State label={s.warning}>
+            <FaultCard
+              fault={sample.shadingOpen}
+              onOpenCause={() => openSheet(sample.shadingOpen)}
+            />
+          </State>
+          <State label={s.cleared}>
+            <FaultCard fault={sample.overheatCleared} />
+          </State>
+          <State label={s.demo}>
+            <FaultCard fault={sample.panelCutDemo} />
+          </State>
+          <State label={s.noLimit}>
+            <FaultCard fault={sample.lowOutputNoLimit} />
+          </State>
+          <State label={s.offline}>
+            <FaultCard fault={sample.offlineOpen} />
+          </State>
+        </div>
+        <div className="flex max-w-(--layout-max-phone) flex-col gap-3">
+          <span className="text-micro text-subtle">{s.live}</span>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" onClick={arrive}>
+              {s.arrive}
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={clear}
+              disabled={arrived === null || arrived.clearedAt !== null}
+            >
+              {s.clear}
+            </Button>
+          </div>
+          {arrived !== null && (
+            <FaultCard
+              key={arrived.id}
+              fault={arrived}
+              large
+              onOpenCause={() => openSheet(arrived)}
+              onShow={() => showToast(s.showOn3dNote)}
+            />
+          )}
+        </div>
+      </Section>
+
+      <Section title={s.thumbs}>
+        <div className="flex flex-wrap gap-6">
+          {PARTS.map((part) => (
+            <State key={part} label={part}>
+              <div className="flex gap-3">
+                <PanelThumb part={part} severity="critical" />
+                <PanelThumb part={part} severity="warning" />
+              </div>
+            </State>
+          ))}
+          <State label={s.calm}>
+            <div className="flex items-end gap-3">
+              <PanelThumb part={null} />
+              <PanelThumb part="junction_box" />
+              <PanelThumb part="junction_box" severity="critical" large />
+            </div>
+          </State>
+        </div>
+      </Section>
+
+      <Section title={s.overlays}>
+        <div className={cn('flex flex-wrap gap-2')}>
+          <Button variant="secondary" onClick={() => openSheet(sample.overheatOpen)}>
+            {s.openSheet}
+          </Button>
+          <Button variant="secondary" onClick={() => showToast(t('alerts.on'))}>
+            {s.showToast}
+          </Button>
+        </div>
+      </Section>
+
+      <CauseSheet
+        fault={sheetFault}
+        open={sheetOpen}
+        onOpenChange={setSheetOpen}
+        onShow={() => {
+          setSheetOpen(false)
+          showToast(s.showOn3dNote)
+        }}
+      />
+      <Toast
+        title={toast ?? ''}
+        open={toast !== null}
+        onOpenChange={(open) => {
+          if (!open) setToast(null)
+        }}
+      />
+    </>
+  )
+}

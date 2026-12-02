@@ -1,0 +1,72 @@
+{
+  "app": { "name": "Solar" },
+  "status": {
+    "online": "Online",
+    "connecting": "Connecting…",
+    "offline": "Offline · <bdi>{{seconds}} s</bdi>",
+    "night": "Night",
+    "demo": "Demo"
+  },
+  "tabs": { "live": "Live", "panel": "3D panel", "history": "History" },
+  "lang": { "switch": "عربي", "switchLabel": "Switch language" },
+  "severity": { "critical": "Critical", "warning": "Warning" },
+  "fault": {
+    "backToNormal": "Back to normal",
+    "demoPrefix": "Demo",
+    "lasted": "Lasted <bdi>{{duration}}</bdi>",
+    "why": "Why?"
+  },
+  "actions": {
+    "showOn3d": "Show on 3D panel",
+    "allFaults": "All faults",
+    "turnOnAlerts": "Turn on alerts"
+  },
+  "alerts": { "label": "Alerts", "on": "Alerts are on" },
+  "metrics": {
+    "voltage": "Voltage",
+    "current": "Current",
+    "wattage": "Power",
+    "temperature": "Temperature",
+    "light": "Light"
+  },
+  "tile": { "at": "at <bdi>{{time}}</bdi>" },
+  "time": { "s": "{{count}} s", "min": "{{count}} min", "h": "{{count}} h" },
+  "common": { "close": "Close", "loading": "Connecting…" },
+  "faults": {
+    "overheat": {
+      "title": "Junction box is overheating",
+      "cause": "<bdi>{{trigger}}</bdi>, limit <bdi>{{limit}}</bdi>",
+      "causeNoLimit": "<bdi>{{trigger}}</bdi>",
+      "causeDemo": "Started from the demo button",
+      "cleared": "Overheating cleared"
+    },
+    "shading": {
+      "title": "Panel is shaded",
+      "cause": "<bdi>{{trigger}}</bdi>, limit <bdi>{{limit}}</bdi>",
+      "causeNoLimit": "<bdi>{{trigger}}</bdi>",
+      "causeDemo": "Started from the demo button",
+      "cleared": "Shading cleared"
+    },
+    "low_output": {
+      "title": "Output is low",
+      "cause": "<bdi>{{trigger}}</bdi>, limit <bdi>{{limit}}</bdi>",
+      "causeNoLimit": "<bdi>{{trigger}}</bdi>",
+      "causeDemo": "Started from the demo button",
+      "cleared": "Output back to normal"
+    },
+    "panel_cut": {
+      "title": "Wiring is cut",
+      "cause": "<bdi>{{trigger}}</bdi>, limit <bdi>{{limit}}</bdi>",
+      "causeNoLimit": "<bdi>{{trigger}}</bdi>",
+      "causeDemo": "Started from the demo button",
+      "cleared": "Wiring reconnected"
+    },
+    "offline": {
+      "title": "Board is offline",
+      "cause": "No reading for <bdi>{{trigger}}</bdi>",
+      "causeNoLimit": "<bdi>{{trigger}}</bdi>",
+      "causeDemo": "Started from the demo button",
+      "cleared": "Board is back online"
+    }
+  }
+}

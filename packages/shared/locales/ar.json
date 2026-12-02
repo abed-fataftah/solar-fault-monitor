@@ -1,0 +1,73 @@
+{
+  "_draft": true,
+  "app": { "name": "Solar" },
+  "status": {
+    "online": "متصل",
+    "connecting": "جارٍ الاتصال…",
+    "offline": "غير متصل · <bdi>{{seconds}} s</bdi>",
+    "night": "ليل",
+    "demo": "تجربة"
+  },
+  "tabs": { "live": "مباشر", "panel": "اللوح", "history": "السجل" },
+  "lang": { "switch": "EN", "switchLabel": "تغيير اللغة" },
+  "severity": { "critical": "حرج", "warning": "تحذير" },
+  "fault": {
+    "backToNormal": "عاد إلى الوضع الطبيعي",
+    "demoPrefix": "تجربة",
+    "lasted": "استمر <bdi>{{duration}}</bdi>",
+    "why": "لماذا؟"
+  },
+  "actions": {
+    "showOn3d": "اعرض على اللوح ثلاثي الأبعاد",
+    "allFaults": "كل الأعطال",
+    "turnOnAlerts": "فعّل التنبيهات"
+  },
+  "alerts": { "label": "التنبيهات", "on": "التنبيهات مفعّلة" },
+  "metrics": {
+    "voltage": "الجهد",
+    "current": "التيار",
+    "wattage": "القدرة",
+    "temperature": "الحرارة",
+    "light": "الإضاءة"
+  },
+  "tile": { "at": "عند <bdi>{{time}}</bdi>" },
+  "time": { "s": "{{count}} s", "min": "{{count}} min", "h": "{{count}} h" },
+  "common": { "close": "إغلاق", "loading": "جارٍ الاتصال…" },
+  "faults": {
+    "overheat": {
+      "title": "ارتفاع حرارة صندوق التوصيلات",
+      "cause": "<bdi>{{trigger}}</bdi>، والحد <bdi>{{limit}}</bdi>",
+      "causeNoLimit": "<bdi>{{trigger}}</bdi>",
+      "causeDemo": "بدأ من زر التجربة",
+      "cleared": "انتهى ارتفاع الحرارة"
+    },
+    "shading": {
+      "title": "اللوح مظلل",
+      "cause": "<bdi>{{trigger}}</bdi>، والحد <bdi>{{limit}}</bdi>",
+      "causeNoLimit": "<bdi>{{trigger}}</bdi>",
+      "causeDemo": "بدأ من زر التجربة",
+      "cleared": "انتهى التظليل"
+    },
+    "low_output": {
+      "title": "الإنتاج منخفض",
+      "cause": "<bdi>{{trigger}}</bdi>، والحد <bdi>{{limit}}</bdi>",
+      "causeNoLimit": "<bdi>{{trigger}}</bdi>",
+      "causeDemo": "بدأ من زر التجربة",
+      "cleared": "عاد الإنتاج إلى طبيعته"
+    },
+    "panel_cut": {
+      "title": "الأسلاك مقطوعة",
+      "cause": "<bdi>{{trigger}}</bdi>، والحد <bdi>{{limit}}</bdi>",
+      "causeNoLimit": "<bdi>{{trigger}}</bdi>",
+      "causeDemo": "بدأ من زر التجربة",
+      "cleared": "أعيد توصيل الأسلاك"
+    },
+    "offline": {
+      "title": "اللوحة غير متصلة",
+      "cause": "لا توجد قراءة منذ <bdi>{{trigger}}</bdi>",
+      "causeNoLimit": "<bdi>{{trigger}}</bdi>",
+      "causeDemo": "بدأ من زر التجربة",
+      "cleared": "عادت اللوحة إلى الاتصال"
+    }
+  }
+}

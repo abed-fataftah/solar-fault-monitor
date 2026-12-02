@@ -1,0 +1,77 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { join, relative } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { describe, expect, it } from 'vitest'
+
+// Spec 0004, AC-4 and AC-6, and the key invariants: a scan over apps/web/src.
+
+const SRC = fileURLToPath(new URL('..', import.meta.url))
+
+const walk = (dir: string): readonly string[] =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name)
+    return entry.isDirectory() ? walk(path) : [path]
+  })
+
+type Source = { readonly file: string; readonly text: string }
+
+const sources: readonly Source[] = walk(SRC)
+  .filter((path) => /\.(tsx?|css)$/.test(path) && !path.endsWith('.test.ts'))
+  .map((path) => ({
+    file: relative(SRC, path).replaceAll('\\', '/'),
+    text: readFileSync(path, 'utf8'),
+  }))
+
+const code = sources.filter(({ file }) => /\.tsx?$/.test(file))
+
+/** Every `file: match` hit of `pattern` in `files`. */
+const hits = (files: readonly Source[], pattern: RegExp): readonly string[] =>
+  files.flatMap(({ file, text }) =>
+    [...text.matchAll(pattern)].map((m) => `${file}: ${m[0].trim()}`),
+  )
+
+// A class token starts after whitespace, a quote, a backtick or a variant colon.
+const START = String.raw`(?<=[\s"'\x60:])-?`
+
+const PHYSICAL = new RegExp(
+  `${START}(?:ml|mr|pl|pr|left|right|rounded-l|rounded-r|rounded-tl|rounded-tr|rounded-bl|rounded-br|border-l|border-r|scroll-ml|scroll-mr)-[\\w[(.]+|${START}text-(?:left|right)\\b`,
+  'g',
+)
+
+const SHADOW = new RegExp(`${START}shadow-(?!glow-critical\\b|glow-warning\\b)[\\w[(-]+`, 'g')
+
+const MOTION_FILES = new Set(['ui/theme.css', 'ui/motion.ts'])
+const HEX_FILES = new Set(['ui/theme.css', 'ui/tokens.ts'])
+
+describe('source scan', () => {
+  it('finds sources to scan', () => {
+    expect(code.length).toBeGreaterThan(10)
+  })
+
+  it('uses no physical left or right layout class (AC-6)', () => {
+    expect(hits(code, PHYSICAL)).toEqual([])
+  })
+
+  it('uses no shadow other than the two glows (AC-3, AC-6)', () => {
+    expect(hits(code, SHADOW)).toEqual([])
+  })
+
+  it('has no raw duration or easing outside theme.css and motion.ts (AC-4)', () => {
+    const files = sources.filter(({ file }) => !MOTION_FILES.has(file))
+    expect(
+      hits(files, /(?<![\w.])_?\d+(?:\.\d+)?m?s(?![\w-])|(?<=_)\d+(?:\.\d+)?m?s(?![\w-])/g),
+    ).toEqual([])
+    expect(
+      hits(files, /cubic-bezier|\b(?:duration|delay)-\d+|\bease-(?:in|out|linear|in-out)\b/g),
+    ).toEqual([])
+  })
+
+  it('has no looping animation anywhere (AC-4)', () => {
+    expect(hits(sources, /\binfinite\b|\banimate-(?:spin|pulse|ping|bounce)\b/g)).toEqual([])
+  })
+
+  it('has no hex colour outside theme.css and tokens.ts', () => {
+    const files = sources.filter(({ file }) => !HEX_FILES.has(file))
+    expect(hits(files, /#[0-9a-fA-F]{3,8}\b/g)).toEqual([])
+  })
+})

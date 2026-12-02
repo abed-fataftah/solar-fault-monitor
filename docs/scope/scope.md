@@ -20,8 +20,8 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 1 | Stack & architecture | Foundation | in-progress |
 | 2 | Coding standards & tooling | Foundation | done |
 | 3 | Data model & message format | Foundation | in-progress |
-| 4 | Design system & UI foundation | Foundation | planned |
-| 5 | Uno to ESP32 link | Foundation | planned |
+| 4 | Design system & UI foundation | Foundation | in-progress |
+| 5 | Uno to ESP32 link | Foundation | in-progress |
 | 6 | Overheat alert, end to end | Slice 1 | planned |
 | 7 | Live readings on the phone | Slice 2 | planned |
 | 8 | 3D panel with fault highlight | Slice 3 | planned |
@@ -63,15 +63,28 @@ spec [0002](../specs/0002-data-model-message-format/index.md) · code in `packag
   - [x] Daily prune job and both firmware `protocol.h` headers (AC-9, AC-1)
 - [ ] Verify it: `/check verify data model & message format`
 
-### 4. Design system & UI foundation · needs a decision
+### 4. Design system & UI foundation
 The visual language: dark, glowing, 3D friendly look, fault colors (ok, warning, critical), alert cards, and a layout that works both left to right and right to left.
 **Done when:** `design.md` covers color, type, spacing, alert cards and the 3D scene style, and base components work in both directions on a phone screen.
-- [ ] Design it (spec): `/architect design system & UI foundation`
+spec [0004](../specs/0004-design-system-ui-foundation/index.md) · code in `apps/web/src/ui/`, `apps/web/src/i18n/`, `apps/web/design.md`, `packages/shared/locales/`
+- [x] Design it (spec): `/architect design system & UI foundation`
+- [x] Build it: `/develop design system & UI foundation`
+  - [x] Thin thread: Tailwind v4, shadcn on Radix, theme colours, bundled Rubik, synchronous i18next, `Button` and `LanguageButton` on the dev only `/ui` showcase in both directions (AC-2, AC-8, AC-9)
+  - [x] Full tokens and guards: type, layout, radii, glow, motion and keyframes, `tokens.ts`, `motion.ts`, icons; Vitest drift, contrast, locale parity and source scan tests (AC-1, AC-3, AC-4, AC-6)
+  - [x] Components: `AppShell`, badges, switch, value tiles, skeleton, tab bar, fault card with `faultPart`, cause sheet, toast, every state in both directions (AC-5, AC-6, AC-7, AC-8, AC-10)
+  - [x] Record and wire in: `apps/web/design.md`, manifest and `theme-color`, font precache, root screen on the theme (AC-2, AC-9, AC-11, AC-12)
+- [ ] Verify it: `/check verify design system & UI foundation`
 
-### 5. Uno to ESP32 link · needs a decision
+### 5. Uno to ESP32 link
 Wire the ESP32 to the Uno so the Uno sends its readings over serial and the ESP32 puts them on WiFi. The Uno runs at 5V and the ESP32 at 3.3V, so the wiring needs a safe level shift (for example a voltage divider) on the line going into the ESP32.
 **Done when:** the ESP32 receives every reading the Uno sends, prints it correctly, connects to WiFi, and reconnects on its own after WiFi drops.
-- [ ] Design it (spec): `/architect uno to esp32 link`
+spec [0003](../specs/0003-uno-esp32-link/index.md)
+- [x] Design it (spec): `/architect uno to esp32 link`
+- [ ] Build it: `/develop uno to esp32 link`
+  - [ ] Wire and thin thread: divider and power, Uno `R` line from the real sensors, ESP32 reader task, first HTTPS post over TLS (404 until feature 6) (AC-1, AC-2, AC-6, AC-7, AC-10)
+  - [ ] ESP32 hardening: posting rules, sessions and counters, WiFi retry and restart, status LED (AC-6 to AC-11)
+  - [ ] Uno complete: calibration, config line, LCD, LED and buzzer, `uno_selftest` build, 10 minute soak (AC-2 to AC-7)
+- [ ] Verify it: `/check verify uno to esp32 link`
 
 ## Slice 1: Overheat alert, end to end
 

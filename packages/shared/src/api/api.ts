@@ -145,7 +145,15 @@ export const UNIT_DECIMALS: Readonly<Record<MetricUnit, number>> = {
  * that differ by runtime). `locale` is kept so wording can differ later.
  */
 export const formatValue = (value: number, unit: MetricUnit, _locale: Locale): string => {
-  const text = value.toFixed(UNIT_DECIMALS[unit])
-  const number = /^-0(\.0+)?$/.test(text) ? text.slice(1) : text
+  const number = formatNumber(value, unit)
   return unit === '%' ? `${number}%` : `${number} ${unit}`
+}
+
+/**
+ * The number alone, with the unit's decimals (`12.38`), for tiles that show
+ * the unit in its own span. Same digits as `formatValue`.
+ */
+export const formatNumber = (value: number, unit: MetricUnit): string => {
+  const text = value.toFixed(UNIT_DECIMALS[unit])
+  return /^-0(\.0+)?$/.test(text) ? text.slice(1) : text
 }
