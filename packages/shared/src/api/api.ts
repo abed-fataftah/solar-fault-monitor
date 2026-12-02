@@ -1,0 +1,151 @@
+// App facing payloads (spec 0002, "API surface"). The server builds these,
+// the app reads them; both typecheck against the same schemas.
+import { z } from 'zod'
+import {
+  BOARD_FAULT_BITS,
+  FaultTypeSchema,
+  MetricUnitSchema,
+  SeveritySchema,
+  type FaultType,
+  type MetricUnit,
+} from '../faults/faults'
+import { LimitsSchema } from '../readings/readings'
+
+export const LOCALES = ['ar', 'en'] as const
+export const LocaleSchema = z.enum(LOCALES)
+export type Locale = z.infer<typeof LocaleSchema>
+
+const isoTime = z.iso.datetime()
+const id = z.number().int().positive()
+
+export const ReadingDtoSchema = z.object({
+  id,
+  receivedAt: isoTime,
+  voltageV: z.number(),
+  currentA: z.number(),
+  /** V × A rounded to 2 decimals; informational only. */
+  wattageW: z.number(),
+  tempC: z.number(),
+  lightPct: z.number(),
+  dustPct: z.number(),
+  dark: z.boolean(),
+  demo: z.boolean(),
+  /** The board's faults only, never `offline`. Show faults from `openFaults` and `fault` events. */
+  faultTypes: z.array(z.enum(BOARD_FAULT_BITS)),
+})
+export type ReadingDto = z.infer<typeof ReadingDtoSchema>
+
+export const FaultDtoSchema = z.object({
+  id,
+  type: FaultTypeSchema,
+  demo: z.boolean(),
+  severity: SeveritySchema,
+  metricUnit: MetricUnitSchema,
+  triggerValue: z.number(),
+  limitValue: z.number().nullable(),
+  worstValue: z.number(),
+  detectedAt: isoTime,
+  openedAt: isoTime,
+  pushSentAt: isoTime.nullable(),
+  clearedAt: isoTime.nullable(),
+})
+export type FaultDto = z.infer<typeof FaultDtoSchema>
+
+export const BoardStatusSchema = z.object({
+  online: z.boolean(),
+  lastSeenAt: isoTime.nullable(),
+  dark: z.boolean(),
+  demo: z.boolean(),
+  limits: LimitsSchema.nullable(),
+})
+export type BoardStatus = z.infer<typeof BoardStatusSchema>
+
+/** `GET /api/readings/latest`. */
+export const LiveSnapshotSchema = z.object({
+  board: BoardStatusSchema,
+  reading: ReadingDtoSchema.nullable(),
+  openFaults: z.array(FaultDtoSchema),
+})
+export type LiveSnapshot = z.infer<typeof LiveSnapshotSchema>
+
+/** `GET /api/stream` events: the SSE `event:` name and its JSON `data:`. */
+export const SseEventSchema = z.discriminatedUnion('event', [
+  z.object({ event: z.literal('reading'), data: ReadingDtoSchema }),
+  z.object({ event: z.literal('fault'), data: FaultDtoSchema }),
+  z.object({ event: z.literal('board'), data: BoardStatusSchema }),
+])
+export type SseEvent = z.infer<typeof SseEventSchema>
+export type SseEventName = SseEvent['event']
+
+export const FAULT_PAGE_LIMIT_DEFAULT = 30
+export const FAULT_PAGE_LIMIT_MAX = 100
+
+/** `GET /api/faults` query string. `demo` left out means real and demo faults. */
+export const FaultsQuerySchema = z.object({
+  cursor: z.coerce.number().int().positive().optional(),
+  limit: z.coerce.number().int().min(1).max(FAULT_PAGE_LIMIT_MAX).default(FAULT_PAGE_LIMIT_DEFAULT),
+  demo: z.stringbool().optional(),
+})
+export type FaultsQuery = z.infer<typeof FaultsQuerySchema>
+
+/** Newest first by id; `nextCursor` is the id to pass as `cursor` for the next page. */
+export const FaultPageSchema = z.object({
+  items: z.array(FaultDtoSchema),
+  nextCursor: id.nullable(),
+})
+export type FaultPage = z.infer<typeof FaultPageSchema>
+
+export const FaultIdParamSchema = z.object({ id: z.coerce.number().int().positive() })
+
+/** `GET /api/faults/:id`. */
+export const FaultDetailSchema = z.object({
+  fault: FaultDtoSchema,
+  openReading: ReadingDtoSchema.nullable(),
+  clearReading: ReadingDtoSchema.nullable(),
+})
+export type FaultDetail = z.infer<typeof FaultDetailSchema>
+
+/** `POST /api/push/subscribe`: upsert on `endpoint`, sent on every app open. */
+export const PushSubscribeBodySchema = z.object({
+  endpoint: z.url(),
+  keys: z.object({ p256dh: z.string().min(1), auth: z.string().min(1) }),
+  locale: LocaleSchema,
+})
+export type PushSubscribeBody = z.infer<typeof PushSubscribeBodySchema>
+
+/** `POST /api/push/unsubscribe`: answers ok also when the endpoint is unknown. */
+export const PushUnsubscribeBodySchema = z.object({ endpoint: z.url() })
+export type PushUnsubscribeBody = z.infer<typeof PushUnsubscribeBodySchema>
+
+export const OkResponseSchema = z.object({ ok: z.literal(true) })
+export type OkResponse = z.infer<typeof OkResponseSchema>
+
+/**
+ * Online = a reading has been seen and no `offline` fault is open.
+ * One definition for the badge and the fault, so they never disagree.
+ */
+export const isOnline = (
+  lastSeenAt: Date | string | null,
+  openFaultTypes: readonly FaultType[],
+): boolean => lastSeenAt !== null && !openFaultTypes.includes('offline')
+
+/** Decimals per unit, as on the serial line. */
+export const UNIT_DECIMALS: Readonly<Record<MetricUnit, number>> = {
+  V: 2,
+  A: 3,
+  W: 2,
+  '°C': 1,
+  '%': 0,
+  s: 0,
+}
+
+/**
+ * Formats a value with its unit for cards and pushes. Western digits in both
+ * languages, no grouping, and no Intl (its Arabic output adds direction marks
+ * that differ by runtime). `locale` is kept so wording can differ later.
+ */
+export const formatValue = (value: number, unit: MetricUnit, _locale: Locale): string => {
+  const text = value.toFixed(UNIT_DECIMALS[unit])
+  const number = /^-0(\.0+)?$/.test(text) ? text.slice(1) : text
+  return unit === '%' ? `${number}%` : `${number} ${unit}`
+}
