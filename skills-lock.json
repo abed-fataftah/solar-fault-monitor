@@ -28,6 +28,13 @@
       "source": "i18next/i18next-cli",
       "sourceType": "github"
     },
+    "lucide-icons": {
+      "commit": "42cf82f1c5e0bdbc88fec16db452d21f3a8ab016",
+      "computedHash": "e7860eaad57c848030811d407058513d0e4795ff495e0bd3b52c55aee3cef52a",
+      "skillPath": "lucide-icons/SKILL.md",
+      "source": "aksuharun/skills",
+      "sourceType": "github"
+    },
     "neon-drizzle": {
       "commit": "1ceaf89a4e0acfbaf152ac2e85d45afd55f49c0f",
       "computedHash": "de8b157bf296904d6ad5ce956a208b8d22ad37f03f178ee1e37973a545b9d5a8",
@@ -49,11 +56,25 @@
       "source": "antfu/skills",
       "sourceType": "github"
     },
+    "react-i18next": {
+      "commit": "a228d346bc46b38362d62edb06ec94c2e864dab7",
+      "computedHash": "6db61fec74f3243b5675477edbc8aa3a49f0963f73fda2249ae9680e600b6f12",
+      "skillPath": "skills/react-i18next/SKILL.md",
+      "source": "yildizberkay/skills",
+      "sourceType": "github"
+    },
     "render-deploy": {
       "commit": "74dc11dd6448860df7d689217631f85cd2447c26",
       "computedHash": "af28ae5d910278a7460eb246330a1c8b041dcfc1001c7b54df91b69738d44c93",
       "skillPath": "skills/render-deploy/SKILL.md",
       "source": "render-oss/skills",
+      "sourceType": "github"
+    },
+    "shadcn": {
+      "commit": "c1ead5c92572ce6e95dc7bb3221feaf2b3aa59a7",
+      "computedHash": "388962d16c7a4f13aaeee0d8f128e50a87df8553d42ef7988c39c0e1c74a40e8",
+      "skillPath": "skills/shadcn/SKILL.md",
+      "source": "shadcn-ui/ui",
       "sourceType": "github"
     },
     "tailwind-4-docs": {
