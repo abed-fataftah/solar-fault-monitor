@@ -1,7 +1,7 @@
 # 0003. Uno to ESP32 link
 
 **Date**: 2026-12-02
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 

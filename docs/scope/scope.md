@@ -78,7 +78,7 @@ spec [0004](../specs/0004-design-system-ui-foundation/index.md) · code in `apps
 ### 5. Uno to ESP32 link
 Wire the ESP32 to the Uno so the Uno sends its readings over serial and the ESP32 puts them on WiFi. The Uno runs at 5V and the ESP32 at 3.3V, so the wiring needs a safe level shift (for example a voltage divider) on the line going into the ESP32.
 **Done when:** the ESP32 receives every reading the Uno sends, prints it correctly, connects to WiFi, and reconnects on its own after WiFi drops.
-spec [0003](../specs/0003-uno-esp32-link/index.md)
+spec [0003](../specs/0003-uno-esp32-link/index.md) · code in `firmware/uno/`, `firmware/esp32/`
 - [x] Design it (spec): `/architect uno to esp32 link`
 - [ ] Build it: `/develop uno to esp32 link`
   - [ ] Wire and thin thread: divider and power, Uno `R` line from the real sensors, ESP32 reader task, first HTTPS post over TLS (404 until feature 6) (AC-1, AC-2, AC-6, AC-7, AC-10)
