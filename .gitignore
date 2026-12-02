@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+build/
+.vite/
+*.tsbuildinfo
+
+# Env and secrets (commit only the .example files)
+.env
+.env.*
+!.env.example
+firmware/esp32/include/secrets.h
+
+# PlatformIO
+.pio/
+.pioenvs/
+.piolibdeps/
+
+# Claude Code personal settings
+.claude/settings.local.json
+
+# Agent caches
+docs/.agent-cache/
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+*.log

@@ -1,0 +1,96 @@
+{
+  "skills": {
+    "build-platformio": {
+      "commit": "9218f231324f3b21ec485911370d49f1da358c9c",
+      "computedHash": "68a1b694b19f1b557b9580425a75bd0fec2f24199ef37c63631cbf5b30003946",
+      "skillPath": "skills/build-platformio/SKILL.md",
+      "source": "LeoKemp223/embed-ai-tool",
+      "sourceType": "github"
+    },
+    "esp32-firmware-engineer": {
+      "commit": "2d5737faed742c09dfe89197871b635e7608376b",
+      "computedHash": "da319374f43f197620eceabc721aa0de3f34042fe49532c6f876e9bfbbebc276",
+      "skillPath": "esp32-firmware-engineer/SKILL.md",
+      "source": "adamlipecz/esp32-firmware-engineer-skill",
+      "sourceType": "github"
+    },
+    "hono": {
+      "commit": "e54ce51f6effaeb574ebd2629e89e086e14a2db3",
+      "computedHash": "b9aa6ed86fce02216f2f43c4b5c651ba0055f0785a568d84fc446721fc832172",
+      "skillPath": "skills/hono/SKILL.md",
+      "source": "honojs/skills",
+      "sourceType": "github"
+    },
+    "i18next-localization": {
+      "commit": "6c5ef33fb2b39afbfc22af9c763bc9e8aefa8567",
+      "computedHash": "1744c29c2965612b2e7563544a2a2bf9ed2f5f6b07c21b2ebd3d7e21091f1719",
+      "skillPath": "skills/i18next-localization/SKILL.md",
+      "source": "i18next/i18next-cli",
+      "sourceType": "github"
+    },
+    "neon-drizzle": {
+      "commit": "1ceaf89a4e0acfbaf152ac2e85d45afd55f49c0f",
+      "computedHash": "de8b157bf296904d6ad5ce956a208b8d22ad37f03f178ee1e37973a545b9d5a8",
+      "skillPath": "neon-plugin/skills/neon-drizzle/SKILL.md",
+      "source": "neondatabase/ai-rules",
+      "sourceType": "github"
+    },
+    "neon-postgres": {
+      "commit": "a41ede6bd5f3d90b7dfd963283675d386558bee7",
+      "computedHash": "0e1db49f25e9208cb24fa2084a542d52d60a85c09271b915acc3dad6901de6a0",
+      "skillPath": "skills/neon-postgres/SKILL.md",
+      "source": "neondatabase/agent-skills",
+      "sourceType": "github"
+    },
+    "pnpm": {
+      "commit": "0ecc25a6dcc805074133f7315fb6965450c70990",
+      "computedHash": "fb4c2b0f98b1e651fb217f2070e3782f2fa58fd7d9fb2745e9fefaf945b8c60e",
+      "skillPath": "skills/pnpm/SKILL.md",
+      "source": "antfu/skills",
+      "sourceType": "github"
+    },
+    "render-deploy": {
+      "commit": "74dc11dd6448860df7d689217631f85cd2447c26",
+      "computedHash": "af28ae5d910278a7460eb246330a1c8b041dcfc1001c7b54df91b69738d44c93",
+      "skillPath": "skills/render-deploy/SKILL.md",
+      "source": "render-oss/skills",
+      "sourceType": "github"
+    },
+    "tailwind-4-docs": {
+      "commit": "634ec184c36e495fae1d8cf7975df7e6969e3a89",
+      "computedHash": "263961b82698e3defdb26dd6a1b7328044517e67a3bbe91c1b33bb2a4273f4ee",
+      "skillPath": "skills/tailwind-4-docs/SKILL.md",
+      "source": "Lombiq/Tailwind-Agent-Skills",
+      "sourceType": "github"
+    },
+    "tanstack-query": {
+      "commit": "6f5521ecbdfbfa3d54d335eba6c8b4df0b804c03",
+      "computedHash": "b27696896a18acff7cb9099d753effb74bdf4b4339881f941fea4cca56abb1fa",
+      "skillPath": "plugins/tanstack-query/skills/tanstack-query/SKILL.md",
+      "source": "tanstack-skills/tanstack-skills",
+      "sourceType": "github"
+    },
+    "threejs-react-three-fiber": {
+      "commit": "0e181866f095b5f06d005133876e926515390d95",
+      "computedHash": "68a27f2c540653a732e8339b35a51d135fc26acbd9a4258e02cc301e2290f594",
+      "skillPath": "skills/threejs-react-three-fiber/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    },
+    "vercel-react-best-practices": {
+      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "computedHash": "7991ed4fbecdac23f47c1a40c243e00a212a9e7f3604db93959b3ae11dffe299",
+      "skillPath": "skills/react-best-practices/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    },
+    "vite": {
+      "commit": "0ecc25a6dcc805074133f7315fb6965450c70990",
+      "computedHash": "db9eea82d8bf6ce0f60a4a1d94a626c718df7d97160b5f1d5b150647e0c401b3",
+      "skillPath": "skills/vite/SKILL.md",
+      "source": "antfu/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
