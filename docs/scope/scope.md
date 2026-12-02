@@ -1,23 +1,25 @@
 # Scope: Solar Panel Fault Monitor
 
-A solar panel board (Arduino Uno + sensors + LCD) paired with an ESP32 that sends live readings online, and a mobile web app with a 3D panel view. When something goes wrong (overheating, low output, panel cut, shading, board offline) the phone gets a push notification and the 3D panel lights up the exact part that failed, with the cause. A demo button on the board triggers faults on demand so you can prove the whole chain works in front of the client.
+A solar panel board (Arduino Uno + sensors + LCD) paired with an ESP32 that sends live readings online, and a mobile web app with a 3D panel view. When something goes wrong (overheating, low output, panel cut, shading, board offline) the phone gets a push notification and the 3D panel lights up the exact part that failed, with the cause. A demo button on the board triggers faults on demand so you can prove the whole chain works in front of the graduation committee.
+
+**Context:** this is a graduation project, built solo. Besides a working system, the committee will want evidence that the fault detection is correct and a defense demo that runs reliably, so the plan ends with an evaluation phase whose numbers feed your report.
 
 **Build approach:** Tracer Bullet (get one fault working end to end, from the sensor to the phone notification, first; then thicken each part).
-**Workflow:** Alpha (after `/develop`, run `/check verify` on the real board and app). The project default level of rigor. `/architect` is the recommended first stop for a feature with a real decision, but skippable when you already know the build. Any feature can carry its own tag (e.g. `· Beta`) to do more or less.
+**Workflow:** Alpha (after `/develop`, run `/check verify` on the real board and app). The project default level of rigor. The fault logic features (6, 9, 10) are tagged `· Beta` so they also get automated tests, which give your testing chapter real evidence. `/architect` is the recommended first stop for a feature with a real decision, but skippable when you already know the build. Any feature can carry its own tag (e.g. `· Beta`) to do more or less.
 
 _These are recommendations to keep your build orderly, not requirements. Skip anything that does not fit: if you already know how to build a feature, use `/develop` and skip `/architect`. You decide when a feature is `done`._
 
 **What you already have:** the Uno circuit from Tinkercad. TMP36 temperature sensor on A0, solar panel voltage on A1, light sensor (LDR) on A2, current on A3, a knob (potentiometer) standing in for dust on A4, fault LED on pin 8, and a 16x2 LCD on pins 12, 11, 5, 4, 3, 2. The Uno sketch already reads these and shows them on the LCD. The ESP32 is on hand but not wired yet.
 
-**Decided with you:** the Uno keeps reading the sensors and driving the LCD, and the ESP32 sits next to it and only handles WiFi. Readings go through an online server. Alerts are real push notifications plus an in app alert. Faults are proven with real sensor changes plus a physical demo button. The app is Arabic + English. Delivery in 2 to 3 weeks.
+**Decided with you:** the Uno keeps reading the sensors and driving the LCD, and the ESP32 sits next to it and only handles WiFi. Readings go through an online server. Alerts are real push notifications plus an in app alert. Faults are proven with real sensor changes plus a physical demo button. The app is Arabic + English. The system must be finished in 2 to 3 weeks, before the report and defense, so charts and adjustable limits are stretch work, built only if the core and the evaluation are done.
 
 ## At a glance
 
 | # | Feature | Phase | Status |
 |---|---------|-------|--------|
 | 1 | Stack & architecture | Foundation | in-progress |
-| 2 | Coding standards & tooling | Foundation | planned |
-| 3 | Data model & message format | Foundation | planned |
+| 2 | Coding standards & tooling | Foundation | done |
+| 3 | Data model & message format | Foundation | in-progress |
 | 4 | Design system & UI foundation | Foundation | planned |
 | 5 | Uno to ESP32 link | Foundation | planned |
 | 6 | Overheat alert, end to end | Slice 1 | planned |
@@ -26,9 +28,11 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 9 | Low output, shading and offline faults | Slice 4 | planned |
 | 10 | Demo fault button | Slice 5 | planned |
 | 11 | Fault history log | Slice 6 | planned |
-| 12 | Reading charts | Slice 7 | planned |
-| 13 | Adjustable limits | Slice 8 | planned |
-| 14 | Arabic and English | Slice 9 | planned |
+| 14 | Arabic and English | Slice 7 | planned |
+| 15 | Fault detection evaluation | Evaluation | planned |
+| 16 | Defense demo run | Evaluation | planned |
+| 12 | Reading charts | Stretch | planned |
+| 13 | Adjustable limits | Stretch | planned |
 
 ## Foundations
 
@@ -37,18 +41,27 @@ Choose the online server and hosting, how push notifications reach the phone, th
 **Done when:** the choices are recorded in a spec, and an empty app and server run locally and deploy to a public HTTPS address.
 spec [0001](../specs/0001-stack-architecture/index.md) · code in `apps/`, `packages/shared/`, `firmware/`, `render.yaml`
 - [x] Decide the stack (spec): `/architect stack & architecture`
-- [ ] Scaffold from the decision: `/develop stack & architecture`
+- [x] Scaffold from the decision: `/develop stack & architecture`
 - [ ] Verify it: `/check verify stack & architecture`
 
 ### 2. Coding standards & tooling
 Capture conventions for the web app, the server, and the two board sketches (Uno and ESP32), then set up formatting and linting.
 **Done when:** root `AGENTS.md` reflects the real stack and how to flash each board, and lint/format run clean.
-- [ ] Capture conventions + tooling choices: `/audit`
+code in `.oxlintrc.json`, `.prettierrc.json`, `.github/workflows/ci.yml`, root `package.json`
+- [x] Capture conventions + tooling choices: `/audit`
+- [x] Install the tooling: `/develop tooling`
 
-### 3. Data model & message format · needs a decision
+### 3. Data model & message format
 What a reading is (voltage, current, wattage, temperature, light, time), what a fault is (type, cause, start, cleared), the saved settings and phone subscriptions, and the exact message format from Uno to ESP32 and from ESP32 to the server.
 **Done when:** every later slice (history, charts, limits) fits without changing the format, and one message carries all readings plus the current fault state.
-- [ ] Design it (spec): `/architect data model & message format`
+spec [0002](../specs/0002-data-model-message-format/index.md) · code in `packages/shared/src/`, `apps/server/src/db/`, `apps/server/drizzle/`, `apps/server/src/readings/prune.ts`, `firmware/*/include/protocol.h`
+- [x] Design it (spec): `/architect data model & message format`
+- [x] Build it: `/develop data model & message format`
+  - [x] Board contract in `packages/shared`: fault table, `ReadingPostSchema`, serial reference parser, golden fixtures, tests (AC-1 to AC-4, AC-7)
+  - [x] App contract in `packages/shared`: DTOs, SSE events, history and push bodies, `isOnline`, `formatValue` (AC-7, AC-8)
+  - [x] Database: Drizzle schema, first migration with seeds, applied to the Neon dev branch (AC-5, AC-6)
+  - [x] Daily prune job and both firmware `protocol.h` headers (AC-9, AC-1)
+- [ ] Verify it: `/check verify data model & message format`
 
 ### 4. Design system & UI foundation · needs a decision
 The visual language: dark, glowing, 3D friendly look, fault colors (ok, warning, critical), alert cards, and a layout that works both left to right and right to left.
@@ -62,7 +75,7 @@ Wire the ESP32 to the Uno so the Uno sends its readings over serial and the ESP3
 
 ## Slice 1: Overheat alert, end to end
 
-### 6. Overheat alert, end to end · needs a decision
+### 6. Overheat alert, end to end · needs a decision · Beta
 The thinnest real thread through everything: the temperature goes over the limit, the Uno lights the LED and shows it on the LCD, the ESP32 sends it, the server saves it, and the phone gets a push notification and opens to a simple alert card. This slice is the walking skeleton.
 **Done when:** heating the TMP36 past the limit sends a push to the installed app within a few seconds with the cause, and cooling it down clears the fault and sends a "back to normal" notice.
 - [ ] Design it (spec): `/architect overheat alert, end to end`
@@ -83,15 +96,15 @@ A 3D solar panel you can rotate with your finger. The part tied to the fault glo
 
 ## Slice 4: More faults
 
-### 9. Low output, shading and offline faults · needs a decision
-Add the remaining fault rules: low output or panel cut (little or no voltage or wattage while there is plenty of light), shading (light sensor shows the panel is covered or it is night), and board offline (no reading for a while). The light sensor is what tells a broken panel apart from a shaded one.
+### 9. Low output, shading and offline faults · needs a decision · Beta
+Add the remaining fault rules: low output or panel cut (little or no voltage or wattage while there is plenty of light), shading (light sensor shows the panel is covered while it is not night; night is a normal "dark" state, never a fault, per spec 0002), and board offline (no reading for a while). The light sensor is what tells a broken panel apart from a shaded one.
 **Done when:** each fault is detected on its own with the right cause, shading never shows as "broken", and each one pushes, shows on the 3D panel, and clears.
 - [ ] Design it (spec): `/architect low output, shading and offline faults`
 
 ## Slice 5: Demo button
 
-### 10. Demo fault button · needs a decision
-A push button on the breadboard that cycles through the fault types on demand, so you can show every alert to the client without heating or breaking anything. The app marks these as test faults.
+### 10. Demo fault button · needs a decision · Beta
+A push button on the breadboard that cycles through the fault types on demand, so you can show every alert to the committee without heating or breaking anything. The app marks these as test faults.
 **Done when:** each press triggers the next fault type through the full chain (LCD, LED, push, 3D highlight), a long press returns to normal, and the app labels it as a demo.
 - [ ] Design it (spec): `/architect demo fault button`
 
@@ -102,26 +115,38 @@ A list of past faults with type, cause, when it started, and when it cleared.
 **Done when:** every fault (real or demo) appears with start and clear times, newest first, and tapping one shows its details.
 - [ ] Build it: `/develop fault history log`
 
-## Slice 7: Charts
-
-### 12. Reading charts · needs a decision
-Charts of voltage, wattage, temperature and light over recent hours, with fault moments marked.
-**Done when:** you can pick a time range, the charts load on a phone without lag, and faults show as marks on the lines.
-- [ ] Design it (spec): `/architect reading charts`
-
-## Slice 8: Adjustable limits
-
-### 13. Adjustable limits · needs a decision
-Change the fault limits (overheat temperature, low output level, shading light level, offline time) from the app instead of in code. The open decision is where the check runs: on the board (so the LCD and LED stay right) or on the server, and how new limits reach the board.
-**Done when:** changing a limit in the app takes effect on the next reading, the board and phone agree on the fault, and limits survive a restart.
-- [ ] Design it (spec): `/architect adjustable limits`
-
-## Slice 9: Languages
+## Slice 7: Languages
 
 ### 14. Arabic and English
 A language switch for every screen and notification, with Arabic shown right to left.
 **Done when:** every label, fault cause and push text exists in both languages, the choice is remembered, and Arabic lays out right to left with no broken spacing.
 - [ ] Build it: `/develop arabic and english`
+
+## Evaluation (for the report and defense)
+
+### 15. Fault detection evaluation · needs a decision
+Measure how well the system works, so your results chapter has real numbers: run each fault type (real and demo) several times, record whether it was caught with the right cause, count false alarms (especially shading read as broken), and time each alert from the sensor change to the push on the phone.
+**Done when:** a results table shows detection rate per fault type, false alarm count, and typical and worst alert time, and you can rerun it from the saved fault history.
+- [ ] Design it (spec): `/architect fault detection evaluation`
+
+### 16. Defense demo run
+A rehearsed demo that shows every fault through the full chain (LCD, LED, push, 3D highlight) and survives a bad venue network.
+**Done when:** the demo runs start to finish twice in a row in under about 10 minutes, push works on a real iPhone (iOS 16.4 or later, installed to the Home Screen) and a real Android phone, and a backup video plus a phone hotspot plan are ready.
+- [ ] Write the demo script (which fault, in what order, what to say)
+- [ ] Rehearse on real iPhone and Android with the deployed app
+- [ ] Record the backup video and test the hotspot plan
+
+## Stretch (only if time allows)
+
+### 12. Reading charts · needs a decision
+Charts of voltage, wattage, temperature and light over recent hours, with fault moments marked. Stretch: build only after the evaluation phase is done.
+**Done when:** you can pick a time range, the charts load on a phone without lag, and faults show as marks on the lines.
+- [ ] Design it (spec): `/architect reading charts`
+
+### 13. Adjustable limits · needs a decision
+Change the fault limits (overheat temperature, low output level, shading light level, offline time) from the app instead of in code. Stretch: if skipped, limits stay in the Uno sketch (spec 0001 already plans for that), which is fine to explain in your report. The open decision is where the check runs: on the board (so the LCD and LED stay right) or on the server, and how new limits reach the board.
+**Done when:** changing a limit in the app takes effect on the next reading, the board and phone agree on the fault, and limits survive a restart.
+- [ ] Design it (spec): `/architect adjustable limits`
 
 ## Deferred
 Out of scope for the current build pass, kept so the plan stays honest.
