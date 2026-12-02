@@ -1,0 +1,13 @@
+# Generated or vendored
+pnpm-lock.yaml
+skills-lock.json
+**/dist/
+**/node_modules/
+
+# Docs are written by hand and by the workflow skills; keep their layout as is
+*.md
+docs/
+.claude/
+
+# Board code is C++ (PlatformIO), not Prettier's job
+firmware/

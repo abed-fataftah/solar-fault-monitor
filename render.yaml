@@ -22,7 +22,7 @@ services:
         - .nvmrc
     envVars:
       - key: COREPACK_ENABLE_DOWNLOAD_PROMPT
-        value: "0"
+        value: '0'
       # The static site's URL, the only origin CORS allows.
       # Set it after the first deploy, once the site URL is known.
       - key: APP_ORIGIN
@@ -68,7 +68,7 @@ services:
         value: nosniff
     envVars:
       - key: COREPACK_ENABLE_DOWNLOAD_PROMPT
-        value: "0"
+        value: '0'
       # The server's public URL. Set it after the first deploy.
       - key: VITE_API_URL
         sync: false

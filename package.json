@@ -9,6 +9,20 @@
   "scripts": {
     "dev": "pnpm --parallel --filter @solar/server --filter @solar/web dev",
     "build": "pnpm --filter @solar/server --filter @solar/web build",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "lint": "oxlint --deny-warnings",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "pnpm -r --if-present test",
+    "check": "pnpm lint && pnpm format:check && pnpm typecheck",
+    "prepare": "simple-git-hooks"
+  },
+  "devDependencies": {
+    "oxlint": "^1.96.0",
+    "prettier": "^3.10.1",
+    "simple-git-hooks": "^2.14.0"
+  },
+  "simple-git-hooks": {
+    "pre-commit": "corepack pnpm check"
   }
 }

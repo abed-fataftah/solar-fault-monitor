@@ -6,7 +6,7 @@ type ServerState = 'connecting' | 'online' | 'unreachable'
 
 // An empty shell for the scaffold. The real screens (live readings, 3D panel,
 // alerts) and the visual design come with their own features.
-function App() {
+export function App() {
   const [server, setServer] = useState<ServerState>('connecting')
 
   useEffect(() => {
@@ -41,5 +41,3 @@ function App() {
     </main>
   )
 }
-
-export default App

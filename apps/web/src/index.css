@@ -18,5 +18,9 @@ main {
   padding-inline: 1rem;
 }
 
-[data-state='online'] { color: #3fb950; }
-[data-state='unreachable'] { color: #f85149; }
+[data-state='online'] {
+  color: #3fb950;
+}
+[data-state='unreachable'] {
+  color: #f85149;
+}
