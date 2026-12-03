@@ -1,7 +1,7 @@
 # 0005. Overheat alert, end to end
 
 **Date**: 2026-12-03
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 
