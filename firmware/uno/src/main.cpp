@@ -13,6 +13,7 @@
 
 #include "buzzer.h"
 #include "conversions.h"
+#include "fault_text.h"
 #include "faults.h"
 #include "lcd_view.h"
 #include "limits.h"
@@ -24,6 +25,8 @@
 #endif
 
 namespace {
+
+static_assert(LCD_LINE_SIZE >= FAULT_TEXT_SIZE, "the LCD buffer must fit the fault line");
 
 enum Channel : uint8_t { CH_TEMP, CH_VOLTAGE, CH_LIGHT, CH_CURRENT, CH_DUST, CHANNEL_COUNT };
 constexpr uint8_t CHANNEL_PINS[CHANNEL_COUNT] = {PIN_TEMP, PIN_VOLTAGE, PIN_LIGHT, PIN_CURRENT, PIN_DUST};
@@ -46,6 +49,7 @@ uint32_t nextReadingMs = 0;
 uint32_t nextConfigMs = 0;
 
 uint32_t seq = 0;
+FaultTracker tracker = FAULT_TRACKER_START;  // the fault rules' memory (spec 0005)
 uint8_t previousMask = 0;
 BuzzerState buzzer = BUZZER_IDLE;
 bool buzzerWasOn = false;
@@ -105,12 +109,13 @@ void resetSums() {
   sampleCount = 0;
 }
 
-void showLcd(const Readings &values) {
+void showLcd(const Readings &values, uint8_t mask) {
   char text[LCD_LINE_SIZE];
   formatLcdLine1(text, values);
   lcd.setCursor(0, 0);
   lcd.print(text);
-  formatLcdLine2(text, values);
+  // While a fault is open line 2 names it (`OVERHEAT 64.2C`), else the normal line.
+  if (!formatFaultLine2(text, mask, values.tempC)) formatLcdLine2(text, values);
   lcd.setCursor(0, 1);
   lcd.print(text);
 }
@@ -129,15 +134,18 @@ void sendReading(uint32_t nowMs) {
   };
   resetSums();
 
-  FaultState faults = faultMask(values, LIMITS, nowMs);
+  const FaultStep step = stepFaults(tracker, values, LIMITS, nowMs);
+  tracker = step.next;
+  FaultState faults = step.state;
 #ifdef LINK_SELF_TEST
+  // The overlay changes only what is sent, never the tracker.
   faults = selftestDemoOverlay(faults, nowMs - runStartMs);
 #endif
 
   seq++;
   startLine(buildReadingLine(line, {seq, faults, values, raw}));
 
-  showLcd(values);
+  showLcd(values, faults.mask);
   digitalWrite(PIN_FAULT_LED, faults.mask != 0 ? HIGH : LOW);
   buzzer = buzzerNext(buzzer, previousMask, faults.mask, nowMs);
   previousMask = faults.mask;
