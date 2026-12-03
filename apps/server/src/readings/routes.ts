@@ -24,7 +24,11 @@ export const readingRoutes = (deps: AppDeps) =>
       const receivedAt = deps.now()
       const result = await deps.store.ingestReading({ post: body.value, receivedAt })
 
-      // After the commit, and never awaited: the ESP32 gets its answer first.
+      // After the commit: the phones on the stream first, then the push, never
+      // awaited, so the ESP32 gets its answer first.
+      if (result.reading !== null) deps.live.publish({ event: 'reading', data: result.reading })
+      for (const { fault } of result.events) deps.live.publish({ event: 'fault', data: fault })
+      deps.live.publishBoard(result.board)
       void deps.push.dispatch(result.events)
 
       return c.json<ReadingPostResponse>({ ok: true, duplicate: result.duplicate })

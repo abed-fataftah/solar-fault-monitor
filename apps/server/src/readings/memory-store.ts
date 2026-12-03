@@ -10,6 +10,8 @@ import {
 } from '@solar/shared'
 import type { FaultRow, ReadingRow } from '../db/schema.ts'
 import type { Subscription } from '../push/types.ts'
+import { toBoardStatus } from '../live/board.ts'
+import { planOffline } from '../offline/offline.ts'
 import { toFaultDto, toReadingDto } from './dto.ts'
 import { SUBSCRIPTION_CAP, type Store } from './store.ts'
 import { planTransitions } from './transitions.ts'
@@ -27,6 +29,7 @@ export type MemoryState = {
     limitsUpdatedAt: Date | null
   }
   nextId: number
+  offlineAfterS: number
 }
 
 const isBoardType = (type: FaultType): type is BoardFaultType =>
@@ -40,12 +43,25 @@ export const createMemoryStore = (): { readonly store: Store; readonly state: Me
     subscriptions: [],
     board: { lastSeenAt: null, lastDemo: false, limits: null, limitsUpdatedAt: null },
     nextId: 1,
+    offlineAfterS: 30,
   }
   const takeId = (): number => {
     const id = state.nextId
     state.nextId = id + 1
     return id
   }
+
+  const openOffline = (): FaultRow | undefined =>
+    state.faults.find((row) => row.type === 'offline' && row.clearedAt === null)
+  const latestReading = (): ReadingRow | undefined => state.readings.at(-1)
+  const board = () =>
+    toBoardStatus({
+      lastSeenAt: state.board.lastSeenAt,
+      dark: latestReading()?.dark ?? false,
+      demo: state.board.lastDemo,
+      limits: state.board.limits,
+      offlineOpen: openOffline() !== undefined,
+    })
 
   const store: Store = {
     ingestReading: async ({ post, receivedAt }) => {
@@ -59,7 +75,20 @@ export const createMemoryStore = (): { readonly store: Store; readonly state: Me
         lastDemo: demo,
         ...(post.limits === undefined ? {} : { limits: post.limits, limitsUpdatedAt: receivedAt }),
       }
-      if (duplicate) return { duplicate: true, events: [] }
+      if (duplicate) {
+        return {
+          duplicate: true,
+          events: [],
+          reading: null,
+          board: toBoardStatus({
+            lastSeenAt: receivedAt,
+            dark,
+            demo,
+            limits: state.board.limits,
+            offlineOpen: openOffline() !== undefined,
+          }),
+        }
+      }
 
       const reading: ReadingRow = {
         id: takeId(),
@@ -102,7 +131,11 @@ export const createMemoryStore = (): { readonly store: Store; readonly state: Me
         clearReadingId: null,
       }))
       const worse = new Map(plan.worse.map(({ id, worstValue }) => [id, worstValue]))
-      const clearIds = new Set(plan.clear.map(({ id }) => id))
+      const offline = openOffline()
+      const clearIds = new Set([
+        ...plan.clear.map(({ id }) => id),
+        ...(offline === undefined ? [] : [offline.id]),
+      ])
       state.faults = [
         ...state.faults.map((row) =>
           clearIds.has(row.id)
@@ -120,6 +153,8 @@ export const createMemoryStore = (): { readonly store: Store; readonly state: Me
           ...opened.map((row) => ({ kind: 'started' as const, fault: toFaultDto(row) })),
           ...cleared.map((row) => ({ kind: 'cleared' as const, fault: toFaultDto(row) })),
         ],
+        reading: toReadingDto(reading),
+        board: board(),
       }
     },
 
@@ -178,6 +213,41 @@ export const createMemoryStore = (): { readonly store: Store; readonly state: Me
       state.faults
         .filter((row) => row.clearedAt === null && row.pushSentAt === null && row.openedAt >= since)
         .map(toFaultDto),
+
+    snapshot: async () => {
+      const latest = latestReading()
+      return {
+        board: board(),
+        reading: latest === undefined ? null : toReadingDto(latest),
+        openFaults: state.faults
+          .filter((row) => row.clearedAt === null)
+          .toSorted((a, b) => b.id - a.id)
+          .map(toFaultDto),
+      }
+    },
+
+    offlineAfterS: async () => state.offlineAfterS,
+
+    tickOffline: async ({ now, bootAt, offlineAfterS }) => {
+      const plan = planOffline({
+        now,
+        bootAt,
+        offlineAfterS,
+        lastSeenAt: state.board.lastSeenAt,
+        lastDemo: state.board.lastDemo,
+        offlineOpen: openOffline() !== undefined,
+      })
+      if (plan === null) return null
+      const row: FaultRow = {
+        ...plan,
+        id: takeId(),
+        pushSentAt: null,
+        clearedAt: null,
+        clearReadingId: null,
+      }
+      state.faults = [...state.faults, row]
+      return { fault: toFaultDto(row), board: board() }
+    },
   }
 
   return { store, state }

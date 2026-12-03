@@ -3,6 +3,8 @@ import { createApp } from './app.ts'
 import { createDb } from './db/client.ts'
 import { parseEnv } from './env.ts'
 import { log } from './log.ts'
+import { createLiveHub } from './live/hub.ts'
+import { startOfflineTimer } from './offline/timer.ts'
 import { createPushDispatcher } from './push/dispatch.ts'
 import { createWebPushSender } from './push/web-push.ts'
 import { startPruneTimer } from './readings/prune.ts'
@@ -27,6 +29,7 @@ const {
   VAPID_SUBJECT,
 } = env.value
 const now = (): Date => new Date()
+const bootAt = now()
 const { db, pool } = createDb(DATABASE_URL, log)
 const store = createDbStore(db)
 const push = createPushDispatcher({
@@ -38,8 +41,11 @@ const push = createPushDispatcher({
   now,
   log,
 })
-const app = createApp({ appOrigin: APP_ORIGIN, deviceKey: DEVICE_KEY, store, push, now, log })
+const live = createLiveHub()
+const app = createApp({ appOrigin: APP_ORIGIN, deviceKey: DEVICE_KEY, store, push, live, now, log })
 const stopPrune = startPruneTimer(db, log)
+const offlineAfterS = await store.offlineAfterS()
+const stopOffline = startOfflineTimer({ store, push, live, now, log, offlineAfterS, bootAt })
 
 const bootPush = async (): Promise<void> => {
   try {
@@ -62,6 +68,7 @@ const server = serve({ fetch: app.fetch, port }, (info) => {
 for (const signal of ['SIGTERM', 'SIGINT'] as const) {
   process.on(signal, () => {
     stopPrune()
+    stopOffline()
     server.close(() => {
       void pool.end().finally(() => process.exit(0))
     })

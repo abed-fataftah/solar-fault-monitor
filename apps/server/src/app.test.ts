@@ -1,6 +1,7 @@
 import { API_ROUTES, type FaultDetail, type HealthResponse, type ReadingPost } from '@solar/shared'
 import { describe, expect, it } from 'vitest'
 import { createApp, type AppDeps } from './app.ts'
+import { createLiveHub } from './live/hub.ts'
 import { createMemoryStore } from './readings/memory-store.ts'
 import { manualClock, recordingPush, silentLog } from './testing.ts'
 
@@ -15,6 +16,7 @@ const setup = (over: Partial<AppDeps> = {}) => {
     deviceKey: DEVICE_KEY,
     store,
     push,
+    live: createLiveHub(),
     now: clock.now,
     log: silentLog,
     ...over,

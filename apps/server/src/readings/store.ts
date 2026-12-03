@@ -5,14 +5,19 @@ import {
   BOARD_FAULT_BITS,
   decodeFlags,
   type BoardFaultType,
+  type BoardStatus,
   type FaultDetail,
   type FaultDto,
+  type LiveSnapshot,
   type PushSubscribeBody,
+  type ReadingDto,
   type ReadingPost,
 } from '@solar/shared'
 import { and, desc, eq, gte, inArray, isNull, notInArray, sql } from 'drizzle-orm'
 import type { Db } from '../db/client.ts'
-import { boardState, faults, pushSubscriptions, readings } from '../db/schema.ts'
+import { boardState, faults, pushSubscriptions, readings, settings } from '../db/schema.ts'
+import { toBoardStatus } from '../live/board.ts'
+import { planOffline } from '../offline/offline.ts'
 import type { PushEvent, Subscription } from '../push/types.ts'
 import { toFaultDto, toReadingDto } from './dto.ts'
 import { planTransitions } from './transitions.ts'
@@ -21,9 +26,21 @@ export const SUBSCRIPTION_CAP = 50
 
 export type IngestResult = {
   readonly duplicate: boolean
-  /** One `started` per opened fault and one `cleared` per cleared fault. */
+  /** One `started` per opened fault and one `cleared` per cleared fault (`offline` included). */
   readonly events: readonly PushEvent[]
+  /** The stored reading for the stream; null for a duplicate. */
+  readonly reading: ReadingDto | null
+  /** The board after this reading, for the stream. */
+  readonly board: BoardStatus
 }
+
+export type OfflineTick = {
+  readonly now: Date
+  readonly bootAt: Date
+  readonly offlineAfterS: number
+}
+
+export type OfflineOpened = { readonly fault: FaultDto; readonly board: BoardStatus }
 
 export type Store = {
   readonly ingestReading: (input: {
@@ -39,6 +56,12 @@ export type Store = {
   readonly isFaultCleared: (faultId: number) => Promise<boolean>
   /** Open faults opened at or after `since` with a null `push_sent_at` (boot push, AC-8). */
   readonly faultsAwaitingPush: (since: Date) => Promise<readonly FaultDto[]>
+  /** `GET /api/readings/latest`: board, latest reading and open faults. */
+  readonly snapshot: () => Promise<LiveSnapshot>
+  /** `settings.offline_after_s`, read once at boot (spec 0002). */
+  readonly offlineAfterS: () => Promise<number>
+  /** One offline timer tick under the board lock: opens `offline` if the board went silent. */
+  readonly tickOffline: (tick: OfflineTick) => Promise<OfflineOpened | null>
 }
 
 const withCode = (value: unknown): string | undefined =>
@@ -68,6 +91,10 @@ export const createDbStore = (db: Db): Store => {
         .for('update')
 
       const { dark, demo } = decodeFlags(post.flags)
+      const [offlineRow] = await tx
+        .select({ id: faults.id })
+        .from(faults)
+        .where(and(eq(faults.type, 'offline'), isNull(faults.clearedAt)))
       const [inserted] = await tx
         .insert(readings)
         .values({
@@ -89,7 +116,7 @@ export const createDbStore = (db: Db): Store => {
           demo,
         })
         .onConflictDoNothing({ target: [readings.sessionId, readings.seq] })
-        .returning({ id: readings.id })
+        .returning()
 
       const [state] = await tx
         .update(boardState)
@@ -103,7 +130,19 @@ export const createDbStore = (db: Db): Store => {
         .where(eq(boardState.id, 1))
         .returning({ limits: boardState.limits })
 
-      if (inserted === undefined) return { duplicate: true, events: [] }
+      const limits = state?.limits ?? null
+      const boardAfter = (offlineOpen: boolean): BoardStatus =>
+        toBoardStatus({ lastSeenAt: receivedAt, dark, demo, limits, offlineOpen })
+
+      // A duplicate is not stored, so it never clears `offline` (spec 0002).
+      if (inserted === undefined) {
+        return {
+          duplicate: true,
+          events: [],
+          reading: null,
+          board: boardAfter(offlineRow !== undefined),
+        }
+      }
 
       const openRows = await tx
         .select({ id: faults.id, type: faults.type, worstValue: faults.worstValue })
@@ -117,8 +156,13 @@ export const createDbStore = (db: Db): Store => {
         post,
         readingId: inserted.id,
         receivedAt,
-        limits: state?.limits ?? null,
+        limits,
       })
+      // The next stored reading clears `offline` (spec 0002, State transitions).
+      const clearIds = [
+        ...plan.clear.map(({ id }) => id),
+        ...(offlineRow === undefined ? [] : [offlineRow.id]),
+      ]
 
       const opened =
         plan.open.length === 0
@@ -131,17 +175,12 @@ export const createDbStore = (db: Db): Store => {
         await tx.update(faults).set({ worstValue }).where(eq(faults.id, id))
       }
       const cleared =
-        plan.clear.length === 0
+        clearIds.length === 0
           ? []
           : await tx
               .update(faults)
               .set({ clearedAt: receivedAt, clearReadingId: inserted.id })
-              .where(
-                inArray(
-                  faults.id,
-                  plan.clear.map(({ id }) => id),
-                ),
-              )
+              .where(inArray(faults.id, clearIds))
               .returning()
 
       return {
@@ -150,6 +189,8 @@ export const createDbStore = (db: Db): Store => {
           ...opened.map((row) => ({ kind: 'started' as const, fault: toFaultDto(row) })),
           ...cleared.map((row) => ({ kind: 'cleared' as const, fault: toFaultDto(row) })),
         ],
+        reading: toReadingDto(inserted),
+        board: boardAfter(false),
       }
     })
 
@@ -247,5 +288,71 @@ export const createDbStore = (db: Db): Store => {
         )
       return rows.map(toFaultDto)
     },
+
+    snapshot: async () => {
+      const [[state], [latest], open] = await Promise.all([
+        db.select().from(boardState).where(eq(boardState.id, 1)).limit(1),
+        db.select().from(readings).orderBy(desc(readings.id)).limit(1),
+        db.select().from(faults).where(isNull(faults.clearedAt)).orderBy(desc(faults.id)),
+      ])
+      return {
+        board: toBoardStatus({
+          lastSeenAt: state?.lastSeenAt ?? null,
+          dark: latest?.dark ?? false,
+          demo: state?.lastDemo ?? false,
+          limits: state?.limits ?? null,
+          offlineOpen: open.some((row) => row.type === 'offline'),
+        }),
+        reading: latest === undefined ? null : toReadingDto(latest),
+        openFaults: open.map(toFaultDto),
+      }
+    },
+
+    offlineAfterS: async () => {
+      const [row] = await db
+        .select({ offlineAfterS: settings.offlineAfterS })
+        .from(settings)
+        .where(eq(settings.id, 1))
+      // Row 1 is seeded by migration 0000; 30 is its default.
+      return row?.offlineAfterS ?? 30
+    },
+
+    tickOffline: ({ now, bootAt, offlineAfterS }) =>
+      db.transaction(async (tx) => {
+        // The same lock as a POST, so a reading and the timer never race.
+        const [state] = await tx.select().from(boardState).where(eq(boardState.id, 1)).for('update')
+        const [offlineRow] = await tx
+          .select({ id: faults.id })
+          .from(faults)
+          .where(and(eq(faults.type, 'offline'), isNull(faults.clearedAt)))
+
+        const plan = planOffline({
+          now,
+          bootAt,
+          offlineAfterS,
+          lastSeenAt: state?.lastSeenAt ?? null,
+          lastDemo: state?.lastDemo ?? false,
+          offlineOpen: offlineRow !== undefined,
+        })
+        if (plan === null) return null
+
+        const [opened] = await tx.insert(faults).values(plan).returning()
+        if (opened === undefined) return null
+        const [latest] = await tx
+          .select({ dark: readings.dark })
+          .from(readings)
+          .orderBy(desc(readings.id))
+          .limit(1)
+        return {
+          fault: toFaultDto(opened),
+          board: toBoardStatus({
+            lastSeenAt: state?.lastSeenAt ?? null,
+            dark: latest?.dark ?? false,
+            demo: state?.lastDemo ?? false,
+            limits: state?.limits ?? null,
+            offlineOpen: true,
+          }),
+        }
+      }),
   }
 }

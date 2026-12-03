@@ -97,7 +97,7 @@ describe.skipIf(!url)('createDbStore on Neon', () => {
     expect(results.flatMap((r) => r.events).filter((e) => e.kind === 'started')).toHaveLength(1)
 
     const again = await store.ingestReading({ post: hot(2, 53), receivedAt })
-    expect(again).toEqual({ duplicate: true, events: [] })
+    expect(again).toMatchObject({ duplicate: true, events: [], reading: null })
   })
 
   it('AC-7: markPushSent writes push_sent_at only once', async () => {
@@ -141,5 +141,36 @@ describe.skipIf(!url)('createDbStore on Neon', () => {
     const waiting = await store.faultsAwaitingPush(new Date(now.getTime() - 5 * 60_000))
     const types = waiting.filter((f) => state.faultIds.includes(f.id)).map((f) => f.type)
     expect(types).toEqual(['shading'])
+  })
+
+  it('spec 0006: a silent board opens offline once, the snapshot agrees, the next reading clears it', async () => {
+    if (state.anyOpen) return
+    const now = new Date()
+    await db
+      .update(schema.boardState)
+      .set({ lastSeenAt: new Date(now.getTime() - 40_000), lastDemo: false })
+      .where(eq(schema.boardState.id, 1))
+
+    const tick = { now, bootAt: new Date(now.getTime() - 60_000), offlineAfterS: 30 }
+    const opened = await store.tickOffline(tick)
+    if (opened === null) throw new Error('a 40 s silence past a 30 s limit should open offline')
+    state.faultIds.push(opened.fault.id)
+    expect(opened.fault).toMatchObject({ type: 'offline', triggerValue: 40, limitValue: 30 })
+    expect(opened.board.online).toBe(false)
+    expect(await store.tickOffline(tick)).toBeNull()
+
+    const snapshot = await store.snapshot()
+    expect(snapshot.board.online).toBe(false)
+    expect(snapshot.openFaults.map((f) => f.type)).toContain('offline')
+
+    const back = await store.ingestReading({
+      post: { ...hot(10, 30), faultMask: 0, faultAgesMs: [] },
+      receivedAt: new Date(now.getTime() + 1000),
+    })
+    expect(back.board.online).toBe(true)
+    expect(back.reading?.tempC).toBe(30)
+    expect(back.events.filter((e) => e.kind === 'cleared').map((e) => e.fault.id)).toContain(
+      opened.fault.id,
+    )
   })
 })

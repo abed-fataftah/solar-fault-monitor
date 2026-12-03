@@ -3,6 +3,8 @@ import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import { faultRoutes } from './faults/routes.ts'
 import { apiError } from './http.ts'
+import type { LiveHub } from './live/hub.ts'
+import { liveRoutes } from './live/routes.ts'
 import type { Log } from './log.ts'
 import type { PushDispatcher } from './push/dispatch.ts'
 import { pushRoutes } from './push/routes.ts'
@@ -16,6 +18,8 @@ export type AppDeps = {
   readonly deviceKey: string
   readonly store: Store
   readonly push: PushDispatcher
+  /** The SSE fan out: the one in memory client set (spec 0001). */
+  readonly live: LiveHub
   /** The one server clock (spec 0002): every stored time comes from here. */
   readonly now: () => Date
   readonly log: Log
@@ -39,6 +43,7 @@ export function createApp(deps: AppDeps) {
     }),
   )
 
+  app.route('/', liveRoutes(deps))
   app.route(API_ROUTES.readings, readingRoutes(deps))
   app.route('/api/push', pushRoutes(deps))
   app.route(API_ROUTES.faults, faultRoutes(deps))
