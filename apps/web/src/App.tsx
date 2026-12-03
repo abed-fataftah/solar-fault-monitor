@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { API_ROUTES, type HealthResponse } from '@solar/shared'
 import { useTranslation } from 'react-i18next'
+import { AlertsControl } from './alerts/alerts-control'
 import { API_URL } from './api.ts'
 import { AppShell } from './ui/app-shell'
 import { LanguageButton } from './ui/language-button'
@@ -49,6 +50,7 @@ export function App() {
       }
     >
       <h1 className="sr-only">{t('app.name')}</h1>
+      <AlertsControl />
       <p role="status" className="px-1 pt-2 pb-3 text-title font-medium">
         {t('common.loading')}
       </p>

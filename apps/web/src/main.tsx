@@ -1,11 +1,17 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { BrowserRouter, Route, Routes } from 'react-router'
 import './ui/theme.css'
 import { App } from './App.tsx'
+import { FaultPage } from './alerts/fault-page'
+import { ServiceWorkerNavigation } from './alerts/sw-navigation'
 import { initI18n } from './i18n'
 
 // i18next starts synchronously and sets <html lang dir> before the first render.
 initI18n()
+
+const queryClient = new QueryClient()
 
 const root = createRoot(document.getElementById('root')!)
 
@@ -25,7 +31,15 @@ if (import.meta.env.DEV && window.location.pathname === '/ui') {
 } else {
   root.render(
     <StrictMode>
-      <App />
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+          <ServiceWorkerNavigation />
+          <Routes>
+            <Route path="/" element={<App />} />
+            <Route path="/faults/:id" element={<FaultPage />} />
+          </Routes>
+        </BrowserRouter>
+      </QueryClientProvider>
     </StrictMode>,
   )
 }

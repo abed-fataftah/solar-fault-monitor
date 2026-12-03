@@ -10,18 +10,5 @@ export const formatClock = (iso: string, withSeconds = false): string => {
   return withSeconds ? `${clock}:${pad(date.getSeconds())}` : clock
 }
 
-export type DurationParts = { readonly h?: number; readonly min?: number; readonly s?: number }
-
-/**
- * Splits a duration for the `time.*` keys: under 60 s seconds only, under an
- * hour floored minutes only, else hours and minutes with a zero part dropped.
- */
-export const durationParts = (ms: number): DurationParts => {
-  const totalSeconds = Math.max(0, Math.floor(ms / 1000))
-  if (totalSeconds < 60) return { s: totalSeconds }
-  const totalMinutes = Math.floor(totalSeconds / 60)
-  if (totalMinutes < 60) return { min: totalMinutes }
-  const h = Math.floor(totalMinutes / 60)
-  const min = totalMinutes % 60
-  return min === 0 ? { h } : { h, min }
-}
+// The "Lasted" duration moved to the shared `formatDuration` (spec 0005), so
+// the card and the push read the same.

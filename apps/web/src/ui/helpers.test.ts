@@ -1,7 +1,7 @@
 import { FAULT_TYPES } from '@solar/shared'
 import { describe, expect, it } from 'vitest'
 import { faultPart } from './fault-part'
-import { durationParts, formatClock } from './format'
+import { formatClock } from './format'
 import { durations, easings } from './motion'
 
 describe('faultPart (AC-10)', () => {
@@ -30,20 +30,6 @@ describe('formatClock', () => {
 
   it('adds seconds when asked', () => {
     expect(formatClock(iso, true)).toBe('09:05:07')
-  })
-})
-
-describe('durationParts', () => {
-  it.each([
-    [0, { s: 0 }],
-    [59_999, { s: 59 }],
-    [60_000, { min: 1 }],
-    [3 * 60_000 + 40_000, { min: 3 }],
-    [3_600_000, { h: 1 }],
-    [3_600_000 + 25 * 60_000, { h: 1, min: 25 }],
-    [-5_000, { s: 0 }],
-  ] as const)('%i ms is %o', (ms, parts) => {
-    expect(durationParts(ms)).toEqual(parts)
   })
 })
 

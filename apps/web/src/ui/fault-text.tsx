@@ -1,9 +1,9 @@
-import { formatValue, type FaultDto } from '@solar/shared'
+import { formatDuration, formatValue, type FaultDto } from '@solar/shared'
 import type { ReactNode } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { currentLocale } from '@/i18n'
+import { resources } from '@/i18n/resources'
 import { bidiComponents } from './trans-components'
-import { durationParts } from './format'
 
 export type FaultTone = 'critical' | 'warning' | 'cleared' | 'demo'
 
@@ -26,14 +26,11 @@ export const useFaultText = (fault: FaultDto): FaultText => {
   const locale = currentLocale()
 
   if (fault.clearedAt !== null) {
-    const parts = durationParts(Date.parse(fault.clearedAt) - Date.parse(fault.openedAt))
-    const duration = [
-      parts.h !== undefined && t('time.h', { count: parts.h }),
-      parts.min !== undefined && t('time.min', { count: parts.min }),
-      parts.s !== undefined && t('time.s', { count: parts.s }),
-    ]
-      .filter((part): part is string => typeof part === 'string')
-      .join(' ')
+    // The same helper and strings as the push, so both say the same duration.
+    const duration = formatDuration(
+      Date.parse(fault.clearedAt) - Date.parse(fault.openedAt),
+      resources[locale].translation.time,
+    )
     return {
       title: t(`faults.${fault.type}.cleared`),
       detail: <Trans i18nKey="fault.lasted" values={{ duration }} components={bidiComponents} />,

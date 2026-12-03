@@ -10,5 +10,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts'],
+    // env.ts fails fast without it; tests never send a push.
+    env: { VITE_VAPID_PUBLIC_KEY: 'test-vapid-public-key' },
   },
 })
