@@ -1,0 +1,32 @@
+// `POST /api/readings` (spec 0005, "Server request flow"): body limit, device
+// key, schema, one clock, one transaction, answer, then push after the commit.
+import { ReadingPostSchema, type ReadingPostResponse } from '@solar/shared'
+import { Hono } from 'hono'
+import { bodyLimit } from 'hono/body-limit'
+import { apiError, readBody } from '../http.ts'
+import type { AppDeps } from '../app.ts'
+import { requireDeviceKey } from './device-key.ts'
+
+export const READING_BODY_LIMIT = 8 * 1024
+
+export const readingRoutes = (deps: AppDeps) =>
+  new Hono().post(
+    '/',
+    bodyLimit({
+      maxSize: READING_BODY_LIMIT,
+      onError: (c) => c.json(apiError('too_large'), 413),
+    }),
+    requireDeviceKey(deps.deviceKey),
+    async (c) => {
+      const body = await readBody(c, ReadingPostSchema)
+      if (!body.ok) return c.json(apiError('invalid_reading', body.error), 422)
+
+      const receivedAt = deps.now()
+      const result = await deps.store.ingestReading({ post: body.value, receivedAt })
+
+      // After the commit, and never awaited: the ESP32 gets its answer first.
+      void deps.push.dispatch(result.events)
+
+      return c.json<ReadingPostResponse>({ ok: true, duplicate: result.duplicate })
+    },
+  )

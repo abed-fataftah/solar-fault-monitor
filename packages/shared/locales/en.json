@@ -1,5 +1,7 @@
 {
-  "app": { "name": "Solar" },
+  "app": {
+    "name": "Solar"
+  },
   "status": {
     "online": "Online",
     "connecting": "Connecting…",
@@ -7,21 +9,40 @@
     "night": "Night",
     "demo": "Demo"
   },
-  "tabs": { "live": "Live", "panel": "3D panel", "history": "History" },
-  "lang": { "switch": "عربي", "switchLabel": "Switch language" },
-  "severity": { "critical": "Critical", "warning": "Warning" },
+  "tabs": {
+    "live": "Live",
+    "panel": "3D panel",
+    "history": "History"
+  },
+  "lang": {
+    "switch": "عربي",
+    "switchLabel": "Switch language"
+  },
+  "severity": {
+    "critical": "Critical",
+    "warning": "Warning"
+  },
   "fault": {
     "backToNormal": "Back to normal",
     "demoPrefix": "Demo",
     "lasted": "Lasted <bdi>{{duration}}</bdi>",
-    "why": "Why?"
+    "why": "Why?",
+    "notFound": "This alert was not found"
   },
   "actions": {
     "showOn3d": "Show on 3D panel",
     "allFaults": "All faults",
-    "turnOnAlerts": "Turn on alerts"
+    "turnOnAlerts": "Turn on alerts",
+    "backToLive": "Back to live"
   },
-  "alerts": { "label": "Alerts", "on": "Alerts are on" },
+  "alerts": {
+    "label": "Alerts",
+    "on": "Alerts are on",
+    "installHint": "Add Solar to your Home Screen to get alerts",
+    "blocked": "Alerts are blocked in your phone settings",
+    "unsupported": "Alerts are not supported on this browser",
+    "failed": "Could not change alerts. Try again."
+  },
   "metrics": {
     "voltage": "Voltage",
     "current": "Current",
@@ -29,9 +50,18 @@
     "temperature": "Temperature",
     "light": "Light"
   },
-  "tile": { "at": "at <bdi>{{time}}</bdi>" },
-  "time": { "s": "{{count}} s", "min": "{{count}} min", "h": "{{count}} h" },
-  "common": { "close": "Close", "loading": "Connecting…" },
+  "tile": {
+    "at": "at <bdi>{{time}}</bdi>"
+  },
+  "time": {
+    "s": "{{count}} s",
+    "min": "{{count}} min",
+    "h": "{{count}} h"
+  },
+  "common": {
+    "close": "Close",
+    "loading": "Connecting…"
+  },
   "faults": {
     "overheat": {
       "title": "Junction box is overheating",

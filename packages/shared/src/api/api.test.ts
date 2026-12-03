@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest'
 import {
   FaultsQuerySchema,
   LiveSnapshotSchema,
+  PushPayloadSchema,
   PushSubscribeBodySchema,
   SseEventSchema,
   formatValue,
   isOnline,
+  isPushEndpoint,
   type FaultDto,
 } from './api'
 
@@ -104,7 +106,7 @@ describe('app facing schemas', () => {
 
   it('validates the push subscribe body', () => {
     const body = {
-      endpoint: 'https://push.example/abc',
+      endpoint: 'https://fcm.googleapis.com/fcm/send/abc',
       keys: { p256dh: 'key', auth: 'secret' },
       locale: 'ar',
     }
@@ -113,5 +115,34 @@ describe('app facing schemas', () => {
     expect(PushSubscribeBodySchema.safeParse({ ...body, endpoint: 'not a url' }).success).toBe(
       false,
     )
+  })
+
+  it.each([
+    ['https://fcm.googleapis.com/fcm/send/abc', true],
+    ['https://updates.push.services.mozilla.com/wpush/v2/abc', true],
+    ['https://web.push.apple.com/abc', true],
+    ['https://api.push.apple.com/abc', true],
+    ['https://wns2-par02p.notify.windows.com/w/?token=abc', true],
+    ['http://fcm.googleapis.com/fcm/send/abc', false],
+    ['https://push.example/abc', false],
+    ['https://169.254.169.254/latest', false],
+    ['https://evil.com/.push.apple.com', false],
+    ['https://push.apple.com.evil.com/abc', false],
+  ])('AC-9: push endpoint %s allowed is %s', (endpoint, allowed) => {
+    expect(isPushEndpoint(endpoint)).toBe(allowed)
+  })
+
+  it('parses a push payload and refuses a url that is not one fault', () => {
+    const payload = {
+      title: 'Junction box is overheating',
+      body: '64.2 °C',
+      tag: 'overheat',
+      url: '/faults/12',
+      lang: 'en',
+      dir: 'ltr',
+    }
+    expect(PushPayloadSchema.safeParse(payload).success).toBe(true)
+    expect(PushPayloadSchema.safeParse({ ...payload, url: 'https://evil.com' }).success).toBe(false)
+    expect(PushPayloadSchema.safeParse({ ...payload, url: '/faults/12/x' }).success).toBe(false)
   })
 })

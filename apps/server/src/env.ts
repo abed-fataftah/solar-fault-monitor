@@ -10,6 +10,15 @@ const EnvSchema = z.object({
   APP_ORIGIN: z.preprocess(emptyToUndefined, z.url().optional()),
   /** Neon pooled connection string (runtime). Migrations use DATABASE_URL_DIRECT via drizzle-kit. */
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+  /** The board secret, also in firmware/esp32/include/secrets.h (spec 0005). */
+  DEVICE_KEY: z.string().min(32, 'DEVICE_KEY must be at least 32 characters'),
+  /** From `npx web-push generate-vapid-keys`, generated once and never rotated (spec 0001). */
+  VAPID_PUBLIC_KEY: z.string().min(1),
+  VAPID_PRIVATE_KEY: z.string().min(1),
+  /** A `mailto:` or `https:` URL the push services can contact. */
+  VAPID_SUBJECT: z
+    .string()
+    .regex(/^(mailto:|https:\/\/)/, 'VAPID_SUBJECT must start with mailto: or https://'),
 })
 
 export type Env = z.infer<typeof EnvSchema>

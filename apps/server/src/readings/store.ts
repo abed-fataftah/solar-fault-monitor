@@ -1,0 +1,251 @@
+// The database edge for this slice (spec 0005, "Server request flow"). The
+// `Store` type is what routes and the push dispatcher see; `createDbStore` is
+// the Drizzle implementation, and route tests pass an in memory one.
+import {
+  BOARD_FAULT_BITS,
+  decodeFlags,
+  type BoardFaultType,
+  type FaultDetail,
+  type FaultDto,
+  type PushSubscribeBody,
+  type ReadingPost,
+} from '@solar/shared'
+import { and, desc, eq, gte, inArray, isNull, notInArray, sql } from 'drizzle-orm'
+import type { Db } from '../db/client.ts'
+import { boardState, faults, pushSubscriptions, readings } from '../db/schema.ts'
+import type { PushEvent, Subscription } from '../push/types.ts'
+import { toFaultDto, toReadingDto } from './dto.ts'
+import { planTransitions } from './transitions.ts'
+
+export const SUBSCRIPTION_CAP = 50
+
+export type IngestResult = {
+  readonly duplicate: boolean
+  /** One `started` per opened fault and one `cleared` per cleared fault. */
+  readonly events: readonly PushEvent[]
+}
+
+export type Store = {
+  readonly ingestReading: (input: {
+    readonly post: ReadingPost
+    readonly receivedAt: Date
+  }) => Promise<IngestResult>
+  readonly faultDetail: (id: number) => Promise<FaultDetail | null>
+  readonly upsertSubscription: (body: PushSubscribeBody, now: Date) => Promise<void>
+  readonly deleteSubscription: (endpoint: string) => Promise<void>
+  readonly listSubscriptions: () => Promise<readonly Subscription[]>
+  /** Sets `push_sent_at` only while it is null. */
+  readonly markPushSent: (faultId: number, at: Date) => Promise<void>
+  readonly isFaultCleared: (faultId: number) => Promise<boolean>
+  /** Open faults opened at or after `since` with a null `push_sent_at` (boot push, AC-8). */
+  readonly faultsAwaitingPush: (since: Date) => Promise<readonly FaultDto[]>
+}
+
+const withCode = (value: unknown): string | undefined =>
+  typeof value === 'object' && value !== null && 'code' in value && typeof value.code === 'string'
+    ? value.code
+    : undefined
+
+/** The Postgres error code of a failed query, through Drizzle's wrapper. */
+export const pgErrorCode = (error: unknown): string | undefined => {
+  const cause = typeof error === 'object' && error !== null && 'cause' in error ? error.cause : null
+  return withCode(error) ?? withCode(cause)
+}
+
+const UNIQUE_VIOLATION = '23505'
+
+const isBoardType = (type: string): type is BoardFaultType =>
+  (BOARD_FAULT_BITS as readonly string[]).includes(type)
+
+export const createDbStore = (db: Db): Store => {
+  const ingestOnce = (post: ReadingPost, receivedAt: Date): Promise<IngestResult> =>
+    db.transaction(async (tx) => {
+      // Row 1 is seeded by migration 0000. The lock serializes every reading.
+      await tx
+        .select({ id: boardState.id })
+        .from(boardState)
+        .where(eq(boardState.id, 1))
+        .for('update')
+
+      const { dark, demo } = decodeFlags(post.flags)
+      const [inserted] = await tx
+        .insert(readings)
+        .values({
+          receivedAt,
+          sessionId: post.sessionId,
+          seq: post.seq,
+          voltageV: post.voltageV,
+          currentA: post.currentA,
+          tempC: post.tempC,
+          lightPct: post.lightPct,
+          dustPct: post.dustPct,
+          rawVoltage: post.raw.voltage,
+          rawCurrent: post.raw.current,
+          rawTemp: post.raw.temp,
+          rawLight: post.raw.light,
+          rawDust: post.raw.dust,
+          faultMask: post.faultMask,
+          dark,
+          demo,
+        })
+        .onConflictDoNothing({ target: [readings.sessionId, readings.seq] })
+        .returning({ id: readings.id })
+
+      const [state] = await tx
+        .update(boardState)
+        .set({
+          lastSeenAt: receivedAt,
+          lastDemo: demo,
+          ...(post.limits === undefined
+            ? {}
+            : { limits: post.limits, limitsUpdatedAt: receivedAt }),
+        })
+        .where(eq(boardState.id, 1))
+        .returning({ limits: boardState.limits })
+
+      if (inserted === undefined) return { duplicate: true, events: [] }
+
+      const openRows = await tx
+        .select({ id: faults.id, type: faults.type, worstValue: faults.worstValue })
+        .from(faults)
+        .where(and(isNull(faults.clearedAt), inArray(faults.type, [...BOARD_FAULT_BITS])))
+
+      const plan = planTransitions({
+        openFaults: openRows.flatMap((row) =>
+          isBoardType(row.type) ? [{ id: row.id, type: row.type, worstValue: row.worstValue }] : [],
+        ),
+        post,
+        readingId: inserted.id,
+        receivedAt,
+        limits: state?.limits ?? null,
+      })
+
+      const opened =
+        plan.open.length === 0
+          ? []
+          : await tx
+              .insert(faults)
+              .values(plan.open.map((fault) => ({ ...fault })))
+              .returning()
+      for (const { id, worstValue } of plan.worse) {
+        await tx.update(faults).set({ worstValue }).where(eq(faults.id, id))
+      }
+      const cleared =
+        plan.clear.length === 0
+          ? []
+          : await tx
+              .update(faults)
+              .set({ clearedAt: receivedAt, clearReadingId: inserted.id })
+              .where(
+                inArray(
+                  faults.id,
+                  plan.clear.map(({ id }) => id),
+                ),
+              )
+              .returning()
+
+      return {
+        duplicate: false,
+        events: [
+          ...opened.map((row) => ({ kind: 'started' as const, fault: toFaultDto(row) })),
+          ...cleared.map((row) => ({ kind: 'cleared' as const, fault: toFaultDto(row) })),
+        ],
+      }
+    })
+
+  return {
+    ingestReading: async ({ post, receivedAt }) => {
+      try {
+        return await ingestOnce(post, receivedAt)
+      } catch (error) {
+        // A second open row of one type hit the partial index: run it once more.
+        if (pgErrorCode(error) !== UNIQUE_VIOLATION) throw error
+        return ingestOnce(post, receivedAt)
+      }
+    },
+
+    faultDetail: async (id) => {
+      const [fault] = await db.select().from(faults).where(eq(faults.id, id)).limit(1)
+      if (fault === undefined) return null
+      const readingById = async (readingId: number | null) => {
+        if (readingId === null) return null
+        const [row] = await db.select().from(readings).where(eq(readings.id, readingId)).limit(1)
+        return row === undefined ? null : toReadingDto(row)
+      }
+      const [openReading, clearReading] = await Promise.all([
+        readingById(fault.openReadingId),
+        readingById(fault.clearReadingId),
+      ])
+      return { fault: toFaultDto(fault), openReading, clearReading }
+    },
+
+    upsertSubscription: (body, now) =>
+      db.transaction(async (tx) => {
+        await tx
+          .insert(pushSubscriptions)
+          .values({
+            endpoint: body.endpoint,
+            p256dh: body.keys.p256dh,
+            auth: body.keys.auth,
+            locale: body.locale,
+            createdAt: now,
+            lastSeenAt: now,
+          })
+          .onConflictDoUpdate({
+            target: pushSubscriptions.endpoint,
+            set: {
+              p256dh: body.keys.p256dh,
+              auth: body.keys.auth,
+              locale: body.locale,
+              lastSeenAt: now,
+            },
+          })
+        // Keep the newest 50; the oldest last_seen_at goes first, ties by lowest id.
+        const keep = tx
+          .select({ id: pushSubscriptions.id })
+          .from(pushSubscriptions)
+          .orderBy(desc(pushSubscriptions.lastSeenAt), desc(pushSubscriptions.id))
+          .limit(SUBSCRIPTION_CAP)
+        await tx.delete(pushSubscriptions).where(notInArray(pushSubscriptions.id, keep))
+      }),
+
+    deleteSubscription: async (endpoint) => {
+      await db.delete(pushSubscriptions).where(eq(pushSubscriptions.endpoint, endpoint))
+    },
+
+    listSubscriptions: () =>
+      db
+        .select({
+          endpoint: pushSubscriptions.endpoint,
+          p256dh: pushSubscriptions.p256dh,
+          auth: pushSubscriptions.auth,
+          locale: pushSubscriptions.locale,
+        })
+        .from(pushSubscriptions),
+
+    markPushSent: async (faultId, at) => {
+      await db
+        .update(faults)
+        .set({ pushSentAt: at })
+        .where(and(eq(faults.id, faultId), isNull(faults.pushSentAt)))
+    },
+
+    isFaultCleared: async (faultId) => {
+      const [row] = await db
+        .select({ cleared: sql<boolean>`${faults.clearedAt} is not null` })
+        .from(faults)
+        .where(eq(faults.id, faultId))
+      return row?.cleared ?? true
+    },
+
+    faultsAwaitingPush: async (since) => {
+      const rows = await db
+        .select()
+        .from(faults)
+        .where(
+          and(isNull(faults.clearedAt), isNull(faults.pushSentAt), gte(faults.openedAt, since)),
+        )
+      return rows.map(toFaultDto)
+    },
+  }
+}

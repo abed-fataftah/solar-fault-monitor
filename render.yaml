@@ -35,6 +35,17 @@ services:
       # Neon production branch, direct URL (migrations: pnpm --filter @solar/server db:migrate).
       - key: DATABASE_URL_DIRECT
         sync: false
+      # The board secret (32+ characters), the same as DEVICE_KEY in the ESP32 secrets.h.
+      - key: DEVICE_KEY
+        sync: false
+      # From `npx web-push generate-vapid-keys`, once; never rotate (spec 0001).
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      # A mailto: or https: URL the push services can contact.
+      - key: VAPID_SUBJECT
+        sync: false
 
   # React PWA, served as a static site (CDN, never sleeps).
   - type: web
@@ -79,4 +90,7 @@ services:
         value: '0'
       # The server's public URL. Set it after the first deploy.
       - key: VITE_API_URL
+        sync: false
+      # The server's VAPID_PUBLIC_KEY, baked in at build time. The app refuses to start without it.
+      - key: VITE_VAPID_PUBLIC_KEY
         sync: false

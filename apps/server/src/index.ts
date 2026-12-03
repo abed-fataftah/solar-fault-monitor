@@ -3,7 +3,13 @@ import { createApp } from './app.ts'
 import { createDb } from './db/client.ts'
 import { parseEnv } from './env.ts'
 import { log } from './log.ts'
+import { createPushDispatcher } from './push/dispatch.ts'
+import { createWebPushSender } from './push/web-push.ts'
 import { startPruneTimer } from './readings/prune.ts'
+import { createDbStore } from './readings/store.ts'
+
+/** A fault opened this recently with no accepted push gets one at boot (AC-8). */
+const BOOT_PUSH_WINDOW_MS = 5 * 60_000
 
 const env = parseEnv(process.env)
 if (!env.ok) {
@@ -11,13 +17,45 @@ if (!env.ok) {
   process.exit(1)
 }
 
-const { PORT: port, APP_ORIGIN, DATABASE_URL } = env.value
+const {
+  PORT: port,
+  APP_ORIGIN,
+  DATABASE_URL,
+  DEVICE_KEY,
+  VAPID_PUBLIC_KEY,
+  VAPID_PRIVATE_KEY,
+  VAPID_SUBJECT,
+} = env.value
+const now = (): Date => new Date()
 const { db, pool } = createDb(DATABASE_URL, log)
-const app = createApp({ appOrigin: APP_ORIGIN })
+const store = createDbStore(db)
+const push = createPushDispatcher({
+  store,
+  send: createWebPushSender(
+    { subject: VAPID_SUBJECT, publicKey: VAPID_PUBLIC_KEY, privateKey: VAPID_PRIVATE_KEY },
+    log,
+  ),
+  now,
+  log,
+})
+const app = createApp({ appOrigin: APP_ORIGIN, deviceKey: DEVICE_KEY, store, push, now, log })
 const stopPrune = startPruneTimer(db, log)
+
+const bootPush = async (): Promise<void> => {
+  try {
+    const since = new Date(now().getTime() - BOOT_PUSH_WINDOW_MS)
+    const waiting = await store.faultsAwaitingPush(since)
+    if (waiting.length === 0) return
+    log.info('boot push', { faults: waiting.map((fault) => fault.id) })
+    await push.dispatch(waiting.map((fault) => ({ kind: 'started' as const, fault })))
+  } catch (error) {
+    log.error('boot push failed', { error: error instanceof Error ? error.message : String(error) })
+  }
+}
 
 const server = serve({ fetch: app.fetch, port }, (info) => {
   log.info('server started', { port: info.port })
+  void bootPush()
 })
 
 // Render sends SIGTERM before replacing the instance on a deploy.

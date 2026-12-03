@@ -105,9 +105,28 @@ export const FaultDetailSchema = z.object({
 })
 export type FaultDetail = z.infer<typeof FaultDetailSchema>
 
+/** Push service hosts the server will call (spec 0005, AC-9). */
+const PUSH_HOSTS_EXACT = [
+  'fcm.googleapis.com',
+  'updates.push.services.mozilla.com',
+  'web.push.apple.com',
+] as const
+const PUSH_HOST_SUFFIXES = ['.push.apple.com', '.notify.windows.com'] as const
+
+/** True for an `https` URL on a known push service, so the server never calls an internal address. */
+export const isPushEndpoint = (endpoint: string): boolean => {
+  if (!URL.canParse(endpoint)) return false
+  const { protocol, hostname } = new URL(endpoint)
+  return (
+    protocol === 'https:' &&
+    ((PUSH_HOSTS_EXACT as readonly string[]).includes(hostname) ||
+      PUSH_HOST_SUFFIXES.some((suffix) => hostname.endsWith(suffix)))
+  )
+}
+
 /** `POST /api/push/subscribe`: upsert on `endpoint`, sent on every app open. */
 export const PushSubscribeBodySchema = z.object({
-  endpoint: z.url(),
+  endpoint: z.url().refine(isPushEndpoint, 'endpoint must be https on a known push service'),
   keys: z.object({ p256dh: z.string().min(1), auth: z.string().min(1) }),
   locale: LocaleSchema,
 })
@@ -116,6 +135,34 @@ export type PushSubscribeBody = z.infer<typeof PushSubscribeBodySchema>
 /** `POST /api/push/unsubscribe`: answers ok also when the endpoint is unknown. */
 export const PushUnsubscribeBodySchema = z.object({ endpoint: z.url() })
 export type PushUnsubscribeBody = z.infer<typeof PushUnsubscribeBodySchema>
+
+/** The URL a push opens: one alert card. */
+export const FAULT_URL_PATTERN = /^\/faults\/\d+$/
+export const faultUrl = (faultId: number): string => `/faults/${faultId}`
+
+/** The JSON a push carries; the service worker parses it with this schema (spec 0005). */
+export const PushPayloadSchema = z.object({
+  title: z.string(),
+  body: z.string(),
+  tag: FaultTypeSchema,
+  url: z.string().regex(FAULT_URL_PATTERN),
+  lang: LocaleSchema,
+  dir: z.enum(['rtl', 'ltr']),
+})
+export type PushPayload = z.infer<typeof PushPayloadSchema>
+
+export const LOCALE_DIR: Readonly<Record<Locale, PushPayload['dir']>> = { ar: 'rtl', en: 'ltr' }
+
+/** Every API error body: `{ ok: false, error }`, with Zod `issues` on a 422. */
+export type ApiError = {
+  readonly ok: false
+  readonly error:
+    'unauthorized' | 'too_large' | 'invalid_reading' | 'invalid_body' | 'not_found' | 'internal'
+  readonly issues?: readonly {
+    readonly path: readonly (string | number)[]
+    readonly message: string
+  }[]
+}
 
 export const OkResponseSchema = z.object({ ok: z.literal(true) })
 export type OkResponse = z.infer<typeof OkResponseSchema>

@@ -1,6 +1,8 @@
 {
   "_draft": true,
-  "app": { "name": "Solar" },
+  "app": {
+    "name": "Solar"
+  },
   "status": {
     "online": "متصل",
     "connecting": "جارٍ الاتصال…",
@@ -8,21 +10,40 @@
     "night": "ليل",
     "demo": "تجربة"
   },
-  "tabs": { "live": "مباشر", "panel": "اللوح", "history": "السجل" },
-  "lang": { "switch": "EN", "switchLabel": "تغيير اللغة" },
-  "severity": { "critical": "حرج", "warning": "تحذير" },
+  "tabs": {
+    "live": "مباشر",
+    "panel": "اللوح",
+    "history": "السجل"
+  },
+  "lang": {
+    "switch": "EN",
+    "switchLabel": "تغيير اللغة"
+  },
+  "severity": {
+    "critical": "حرج",
+    "warning": "تحذير"
+  },
   "fault": {
     "backToNormal": "عاد إلى الوضع الطبيعي",
     "demoPrefix": "تجربة",
     "lasted": "استمر <bdi>{{duration}}</bdi>",
-    "why": "لماذا؟"
+    "why": "لماذا؟",
+    "notFound": "لم يُعثر على هذا التنبيه"
   },
   "actions": {
     "showOn3d": "اعرض على اللوح ثلاثي الأبعاد",
     "allFaults": "كل الأعطال",
-    "turnOnAlerts": "فعّل التنبيهات"
+    "turnOnAlerts": "فعّل التنبيهات",
+    "backToLive": "العودة إلى المباشر"
   },
-  "alerts": { "label": "التنبيهات", "on": "التنبيهات مفعّلة" },
+  "alerts": {
+    "label": "التنبيهات",
+    "on": "التنبيهات مفعّلة",
+    "installHint": "أضف Solar إلى الشاشة الرئيسية لتصلك التنبيهات",
+    "blocked": "التنبيهات محظورة في إعدادات هاتفك",
+    "unsupported": "هذا المتصفح لا يدعم التنبيهات",
+    "failed": "تعذّر تغيير التنبيهات. حاول مرة أخرى."
+  },
   "metrics": {
     "voltage": "الجهد",
     "current": "التيار",
@@ -30,9 +51,18 @@
     "temperature": "الحرارة",
     "light": "الإضاءة"
   },
-  "tile": { "at": "عند <bdi>{{time}}</bdi>" },
-  "time": { "s": "{{count}} s", "min": "{{count}} min", "h": "{{count}} h" },
-  "common": { "close": "إغلاق", "loading": "جارٍ الاتصال…" },
+  "tile": {
+    "at": "عند <bdi>{{time}}</bdi>"
+  },
+  "time": {
+    "s": "{{count}} s",
+    "min": "{{count}} min",
+    "h": "{{count}} h"
+  },
+  "common": {
+    "close": "إغلاق",
+    "loading": "جارٍ الاتصال…"
+  },
   "faults": {
     "overheat": {
       "title": "ارتفاع حرارة صندوق التوصيلات",

@@ -6,6 +6,7 @@ export * from './readings/readings'
 export * from './serial/serial'
 export * from './serial/fixtures'
 export * from './api/api'
+export * from './text/text'
 
 export const API_ROUTES = {
   health: '/api/health',
