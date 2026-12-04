@@ -5,6 +5,7 @@
 
 #include <stdint.h>
 
+#include "demo.h"
 #include "faults.h"
 
 constexpr uint8_t FAULT_TEXT_COLUMNS = 16;
@@ -24,3 +25,10 @@ bool formatFaultLine2(char *out, uint8_t mask, const Readings &readings, uint32_
 // Writes `NIGHT L<l>%` (e.g. `NIGHT L4%`), padded to 16. Call it only when no
 // fault is open and the dark flag is on.
 void formatNightLine2(char *out, const Readings &readings);
+
+// LCD line 2 while demo mode is on (spec 0009, AC-8): `DEMO OVERHEAT`,
+// `DEMO SHADED`, `DEMO LOW OUT` or `DEMO PANEL CUT` for the current step,
+// padded to 16, with `>` in column 16 while a next step is remembered, or
+// `DEMO END` while an end is remembered. Returns false, writing nothing, when
+// demo mode is off; the caller then follows spec 0008's order.
+bool formatDemoLine2(char *out, const DemoState &demo);

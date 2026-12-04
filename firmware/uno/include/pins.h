@@ -15,6 +15,9 @@ constexpr uint8_t PIN_DUST = A4;     // dust knob (potentiometer)
 constexpr uint8_t PIN_FAULT_LED = 8;
 constexpr uint8_t PIN_BUZZER = 7;
 
+// Demo fault button (spec 0009): pin 6 to GND, INPUT_PULLUP, LOW when pressed.
+constexpr uint8_t PIN_DEMO_BUTTON = 6;
+
 // 16x2 LCD, 4 bit mode.
 constexpr uint8_t PIN_LCD_RS = 12;
 constexpr uint8_t PIN_LCD_E = 11;

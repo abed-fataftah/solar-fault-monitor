@@ -35,3 +35,15 @@ inline bool buzzerIsOn(BuzzerState state, uint32_t nowMs) {
   const uint32_t elapsed = nowMs - state.startMs;
   return elapsed < BEEP_PERIOD_MS * BEEP_COUNT && elapsed % BEEP_PERIOD_MS < BEEP_ON_MS;
 }
+
+inline bool buzzerPatternRunning(BuzzerState state, uint32_t nowMs) {
+  return state.active && nowMs - state.startMs < BEEP_PERIOD_MS * BEEP_COUNT;
+}
+
+// The pin level with the demo button's click (spec 0009, AC-9): the 3 beeps,
+// or the click while it is still due (`clickUntilMs` in the future) and the
+// beeps are not running, so a click never adds a blip between beeps.
+inline bool buzzerPinOn(BuzzerState state, uint32_t clickUntilMs, uint32_t nowMs) {
+  if (buzzerIsOn(state, nowMs)) return true;
+  return !buzzerPatternRunning(state, nowMs) && static_cast<int32_t>(clickUntilMs - nowMs) > 0;
+}

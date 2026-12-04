@@ -51,3 +51,11 @@ constexpr uint8_t LIMIT_DECIMALS_PANEL_CUT = 2;
 constexpr uint8_t LIMIT_DECIMALS_LOW_OUTPUT = 2;
 constexpr uint8_t LIMIT_DECIMALS_SHADING = 0;
 constexpr uint8_t LIMIT_DECIMALS_DARK = 0;
+
+// Demo fault button timing (spec 0009). The pin is PIN_DEMO_BUTTON in pins.h;
+// these live here so the pure demo logic also builds in the `native` env.
+constexpr uint32_t BUTTON_DEBOUNCE_MS = 30;
+constexpr uint32_t DEMO_LONG_PRESS_MS = 2000;
+constexpr uint32_t DEMO_MIN_STEP_MS = FAULT_MIN_OPEN_MS;  // the same 10 s rule as real faults
+constexpr uint32_t DEMO_IDLE_EXIT_MS = 300000UL;          // 5 minutes with no accepted press
+constexpr uint32_t DEMO_CLICK_MS = 40;

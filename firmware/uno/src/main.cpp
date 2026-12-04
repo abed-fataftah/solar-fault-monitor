@@ -1,6 +1,8 @@
 // Uno sketch (spec 0003). Reads the five sensors, prints one checked `R` line
 // per second and a `C` line on spec 0002's schedule to the ESP32 over hardware
 // Serial, and drives the LCD, fault LED and buzzer. Never waits on the link.
+// The demo button on pin 6 (spec 0009) replaces what is sent while demo mode
+// is on; the real fault rules keep running underneath.
 //
 // This file is the edge: it owns the timers, the sample sums and the one
 // shared line buffer. The conversions, line format, LCD text, fault decision
@@ -13,6 +15,7 @@
 
 #include "buzzer.h"
 #include "conversions.h"
+#include "demo.h"
 #include "fault_text.h"
 #include "faults.h"
 #include "lcd_view.h"
@@ -50,9 +53,15 @@ uint32_t nextConfigMs = 0;
 
 uint32_t seq = 0;
 FaultTracker tracker = FAULT_TRACKER_START;  // the fault rules' memory (specs 0005, 0008)
-uint8_t previousMask = 0;
+uint8_t previousSentMask = 0;  // the mask actually sent on the last reading
 BuzzerState buzzer = BUZZER_IDLE;
 bool buzzerWasOn = false;
+
+// Demo button (spec 0009).
+ButtonState button = BUTTON_START;
+DemoState demo = DEMO_START;
+bool lastDark = false;      // the last reading's real dark flag, for the press handler
+uint32_t clickUntilMs = 0;  // the 40 ms click is due until this time
 
 #ifdef LINK_SELF_TEST
 uint8_t selftestIndex = 0;
@@ -114,9 +123,12 @@ void showLcd(const Readings &values, const FaultState &faults, uint32_t nowMs) {
   formatLcdLine1(text, values);
   lcd.setCursor(0, 0);
   lcd.print(text);
-  // Line 2 (spec 0008, AC-9): open faults take turns every 2 s (`SHADED 22%`),
-  // else `NIGHT L4%` while dark, else the normal line.
-  if (!formatFaultLine2(text, faults.mask, values, nowMs)) {
+  // Line 2: `DEMO ...` while demo mode is on (spec 0009, AC-8), even on a
+  // handover reading. Else (spec 0008, AC-9) open faults take turns every 2 s
+  // (`SHADED 22%`), else `NIGHT L4%` while dark, else the normal line.
+  if (formatDemoLine2(text, demo)) {
+    // demo line written
+  } else if (!formatFaultLine2(text, faults.mask, values, nowMs)) {
     if ((faults.flags & FLAG_BIT_DARK) != 0) formatNightLine2(text, values);
     else formatLcdLine2(text, values);
   }
@@ -138,21 +150,36 @@ void sendReading(uint32_t nowMs) {
   };
   resetSums();
 
+  // The real rules always advance, in and out of demo mode (spec 0009, AC-5).
   const FaultStep step = stepFaults(tracker, values, LIMITS, nowMs);
   tracker = step.next;
-  FaultState faults = step.state;
+  lastDark = (step.state.flags & FLAG_BIT_DARK) != 0;
+
+  demo = demoOnReading(demo, lastDark, nowMs);
+  FaultState sent = demoSent(step.state, demo, previousSentMask, nowMs);
 #ifdef LINK_SELF_TEST
-  // The overlay changes only what is sent, never the tracker.
-  faults = selftestDemoOverlay(faults, nowMs - runStartMs);
+  // The overlay changes only what is sent, never the tracker, and never while
+  // the demo button is in charge or a handover is owed.
+  if (demoAllowsSelftestOverlay(demo)) sent = selftestDemoOverlay(sent, nowMs - runStartMs);
 #endif
 
   seq++;
-  startLine(buildReadingLine(line, {seq, faults, values, raw}));
+  startLine(buildReadingLine(line, {seq, sent, values, raw}));
 
-  showLcd(values, faults, nowMs);
-  digitalWrite(PIN_FAULT_LED, faults.mask != 0 ? HIGH : LOW);
-  buzzer = buzzerNext(buzzer, previousMask, faults.mask, nowMs);
-  previousMask = faults.mask;
+  showLcd(values, sent, nowMs);
+  digitalWrite(PIN_FAULT_LED, sent.mask != 0 ? HIGH : LOW);
+  buzzer = buzzerNext(buzzer, previousSentMask, sent.mask, nowMs);
+  previousSentMask = sent.mask;
+  demo = demoAfterSend(demo, sent.mask, nowMs);
+}
+
+void pollButton(uint32_t nowMs) {
+  const ButtonStep step = buttonNext(button, digitalRead(PIN_DEMO_BUTTON) == LOW, nowMs);
+  button = step.next;
+  if (step.event == BUTTON_NONE) return;
+  const DemoPress press = demoOnPress(demo, step.event, lastDark, nowMs);
+  demo = press.next;
+  if (press.accepted) clickUntilMs = nowMs + DEMO_CLICK_MS;
 }
 
 void sendConfig() {
@@ -162,7 +189,10 @@ void sendConfig() {
 }
 
 void driveBuzzer(uint32_t nowMs) {
-  const bool on = buzzerIsOn(buzzer, nowMs);
+  // Keep a finished click in the near past, so the signed check never sees an
+  // old one as due again after a long idle (millis() wrap).
+  if (static_cast<int32_t>(clickUntilMs - nowMs) <= 0) clickUntilMs = nowMs;
+  const bool on = buzzerPinOn(buzzer, clickUntilMs, nowMs);
   if (on == buzzerWasOn) return;
   buzzerWasOn = on;
   if (BUZZER_IS_PASSIVE) {
@@ -193,6 +223,7 @@ void setup() {
   pinMode(PIN_BUZZER, OUTPUT);
   digitalWrite(PIN_FAULT_LED, LOW);
   digitalWrite(PIN_BUZZER, LOW);
+  pinMode(PIN_DEMO_BUTTON, INPUT_PULLUP);
 
   lcd.begin(LCD_COLUMNS, LCD_ROWS);
   lcd.setCursor(0, 0);
@@ -201,6 +232,8 @@ void setup() {
   lcd.print(F("starting        "));
 
   const uint32_t nowMs = millis();
+  // A button held at power up fires nothing until it is released (AC-1).
+  if (digitalRead(PIN_DEMO_BUTTON) == LOW) button = buttonHeldAtBoot(nowMs);
 #ifdef LINK_SELF_TEST
   nextSelftestMs = nowMs;
 #else
@@ -220,6 +253,7 @@ void loop() {
   }
 #endif
 
+  pollButton(nowMs);
   if (isDue(nowMs, nextSampleMs)) {
     sampleChannels();
     nextSampleMs += SAMPLE_INTERVAL_MS;  // catch up timer, never drifts

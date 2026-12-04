@@ -88,6 +88,20 @@ void writeFault(char *out, uint8_t bit, const Readings &r) {
   padTo16(out, len);
 }
 
+const char *demoStepText(DemoStep step) {
+  switch (step) {
+    case DEMO_OVERHEAT:
+      return "DEMO OVERHEAT";
+    case DEMO_SHADING:
+      return "DEMO SHADED";
+    case DEMO_LOW_OUTPUT:
+      return "DEMO LOW OUT";
+    case DEMO_PANEL_CUT:
+      return "DEMO PANEL CUT";
+  }
+  return "DEMO";
+}
+
 }  // namespace
 
 bool formatFaultLine2(char *out, uint8_t mask, const Readings &readings, uint32_t nowMs) {
@@ -107,4 +121,13 @@ void formatNightLine2(char *out, const Readings &readings) {
   appendNumber(out, len, readings.lightPct, 0.0f, LIGHT_MAX_PCT, 0);
   appendChar(out, len, '%');
   padTo16(out, len);
+}
+
+bool formatDemoLine2(char *out, const DemoState &demo) {
+  if (!demo.active) return false;
+  uint8_t len = 0;
+  append(out, len, demo.pending == PENDING_END ? "DEMO END" : demoStepText(demo.step));
+  padTo16(out, len);
+  if (demo.pending == PENDING_NEXT) out[FAULT_TEXT_COLUMNS - 1] = '>';
+  return true;
 }
