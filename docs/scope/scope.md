@@ -25,7 +25,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 6 | Overheat alert, end to end | Slice 1 | in-progress |
 | 7 | Live readings on the phone | Slice 2 | in-progress |
 | 8 | 3D panel with fault highlight | Slice 3 | in-progress |
-| 9 | Low output, shading and offline faults | Slice 4 | planned |
+| 9 | Low output, shading and offline faults | Slice 4 | in-progress |
 | 10 | Demo fault button | Slice 5 | planned |
 | 11 | Fault history log | Slice 6 | planned |
 | 14 | Arabic and English | Slice 7 | planned |
@@ -132,10 +132,18 @@ spec [0007](../specs/0007-3d-panel-fault-highlight/index.md) · code in `apps/we
 
 ## Slice 4: More faults
 
-### 9. Low output, shading and offline faults · needs a decision · Beta
+### 9. Low output, shading and offline faults · Beta
 Add the remaining fault rules: low output or panel cut (little or no voltage or wattage while there is plenty of light), shading (light sensor shows the panel is covered while it is not night; night is a normal "dark" state, never a fault, per spec 0002), and board offline (no reading for a while). The light sensor is what tells a broken panel apart from a shaded one.
 **Done when:** each fault is detected on its own with the right cause, shading never shows as "broken", and each one pushes, shows on the 3D panel, and clears.
-- [ ] Design it (spec): `/architect low output, shading and offline faults`
+spec [0008](../specs/0008-low-output-shading-offline/index.md) · code in `firmware/uno/`, `apps/server/scripts/fake-board.ts`
+- [x] Design it (spec): `/architect low output, shading and offline faults`
+- [ ] Build it: `/develop low output, shading and offline faults`
+  - [ ] Thin thread: shared rule helper, dark flag, shading with the sudden drop check, `SHADED` and `NIGHT` on the LCD, `shading` and `night` fake board scenarios, proven with a sheet and a cup on the real board (AC-1 to AC-4, AC-7, AC-12, AC-13)
+  - [x] Panel cut and low output: bright gate, cut and shade precedence, night clear, LCD text, Unity tests (AC-5 to AC-9)
+  - [x] Board outputs and fake board: LCD rotation, buzzer on critical faults only, `low`, `cut`, `mixed` and `offline` scenarios with Vitest (AC-9, AC-10, AC-12)
+  - [ ] Calibrate and prove: desk calibration with the panel and load, real limits in `limits.h`, `verify.md`, all five faults end to end on iPhone and Android (AC-11, AC-13)
+- [ ] Verify it: `/check verify low output, shading and offline faults`
+- [ ] Test it: `/test low output, shading and offline faults`
 
 ## Slice 5: Demo button
 
