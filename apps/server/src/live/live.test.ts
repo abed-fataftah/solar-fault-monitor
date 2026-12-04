@@ -8,7 +8,7 @@ import {
 } from '@solar/shared'
 import { describe, expect, it } from 'vitest'
 import { createApp } from '../app.ts'
-import { runOfflineTick } from '../offline/timer.ts'
+import { runOfflineTick, seenFrom } from '../offline/timer.ts'
 import { createMemoryStore } from '../readings/memory-store.ts'
 import { manualClock, recordingPush, silentLog } from '../testing.ts'
 import { createLiveHub, LIVE_CLIENT_CAP, sameBoard } from './hub.ts'
@@ -110,26 +110,38 @@ describe('POST /api/readings fans out to the stream (AC-1)', () => {
   })
 })
 
+/** The timer as it runs: memory moved by every POST, store asked only when due. */
+const timer = async (ctx: ReturnType<typeof setup>, store = ctx.store) => {
+  const { push, live, clock } = ctx
+  const deps = { store, push, live, now: clock.now, log: silentLog, offlineAfterS: 30 }
+  const seen = { value: seenFrom((await ctx.store.snapshot()).board) }
+  live.watchBoard((status) => {
+    seen.value = seenFrom(status)
+  })
+  const bootAt = clock.now()
+  return () => runOfflineTick({ ...deps, bootAt }, seen.value)
+}
+
 describe('offline timer (AC-3, AC-5)', () => {
   it('opens offline after silence, streams and pushes it, and the next reading clears it', async () => {
-    const { app, store, push, live, clock, post, heard } = setup()
-    const bootAt = clock.now()
+    const ctx = setup()
+    const { app, push, clock, post, heard } = ctx
+    const tick = await timer(ctx)
     await post(reading(1))
-    const deps = { store, push, live, now: clock.now, log: silentLog, offlineAfterS: 30, bootAt }
 
     clock.advance(30_000)
-    await runOfflineTick(deps)
+    await tick()
     expect(push.events).toEqual([])
 
     clock.advance(5000)
-    await runOfflineTick(deps)
+    await tick()
     expect(push.events.map((e) => [e.kind, e.fault.type])).toEqual([['started', 'offline']])
     expect(heard.slice(-2).map((e) => e.event)).toEqual(['fault', 'board'])
     const snap = LiveSnapshotSchema.parse(await (await app.request(API_ROUTES.latest)).json())
     expect(snap.board.online).toBe(false)
 
     clock.advance(5000)
-    await runOfflineTick(deps)
+    await tick()
     expect(push.events).toHaveLength(1)
 
     await post(reading(2))
@@ -141,21 +153,44 @@ describe('offline timer (AC-3, AC-5)', () => {
   })
 
   it('a duplicate does not clear offline', async () => {
-    const { store, push, live, clock, post } = setup()
-    const bootAt = clock.now()
-    await post(reading(1))
-    clock.advance(40_000)
-    await runOfflineTick({
-      store,
-      push,
-      live,
-      now: clock.now,
-      log: silentLog,
-      offlineAfterS: 30,
-      bootAt,
-    })
-    await post(reading(1))
-    expect((await store.snapshot()).board.online).toBe(false)
+    const ctx = setup()
+    const tick = await timer(ctx)
+    await ctx.post(reading(1))
+    ctx.clock.advance(40_000)
+    await tick()
+    await ctx.post(reading(1))
+    expect((await ctx.store.snapshot()).board.online).toBe(false)
+  })
+
+  it('leaves the database alone while the board is fresh, before any reading, and once offline', async () => {
+    const ctx = setup()
+    const calls = { count: 0 }
+    const counting = {
+      tickOffline: (tick: Parameters<typeof ctx.store.tickOffline>[0]) => {
+        calls.count += 1
+        return ctx.store.tickOffline(tick)
+      },
+    }
+    const tick = await timer(ctx, { ...ctx.store, ...counting })
+    ctx.clock.advance(60_000)
+    await tick()
+    expect(calls.count).toBe(0)
+
+    await ctx.post(reading(1))
+    for (const _ of [1, 2, 3, 4, 5, 6]) {
+      ctx.clock.advance(5000)
+      await tick()
+    }
+    expect(calls.count).toBe(0)
+
+    ctx.clock.advance(5000)
+    await tick()
+    expect(calls.count).toBe(1)
+    for (const _ of [1, 2, 3]) {
+      ctx.clock.advance(5000)
+      await tick()
+    }
+    expect(calls.count).toBe(1)
   })
 })
 

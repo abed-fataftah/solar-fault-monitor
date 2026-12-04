@@ -15,5 +15,11 @@ export const createDb = (url: string, log: Log): { readonly db: Db; readonly poo
   })
   // Neon suspends idle compute and drops connections: log it, never crash.
   pool.on('error', (error) => log.error('db pool error', { error: error.message }))
+  // A connection dropped while checked out (between two statements of a
+  // transaction) errors on its client, not the pool; unhandled, that ends the
+  // process. The query in flight still fails and the caller handles that.
+  pool.on('connect', (client) => {
+    client.on('error', (error) => log.error('db client error', { error: error.message }))
+  })
   return { db: drizzle(pool, { schema }), pool }
 }

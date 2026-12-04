@@ -6,13 +6,19 @@ import type { BoardStatus, SseEvent } from '@solar/shared'
 export const LIVE_CLIENT_CAP = 100
 
 export type LiveListener = (event: SseEvent) => void
+export type BoardWatcher = (board: BoardStatus) => void
 
 export type LiveHub = {
   /** Adds a listener; returns the function that removes it, or null at the cap. */
   readonly subscribe: (listener: LiveListener) => (() => void) | null
   readonly publish: (event: SseEvent) => void
-  /** Publishes a `board` event only when online, dark, demo or limits changed. */
+  /**
+   * Tells every board watcher (each POST, duplicates too), then publishes a
+   * `board` event only when online, dark, demo or limits changed.
+   */
   readonly publishBoard: (board: BoardStatus) => void
+  /** In process watchers (the offline timer); not counted against the cap. */
+  readonly watchBoard: (watcher: BoardWatcher) => () => void
   readonly size: () => number
 }
 
@@ -25,6 +31,7 @@ export const sameBoard = (a: BoardStatus, b: BoardStatus): boolean =>
 
 export const createLiveHub = (): LiveHub => {
   const listeners = new Set<LiveListener>()
+  const watchers = new Set<BoardWatcher>()
   const sent: { board: BoardStatus | null } = { board: null }
 
   const publish = (event: SseEvent): void => {
@@ -41,9 +48,16 @@ export const createLiveHub = (): LiveHub => {
     },
     publish,
     publishBoard: (board) => {
+      for (const watcher of watchers) watcher(board)
       if (sent.board !== null && sameBoard(sent.board, board)) return
       sent.board = board
       publish({ event: 'board', data: board })
+    },
+    watchBoard: (watcher) => {
+      watchers.add(watcher)
+      return () => {
+        watchers.delete(watcher)
+      }
     },
     size: () => listeners.size,
   }

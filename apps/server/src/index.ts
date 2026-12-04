@@ -45,7 +45,11 @@ const live = createLiveHub()
 const app = createApp({ appOrigin: APP_ORIGIN, deviceKey: DEVICE_KEY, store, push, live, now, log })
 const stopPrune = startPruneTimer(db, log)
 const offlineAfterS = await store.offlineAfterS()
-const stopOffline = startOfflineTimer({ store, push, live, now, log, offlineAfterS, bootAt })
+const { board: bootBoard } = await store.snapshot()
+const stopOffline = startOfflineTimer(
+  { store, push, live, now, log, offlineAfterS, bootAt },
+  bootBoard,
+)
 
 const bootPush = async (): Promise<void> => {
   try {
