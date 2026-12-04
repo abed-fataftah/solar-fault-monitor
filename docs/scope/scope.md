@@ -24,7 +24,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 5 | Uno to ESP32 link | Foundation | in-progress |
 | 6 | Overheat alert, end to end | Slice 1 | in-progress |
 | 7 | Live readings on the phone | Slice 2 | in-progress |
-| 8 | 3D panel with fault highlight | Slice 3 | planned |
+| 8 | 3D panel with fault highlight | Slice 3 | in-progress |
 | 9 | Low output, shading and offline faults | Slice 4 | planned |
 | 10 | Demo fault button | Slice 5 | planned |
 | 11 | Fault history log | Slice 6 | planned |
@@ -118,10 +118,17 @@ spec [0006](../specs/0006-live-readings-on-the-phone/index.md) · code in `apps/
 
 ## Slice 3: 3D panel
 
-### 8. 3D panel with fault highlight · needs a decision
+### 8. 3D panel with fault highlight
 A 3D solar panel you can rotate with your finger. The part tied to the fault glows (cells for shading, junction box for overheat, wiring for panel cut), with a card explaining the cause, and live numbers floating around it.
 **Done when:** each fault type lights its own part, the cause card matches the push text, and it runs smoothly on a mid range phone.
-- [ ] Design it (spec): `/architect 3D panel with fault highlight`
+spec [0007](../specs/0007-3d-panel-fault-highlight/index.md) · code in `apps/web/src/panel3d/`, `apps/web/src/live/`, `apps/web/src/ui/fault-chip.tsx`, `apps/web/src/alerts/fault-page.tsx`, `apps/web/vite.config.ts`, `packages/shared/locales/`
+- [x] Design it (spec): `/architect 3D panel with fault highlight`
+- [ ] Build it: `/develop 3D panel with fault highlight`
+  - [x] Thin thread: one stream for Live and 3D panel (layout route), the lazy scene on `/panel` with the junction box lit from a fake board overheat (AC-1, AC-9, AC-10)
+  - [x] Focus and labels: chips, focused card and cause sheet, spherical camera moves, controls and buttons, auto focus, `?fault` and "Show on 3D panel", pinned live labels with stale rules (AC-2 to AC-7, AC-12)
+  - [x] Robust and wide: WebGL fallback and context loss recovery, precache limit and chunk budget, laptop split on Live (AC-7, AC-8, AC-10, AC-11)
+  - [ ] Finish and prove: strings in both languages, showcase states, Vitest for the panel model and camera, tuning on the phones and projector recorded in `design.md`, `verify.md` steps (AC-1, AC-3 to AC-6, AC-11, AC-12)
+- [ ] Verify it: `/check verify 3D panel with fault highlight`
 
 ## Slice 4: More faults
 
