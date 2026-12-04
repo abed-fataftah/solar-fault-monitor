@@ -26,7 +26,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 7 | Live readings on the phone | Slice 2 | in-progress |
 | 8 | 3D panel with fault highlight | Slice 3 | in-progress |
 | 9 | Low output, shading and offline faults | Slice 4 | in-progress |
-| 10 | Demo fault button | Slice 5 | planned |
+| 10 | Demo fault button | Slice 5 | in-progress |
 | 11 | Fault history log | Slice 6 | planned |
 | 14 | Arabic and English | Slice 7 | planned |
 | 15 | Fault detection evaluation | Evaluation | planned |
@@ -147,10 +147,18 @@ spec [0008](../specs/0008-low-output-shading-offline/index.md) · code in `firmw
 
 ## Slice 5: Demo button
 
-### 10. Demo fault button · needs a decision · Beta
+### 10. Demo fault button · Beta
 A push button on the breadboard that cycles through the fault types on demand, so you can show every alert to the committee without heating or breaking anything. The app marks these as test faults.
 **Done when:** each press triggers the next fault type through the full chain (LCD, LED, push, 3D highlight), a long press returns to normal, and the app labels it as a demo.
-- [ ] Design it (spec): `/architect demo fault button`
+spec [0009](../specs/0009-demo-fault-button/index.md) · code in `firmware/uno/`, `apps/server/scripts/fake-board.ts`
+- [x] Design it (spec): `/architect demo fault button`
+- [ ] Build it: `/develop demo fault button`
+  - [x] Thin thread: button on pin 6, one press to a demo overheat push and back, handover, click (AC-1, AC-2, AC-4 to AC-6, AC-8 to AC-10)
+  - [x] Full cycle: four steps with wrap, 10 s minimum with remembered presses, auto exit, night skip, `>` and `DEMO END` on the LCD, Unity tests (AC-3 to AC-8)
+  - [x] Fake board `demo` scenario with Vitest, checked against the local server and app (AC-10, AC-11)
+  - [ ] Prove on the real board: hardware README row, `verify.md`, iPhone and Android, offline by unplug with demo off (AC-10, AC-12)
+- [ ] Verify it: `/check verify demo fault button`
+- [ ] Test it: `/test demo fault button`
 
 ## Slice 6: Fault history
 
