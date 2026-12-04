@@ -6,8 +6,13 @@ import { streamSSE } from 'hono/streaming'
 import type { AppDeps } from '../app.ts'
 import { apiError } from '../http.ts'
 
-/** A comment line every 20 s keeps proxies and the phone from closing an idle stream (spec 0001). */
-export const HEARTBEAT_MS = 20_000
+/**
+ * A named `ping` every 20 s keeps proxies from closing an idle stream, and lets
+ * the app tell a quiet board from a dead link (spec 0001, spec 0006 AC-6).
+ */
+export const PING_MS = 20_000
+
+const PING: SseEvent = { event: 'ping', data: {} }
 
 export const liveRoutes = (deps: AppDeps) =>
   new Hono()
@@ -47,16 +52,16 @@ export const liveRoutes = (deps: AppDeps) =>
               await stream.writeSSE({ event: event.event, data: JSON.stringify(event.data) })
               continue
             }
-            // Sleep until an event arrives, the client leaves, or the heartbeat is due.
-            const beat = await new Promise<boolean>((resolve) => {
-              const timer = setTimeout(() => resolve(true), HEARTBEAT_MS)
+            // Sleep until an event arrives, the client leaves, or the ping is due.
+            const due = await new Promise<boolean>((resolve) => {
+              const timer = setTimeout(() => resolve(true), PING_MS)
               wake.next = () => {
                 clearTimeout(timer)
                 resolve(false)
               }
             })
             wake.next = null
-            if (beat && state.open) await stream.write(': heartbeat\n\n')
+            if (due && state.open) queue.push(PING)
           }
         },
         async (error, stream) => {

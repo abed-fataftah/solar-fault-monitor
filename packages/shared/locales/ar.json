@@ -6,6 +6,7 @@
   "status": {
     "online": "متصل",
     "connecting": "جارٍ الاتصال…",
+    "reconnecting": "جارٍ إعادة الاتصال…",
     "offline": "غير متصل · <bdi>{{seconds}} s</bdi>",
     "night": "ليل",
     "demo": "تجربة"

@@ -6,12 +6,13 @@ import {
   type ReadingPost,
   type SseEvent,
 } from '@solar/shared'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createApp } from '../app.ts'
 import { runOfflineTick, seenFrom } from '../offline/timer.ts'
 import { createMemoryStore } from '../readings/memory-store.ts'
 import { manualClock, recordingPush, silentLog } from '../testing.ts'
 import { createLiveHub, LIVE_CLIENT_CAP, sameBoard } from './hub.ts'
+import { PING_MS } from './routes.ts'
 
 const DEVICE_KEY = 'test-device-key-0123456789abcdef-xyz'
 
@@ -225,6 +226,39 @@ describe('GET /api/stream', () => {
     expect(parsed.data).toMatchObject({ tempC: 31.5 })
     controller.abort()
     await reader.cancel()
+  })
+
+  it('AC-6: sends a named ping event every 20 s while nothing else happens', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    try {
+      const { app } = setup()
+      const controller = new AbortController()
+      const res = await app.request(API_ROUTES.stream, { signal: controller.signal })
+      const reader = res.body?.getReader()
+      if (reader === undefined) throw new Error('no body')
+      const decoder = new TextDecoder()
+      const chunks: string[] = []
+      const readUntil = async (until: string): Promise<string> => {
+        while (!chunks.join('').includes(until)) {
+          const { value, done } = await reader.read()
+          if (done) break
+          chunks.push(decoder.decode(value))
+        }
+        return chunks.join('')
+      }
+
+      await readUntil(': connected')
+      await vi.advanceTimersByTimeAsync(PING_MS - 1)
+      expect(chunks.join('')).not.toContain('event: ping')
+      await vi.advanceTimersByTimeAsync(1)
+      const text = await readUntil('event: ping')
+      expect(text).toContain('event: ping\ndata: {}\n')
+      expect(text).not.toContain('heartbeat')
+      controller.abort()
+      await reader.cancel()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('refuses a stream past the client cap', async () => {

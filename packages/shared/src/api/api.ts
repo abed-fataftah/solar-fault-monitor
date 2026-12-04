@@ -73,6 +73,8 @@ export const SseEventSchema = z.discriminatedUnion('event', [
   z.object({ event: z.literal('reading'), data: ReadingDtoSchema }),
   z.object({ event: z.literal('fault'), data: FaultDtoSchema }),
   z.object({ event: z.literal('board'), data: BoardStatusSchema }),
+  // Every 20 s, so the app can tell a quiet board from a dead link (spec 0006).
+  z.object({ event: z.literal('ping'), data: z.object({}).strict() }),
 ])
 export type SseEvent = z.infer<typeof SseEventSchema>
 export type SseEventName = SseEvent['event']

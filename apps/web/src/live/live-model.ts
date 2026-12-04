@@ -34,13 +34,38 @@ export const applyLiveEvent = (snapshot: LiveSnapshot, event: SseEvent): LiveSna
     }
     case 'board':
       return { ...snapshot, board: event.data }
+    case 'ping':
+      return snapshot
     default:
       return event satisfies never
   }
 }
 
+/** The phone's own stream (spec 0006, Link state). */
+export type LinkState = 'connecting' | 'open' | 'reconnecting'
+
+/** What happened to the stream: it opened, it errored, or it went quiet for 45 s. */
+export type LinkSignal = 'open' | 'error' | 'silent'
+
+/** Silence longer than this (two missed pings and change) means the link is dead. */
+export const STREAM_SILENT_MS = 45_000
+
+/** The Link state table: the first connect stays `connecting` until it opens. */
+export const nextLink = (link: LinkState, signal: LinkSignal): LinkState => {
+  switch (signal) {
+    case 'open':
+      return 'open'
+    case 'error':
+    case 'silent':
+      return link === 'connecting' ? 'connecting' : 'reconnecting'
+    default:
+      return signal satisfies never
+  }
+}
+
 export type MainBadge =
   | { readonly kind: 'connecting' }
+  | { readonly kind: 'reconnecting' }
   | { readonly kind: 'online' }
   | { readonly kind: 'offline'; readonly since: string }
 
@@ -63,7 +88,7 @@ export type TileView = {
 
 export type LiveView = {
   readonly main: MainBadge
-  /** Shown beside the main badge while online; demo wins over night (assumption 4). */
+  /** Shown beside the main badge only while it says online; demo wins over night. */
   readonly extra: 'night' | 'demo' | null
   readonly status: StatusLine
   /** Open faults, critical first, then newest. */
@@ -110,7 +135,10 @@ export const sortFaults = (faults: readonly FaultDto[]): readonly FaultDto[] =>
       Date.parse(b.openedAt) - Date.parse(a.openedAt),
   )
 
-const mainBadge = (snapshot: LiveSnapshot): MainBadge => {
+const mainBadge = (snapshot: LiveSnapshot, link: LinkState): MainBadge => {
+  if (link === 'connecting') return { kind: 'connecting' }
+  // While the link is down the phone cannot know the board's state.
+  if (link === 'reconnecting') return { kind: 'reconnecting' }
   const { online, lastSeenAt } = snapshot.board
   if (online) return { kind: 'online' }
   // No reading has ever arrived: nothing to be offline from yet.
@@ -127,14 +155,18 @@ const statusLine = (snapshot: LiveSnapshot, faults: readonly FaultDto[]): Status
   return { kind: 'allNormal' }
 }
 
-const tiles = (snapshot: LiveSnapshot, faults: readonly FaultDto[]): readonly TileView[] => {
+const tiles = (
+  snapshot: LiveSnapshot,
+  faults: readonly FaultDto[],
+  link: LinkState,
+): readonly TileView[] => {
   const { reading, board } = snapshot
   return TILES.map(({ metric, unit, value }): TileView => {
     const hero = metric === 'wattage'
     if (reading === null) return { metric, unit, value: null, state: 'loading', hero }
     const shown = value(reading)
-    // Old numbers: stale wins over the fault glow (assumption 2).
-    if (!board.online) {
+    // Old numbers, from a silent board or a dead link: stale wins over the fault glow.
+    if (link === 'reconnecting' || !board.online) {
       return { metric, unit, value: shown, state: 'stale', staleAt: reading.receivedAt, hero }
     }
     const fault = faults.find((f) => tileForMetric(faultSpec(f.type).metric) === metric)
@@ -145,7 +177,7 @@ const tiles = (snapshot: LiveSnapshot, faults: readonly FaultDto[]): readonly Ti
 }
 
 /** Everything the Live screen shows; `undefined` means no snapshot yet. */
-export const liveView = (snapshot: LiveSnapshot | undefined): LiveView => {
+export const liveView = (snapshot: LiveSnapshot | undefined, link: LinkState): LiveView => {
   if (snapshot === undefined) {
     return {
       main: { kind: 'connecting' },
@@ -162,13 +194,15 @@ export const liveView = (snapshot: LiveSnapshot | undefined): LiveView => {
     }
   }
   const faults = sortFaults(snapshot.openFaults)
-  const { online, demo, dark } = snapshot.board
+  const { demo, dark } = snapshot.board
+  const main = mainBadge(snapshot, link)
   return {
-    main: mainBadge(snapshot),
-    extra: !online ? null : demo ? 'demo' : dark ? 'night' : null,
+    main,
+    extra: main.kind !== 'online' ? null : demo ? 'demo' : dark ? 'night' : null,
+    // While Reconnecting the line keeps the last snapshot's; the badge warns.
     status: statusLine(snapshot, faults),
     faults,
-    tiles: tiles(snapshot, faults),
+    tiles: tiles(snapshot, faults, link),
   }
 }
 

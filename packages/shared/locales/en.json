@@ -5,6 +5,7 @@
   "status": {
     "online": "Online",
     "connecting": "Connecting…",
+    "reconnecting": "Reconnecting…",
     "offline": "Offline · <bdi>{{seconds}} s</bdi>",
     "night": "Night",
     "demo": "Demo"

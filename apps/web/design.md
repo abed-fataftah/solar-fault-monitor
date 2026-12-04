@@ -90,7 +90,7 @@ Tailwind would apply both.
 | Component | Rules |
 |---|---|
 | `Button` | Pill, 44 px minimum. `primary` (light pill, dark text) for the one main action; `secondary` (raised surface) for the rest; `size="block"` is the full width phone primary. Disabled is the raised surface with subtle text, never opacity. |
-| `StatusBadge` | Online (dot), Connecting (static loader, never spins), Offline with seconds, Night, Demo (dashed border). |
+| `StatusBadge` | Online (dot), Connecting (static loader, never spins), Reconnecting (static refresh icon, the phone's own link is down), Offline with seconds, Night, Demo (dashed border). |
 | `LanguageButton` | Shows the other language's name and switches `lang` and `dir` with it. |
 | `Switch` | Off: card track with an input boundary; on: brand track, white thumb. The thumb moves to the end, so it flips in Arabic. |
 | `ValueTile` | Normal, fault (glows in the severity colour), stale (subtle text and "at 14:33:05"), loading (static skeleton). Values swap with no animation. |

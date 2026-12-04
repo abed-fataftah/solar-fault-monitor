@@ -1,26 +1,15 @@
 // The Live data edge (spec 0001, 0006): the snapshot in TanStack Query, the SSE
-// stream writing into that same cache entry, and a refetch whenever events may
-// have been missed (stream reconnect, app back in front).
-import {
-  API_ROUTES,
-  LiveSnapshotSchema,
-  SseEventSchema,
-  type FaultDto,
-  type LiveSnapshot,
-  type SseEventName,
-} from '@solar/shared'
+// stream writing into that same cache entry, a refetch whenever events may have
+// been missed (stream reconnect, app back in front), and the link state beside it.
+import { API_ROUTES, LiveSnapshotSchema, type FaultDto, type LiveSnapshot } from '@solar/shared'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useEffectEvent, useState } from 'react'
 import { API_URL, getJson } from '@/api'
 import { WAKE_TIMEOUT_MS } from '@/alerts/fault-poll'
-import { applyLiveEvent } from './live-model'
+import { applyLiveEvent, type LinkState } from './live-model'
+import { startLiveStream } from './live-stream'
 
 export const LIVE_QUERY_KEY = ['live'] as const
-
-const EVENT_NAMES: readonly SseEventName[] = ['reading', 'fault', 'board']
-
-/** Wait before reopening a stream the server answered with an error. */
-const STREAM_RETRY_MS = 5000
 
 /** A fault that is open now and was not open before this event. */
 const newlyOpened = (before: LiveSnapshot | undefined, fault: FaultDto): boolean =>
@@ -46,69 +35,39 @@ export const useLive = (onFaultOpened: (fault: FaultDto) => void) => {
 
   const opened = useEffectEvent(onFaultOpened)
 
+  const [link, setLink] = useState<LinkState>('connecting')
+
   useEffect(() => {
     const refetch = () => void queryClient.invalidateQueries({ queryKey: LIVE_QUERY_KEY })
-    const state: {
-      dropped: boolean
-      source: EventSource | null
-      retry: ReturnType<typeof setTimeout> | null
-    } = { dropped: false, source: null, retry: null }
-
-    const onEvent = (message: MessageEvent<string>) => {
-      const parsed = SseEventSchema.safeParse({
-        event: message.type,
-        data: (() => {
-          try {
-            return JSON.parse(message.data) as unknown
-          } catch {
-            return null
-          }
-        })(),
-      })
-      // A bad event is dropped; the next refetch puts the screen right.
-      if (!parsed.success) return
-      const event = parsed.data
-      const before = queryClient.getQueryData<LiveSnapshot>(LIVE_QUERY_KEY)
-      if (before === undefined) return
-      queryClient.setQueryData<LiveSnapshot>(LIVE_QUERY_KEY, applyLiveEvent(before, event))
-      if (event.event === 'fault' && newlyOpened(before, event.data)) opened(event.data)
-    }
-
-    const connect = () => {
-      state.retry = null
-      const source = new EventSource(`${API_URL}${API_ROUTES.stream}`)
-      state.source = source
-      for (const name of EVENT_NAMES) source.addEventListener(name, onEvent)
-      // There is no replay, so refetch the snapshot once the stream is back.
-      source.addEventListener('error', () => {
-        state.dropped = true
-        // A network drop reconnects on its own; an error answer (a waking
-        // server's 502, the client cap's 503) closes it for good, so reopen.
-        if (source.readyState === EventSource.CLOSED && state.retry === null) {
-          state.retry = setTimeout(connect, STREAM_RETRY_MS)
-        }
-      })
-      source.addEventListener('open', () => {
-        if (!state.dropped) return
-        state.dropped = false
-        refetch()
-      })
-    }
-    connect()
+    const stream = startLiveStream({
+      open: () => new EventSource(`${API_URL}${API_ROUTES.stream}`),
+      now: Date.now,
+      onEvent: (event) => {
+        // A ping only feeds the watchdog; it never touches the cache.
+        if (event.event === 'ping') return
+        const before = queryClient.getQueryData<LiveSnapshot>(LIVE_QUERY_KEY)
+        if (before === undefined) return
+        queryClient.setQueryData<LiveSnapshot>(LIVE_QUERY_KEY, applyLiveEvent(before, event))
+        if (event.event === 'fault' && newlyOpened(before, event.data)) opened(event.data)
+      },
+      onLink: setLink,
+      onReconnected: refetch,
+    })
 
     const onVisible = () => {
-      if (document.visibilityState === 'visible') refetch()
+      if (document.visibilityState !== 'visible') return
+      refetch()
+      stream.check()
     }
     document.addEventListener('visibilitychange', onVisible)
 
     return () => {
       document.removeEventListener('visibilitychange', onVisible)
-      if (state.retry !== null) clearTimeout(state.retry)
-      state.source?.close()
+      stream.stop()
     }
   }, [queryClient])
 
-  return query
+  return { query, link } as const
 }
 
 /** The current time, ticking each second only while `active` (the offline count). */

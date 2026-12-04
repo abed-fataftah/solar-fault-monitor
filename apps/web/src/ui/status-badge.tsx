@@ -4,7 +4,7 @@ import { bidiComponents } from './trans-components'
 import { cn } from './cn'
 import { icons } from './icons'
 
-export type StatusKind = 'online' | 'connecting' | 'offline' | 'night' | 'demo'
+export type StatusKind = 'online' | 'connecting' | 'reconnecting' | 'offline' | 'night' | 'demo'
 
 // shadcn badge, retuned: each kind has its icon and its word, never colour alone.
 const badgeVariants = cva(
@@ -18,6 +18,7 @@ const badgeVariants = cva(
       kind: {
         online: 'bg-ok text-ok-foreground',
         connecting: 'bg-surface-raised text-muted-foreground',
+        reconnecting: 'bg-surface-raised text-muted-foreground',
         offline: 'bg-critical text-critical-foreground',
         night: 'bg-surface-raised text-muted-foreground',
         demo: 'border border-dashed border-demo-dashed bg-demo text-demo-foreground',
@@ -58,6 +59,8 @@ function BadgeIcon({ kind }: { readonly kind: StatusKind }) {
       return <span aria-hidden="true" className="size-2 rounded-full bg-online-dot" />
     case 'connecting':
       return <icons.connecting aria-hidden="true" />
+    case 'reconnecting':
+      return <icons.reconnecting aria-hidden="true" />
     case 'offline':
       return <icons.offline aria-hidden="true" />
     case 'night':

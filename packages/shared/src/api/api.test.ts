@@ -76,6 +76,12 @@ describe('app facing schemas', () => {
     expect(SseEventSchema.safeParse({ event: 'nope', data: fault }).success).toBe(false)
   })
 
+  it('accepts the empty ping and nothing inside it', () => {
+    expect(SseEventSchema.parse({ event: 'ping', data: {} })).toEqual({ event: 'ping', data: {} })
+    expect(SseEventSchema.safeParse({ event: 'ping', data: { x: 1 } }).success).toBe(false)
+    expect(SseEventSchema.safeParse({ event: 'ping', data: null }).success).toBe(false)
+  })
+
   it('rejects a reading DTO that lists offline as a board fault', () => {
     const reading = {
       id: 1,

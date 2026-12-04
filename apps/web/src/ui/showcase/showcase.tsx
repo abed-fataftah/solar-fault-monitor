@@ -190,6 +190,7 @@ function Sections() {
             <div className="flex flex-wrap gap-2.5">
               <StatusBadge kind="online" />
               <StatusBadge kind="connecting" />
+              <StatusBadge kind="reconnecting" />
               <StatusBadge kind="offline" offlineSeconds={sample.OFFLINE_SECONDS} />
               <StatusBadge kind="night" />
               <StatusBadge kind="demo" />

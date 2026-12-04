@@ -10,6 +10,7 @@ import {
   LoaderCircle,
   Moon,
   OctagonAlert,
+  RefreshCw,
   Sun,
   TriangleAlert,
   WifiOff,
@@ -18,6 +19,7 @@ import {
 
 export const icons = {
   connecting: LoaderCircle,
+  reconnecting: RefreshCw,
   offline: WifiOff,
   night: Moon,
   demo: FlaskConical,

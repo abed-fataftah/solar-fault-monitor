@@ -17,8 +17,8 @@ import { useLive, useNow } from './use-live'
  */
 export function LivePage() {
   const { t } = useTranslation()
-  const query = useLive((fault: FaultDto) => announce(t(`faults.${fault.type}.title`)))
-  const view = liveView(query.data)
+  const { query, link } = useLive((fault: FaultDto) => announce(t(`faults.${fault.type}.title`)))
+  const view = liveView(query.data, link)
 
   return (
     <AppShell
@@ -50,10 +50,10 @@ export function LivePage() {
 function MainStatusBadge({ main }: { readonly main: MainBadge }) {
   const offlineSince = main.kind === 'offline' ? main.since : null
   const now = useNow(offlineSince !== null)
-  return offlineSince === null ? (
-    <StatusBadge kind={main.kind === 'online' ? 'online' : 'connecting'} />
+  return main.kind === 'offline' ? (
+    <StatusBadge kind="offline" offlineSeconds={secondsSince(main.since, now)} />
   ) : (
-    <StatusBadge kind="offline" offlineSeconds={secondsSince(offlineSince, now)} />
+    <StatusBadge kind={main.kind} />
   )
 }
 
