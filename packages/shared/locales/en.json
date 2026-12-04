@@ -20,6 +20,18 @@
     "panel": "3D panel",
     "history": "History"
   },
+  "panel": {
+    "sceneLabel": "3D model of the solar panel",
+    "rotateLeft": "Rotate left",
+    "rotateRight": "Rotate right",
+    "resetView": "Reset view",
+    "openFaults": "Open faults",
+    "viewControls": "View controls",
+    "lost": "3D view stopped",
+    "faultCleared": "That fault is back to normal",
+    "unavailable": "3D view isn't available on this phone",
+    "reload": "Reload 3D"
+  },
   "lang": {
     "switch": "عربي",
     "switchLabel": "Switch language"

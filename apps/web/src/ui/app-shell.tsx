@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useLocation } from 'react-router'
 import { cn } from './cn'
 import { icons } from './icons'
 import { LIVE_REGION_ID } from './live-region'
@@ -26,7 +27,8 @@ export type AppShellProps = {
  */
 export function AppShell({ children, header, activeTab }: AppShellProps) {
   const { t } = useTranslation()
-  const active = activeTab === undefined ? tabForPath(window.location.pathname) : activeTab
+  const { pathname } = useLocation()
+  const active = activeTab === undefined ? tabForPath(pathname) : activeTab
   const width =
     'mx-auto w-full max-w-(--layout-max-phone) md:max-w-(--layout-max-tablet) lg:max-w-(--layout-max-laptop)'
 

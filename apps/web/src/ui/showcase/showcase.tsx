@@ -6,7 +6,9 @@ import { AppShell } from '../app-shell'
 import { Button } from '../button'
 import { CauseSheet } from '../cause-sheet'
 import { cn } from '../cn'
+import { PanelFallback } from '@/panel3d/panel-fallback'
 import { FaultCard } from '../fault-card'
+import { FaultChips } from '../fault-chip'
 import { icons } from '../icons'
 import { LanguageButton } from '../language-button'
 import { announce } from '../live-region'
@@ -119,6 +121,8 @@ function Sections() {
     setSheetOpen(true)
   }
   const [toast, setToast] = useState<string | null>(null)
+  const [chip, setChip] = useState<number | null>(sample.overheatOpen.id)
+  const [demoChip, setDemoChip] = useState<number | null>(sample.panelCutDemo.id)
   const [arrived, setArrived] = useState<FaultDto | null>(null)
 
   const showToast = (text: string) => {
@@ -319,6 +323,53 @@ function Sections() {
               <PanelThumb part="junction_box" />
               <PanelThumb part="junction_box" severity="critical" large />
             </div>
+          </State>
+        </div>
+      </Section>
+
+      <Section title={s.panel3d}>
+        <div className="flex flex-col gap-4">
+          <State label={s.chips}>
+            <FaultChips
+              faults={[sample.overheatOpen, sample.shadingOpen, sample.offlineOpen]}
+              value={chip}
+              onValueChange={setChip}
+              label={t('panel.openFaults')}
+            />
+          </State>
+          <State label={s.chipsDemo}>
+            <FaultChips
+              faults={[sample.panelCutDemo, sample.shadingOpen]}
+              value={demoChip}
+              onValueChange={setDemoChip}
+              label={t('panel.openFaults')}
+            />
+          </State>
+        </div>
+        <div className="grid gap-4 md:grid-cols-3">
+          <State label={s.fallbackUnavailable}>
+            <PanelFallback
+              reason="unavailable"
+              part="junction_box"
+              severity="critical"
+              className="aspect-[4/3] w-full rounded-card"
+            />
+          </State>
+          <State label={s.fallbackLost}>
+            <PanelFallback
+              reason="lost"
+              part="cells_shaded"
+              severity="warning"
+              onReload={() => showToast(t('panel.reload'))}
+              className="aspect-[4/3] w-full rounded-card"
+            />
+          </State>
+          <State label={s.fallbackCalm}>
+            <PanelFallback
+              reason="unavailable"
+              part={null}
+              className="aspect-[4/3] w-full rounded-card"
+            />
           </State>
         </div>
       </Section>

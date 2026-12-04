@@ -1,59 +1,64 @@
 import type { FaultDto } from '@solar/shared'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router'
 import { AlertsControl } from '@/alerts/alerts-control'
+import { PanelView } from '@/panel3d/panel-view'
+import { LAPTOP_QUERY, useMediaQuery } from '@/panel3d/use-media-query'
+import { usePanelFocus } from '@/panel3d/use-panel-focus'
 import { AppShell } from '@/ui/app-shell'
 import { FaultCard } from '@/ui/fault-card'
-import { LanguageButton } from '@/ui/language-button'
-import { announce } from '@/ui/live-region'
-import { StatusBadge } from '@/ui/status-badge'
 import { ValueTile } from '@/ui/value-tile'
-import { liveView, secondsSince, type LiveView, type MainBadge } from './live-model'
-import { useLive, useNow } from './use-live'
+import { LiveHeader } from './live-header'
+import { liveView, type LiveView } from './live-model'
+import { useLiveData } from './live-context'
 
 /**
  * `/`, the Live screen (design.md, direction B; spec 0006): status line, the
- * open fault cards, then the tile grid with power as the two column hero.
- * "Show on 3D panel" joins the cards when feature 8 builds that screen.
+ * open fault cards, then the tile grid with power as the two column hero. At
+ * 1024 px and up the 3D panel sits first, beside the readings (spec 0007, AC-8);
+ * below that its code is never loaded.
  */
 export function LivePage() {
   const { t } = useTranslation()
-  const { query, link } = useLive((fault: FaultDto) => announce(t(`faults.${fault.type}.title`)))
+  const navigate = useNavigate()
+  const { query, link } = useLiveData()
   const view = liveView(query.data, link)
+  const laptop = useMediaQuery(LAPTOP_QUERY)
+  const focus = usePanelFocus(query.data === undefined ? null : view.faults)
+
+  const showOn3d = (fault: FaultDto) => () => {
+    if (laptop) focus.select(fault.id)
+    else void navigate(`/panel?fault=${fault.id}`)
+  }
 
   return (
-    <AppShell
-      header={
-        <>
-          {view.extra !== null && <StatusBadge kind={view.extra} className="max-sm:hidden" />}
-          <MainStatusBadge main={view.main} />
-          <LanguageButton />
-        </>
-      }
-    >
+    <AppShell header={<LiveHeader view={view} />}>
       <h1 className="sr-only">{t('app.name')}</h1>
-      <AlertsControl />
-      <div className="flex flex-col gap-4 pt-2">
-        <StatusText status={view.status} />
-        {view.faults.map((fault) => (
-          <FaultCard key={fault.id} fault={fault} large />
-        ))}
-        <section aria-label={t('tabs.live')} className="grid grid-cols-2 gap-3 md:grid-cols-3">
-          {view.tiles.map(({ metric, ...tile }) => (
-            <ValueTile key={metric} metric={metric} {...tile} />
-          ))}
-        </section>
+      <div className="lg:grid lg:grid-cols-(--layout-split) lg:items-start lg:gap-6">
+        {laptop && (
+          <PanelView
+            focusId={focus.focusId}
+            focusSeq={focus.focusSeq}
+            onTouch={focus.touch}
+            className="pt-2 lg:sticky lg:top-4"
+          />
+        )}
+        <div>
+          <AlertsControl />
+          <div className="flex flex-col gap-4 pt-2">
+            <StatusText status={view.status} />
+            {view.faults.map((fault) => (
+              <FaultCard key={fault.id} fault={fault} large onShow={showOn3d(fault)} />
+            ))}
+            <section aria-label={t('tabs.live')} className="grid grid-cols-2 gap-3 md:grid-cols-3">
+              {view.tiles.map(({ metric, ...tile }) => (
+                <ValueTile key={metric} metric={metric} {...tile} />
+              ))}
+            </section>
+          </div>
+        </div>
       </div>
     </AppShell>
-  )
-}
-
-function MainStatusBadge({ main }: { readonly main: MainBadge }) {
-  const offlineSince = main.kind === 'offline' ? main.since : null
-  const now = useNow(offlineSince !== null)
-  return main.kind === 'offline' ? (
-    <StatusBadge kind="offline" offlineSeconds={secondsSince(main.since, now)} />
-  ) : (
-    <StatusBadge kind={main.kind} />
   )
 }
 

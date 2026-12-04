@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import { cn } from './cn'
 import { TAB_ITEMS, type TabKey } from './tab-items'
 
@@ -27,8 +28,9 @@ export function TabBar({ activeKey, placement, className }: TabBarProps) {
           const active = key === activeKey
           return (
             <li key={key} className="flex-1">
-              <a
-                href={href}
+              {/* A router link: moving between tabs keeps the app (and its stream) alive. */}
+              <Link
+                to={href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
                   'flex items-center justify-center rounded-tab text-micro font-medium whitespace-nowrap transition-colors',
@@ -38,7 +40,7 @@ export function TabBar({ activeKey, placement, className }: TabBarProps) {
               >
                 <Icon aria-hidden="true" className="size-[22px]" strokeWidth={1.7} />
                 {t(`tabs.${key}`)}
-              </a>
+              </Link>
             </li>
           )
         })}

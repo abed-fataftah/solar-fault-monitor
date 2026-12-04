@@ -54,7 +54,13 @@ const en = {
   overlays: 'Sheet and toast',
   openSheet: 'Open the cause sheet',
   showToast: 'Show a toast',
-  showOn3dNote: 'Feature 8 moves the 3D camera here.',
+  showOn3dNote: 'On the app this opens the 3D panel with this fault focused.',
+  panel3d: '3D panel',
+  chips: 'Fault chips (radio group, arrow keys)',
+  chipsDemo: 'with a demo fault',
+  fallbackUnavailable: 'fallback · no WebGL or chunk failed',
+  fallbackLost: 'fallback · context lost',
+  fallbackCalm: 'fallback · calm',
 } as const
 
 type ShowcaseStrings = { readonly [K in keyof typeof en]: string }
@@ -106,7 +112,13 @@ const ar: ShowcaseStrings = {
   overlays: 'اللوحة السفلية والإشعار',
   openSheet: 'افتح لوحة السبب',
   showToast: 'أظهر إشعارًا',
-  showOn3dNote: 'الميزة 8 تحرك الكاميرا ثلاثية الأبعاد إلى هنا.',
+  showOn3dNote: 'في التطبيق يفتح هذا اللوح ثلاثي الأبعاد مع التركيز على هذا العطل.',
+  panel3d: 'اللوح ثلاثي الأبعاد',
+  chips: 'شرائح الأعطال (مجموعة اختيار، مفاتيح الأسهم)',
+  chipsDemo: 'مع عطل تجريبي',
+  fallbackUnavailable: 'البديل · لا يوجد WebGL أو فشل التحميل',
+  fallbackLost: 'البديل · فُقد السياق',
+  fallbackCalm: 'البديل · هادئ',
 }
 
 export const showcaseStrings: Readonly<Record<Locale, ShowcaseStrings>> = { en, ar }

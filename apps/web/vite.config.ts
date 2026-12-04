@@ -47,6 +47,10 @@ export default defineConfig({
       injectManifest: {
         // woff2: the bundled Rubik files, so text keeps its font offline (AC-2).
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,woff2}'],
+        // The 3D chunk is larger than Workbox's 2 MiB default, so it would not be
+        // precached and the panel would not open offline (spec 0007, AC-10).
+        // Its own 400 KB gzip budget is the guard against careless imports.
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
       },
       devOptions: {
         enabled: false,

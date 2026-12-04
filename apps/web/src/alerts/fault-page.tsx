@@ -1,7 +1,7 @@
 import { API_ROUTES, FaultDetailSchema, FaultIdParamSchema } from '@solar/shared'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { getJson, isNotFound } from '@/api'
 import { AppShell } from '@/ui/app-shell'
 import { Button } from '@/ui/button'
@@ -13,6 +13,7 @@ import { pollInterval, WAKE_TIMEOUT_MS } from './fault-poll'
 /** `/faults/:id`, the alert card a push opens (spec 0005, AC-13). */
 export function FaultPage() {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const params = FaultIdParamSchema.safeParse(useParams())
   const id = params.success ? params.data.id : null
 
@@ -55,7 +56,16 @@ export function FaultPage() {
             <div aria-hidden="true" className="h-28 rounded-card bg-surface-raised" />
           </>
         ) : (
-          <FaultCard fault={detail.fault} large />
+          <FaultCard
+            fault={detail.fault}
+            large
+            // Only an open fault can be shown on the 3D panel (spec 0007, AC-7).
+            onShow={
+              detail.fault.clearedAt === null
+                ? () => void navigate(`/panel?fault=${detail.fault.id}`)
+                : undefined
+            }
+          />
         )}
         <Button asChild variant="secondary" className="self-start">
           <Link to="/">{t('actions.backToLive')}</Link>
