@@ -1,19 +1,28 @@
-// Fake board (spec 0005, AC-15): plays a scripted overheat against the server
-// the way the Uno and ESP32 would, so you can work on the server, the app and
-// push with no hardware on the desk.
+// Fake board (spec 0005, AC-15; spec 0008, AC-12): plays one scripted fault
+// story against the server the way the Uno and ESP32 would, so you can work on
+// the server, the app and push with no hardware on the desk.
 //
-//   corepack pnpm fake-board            one run of the timeline
-//   corepack pnpm fake-board --loop     repeat it until you stop it
+//   corepack pnpm fake-board                       the overheat story
+//   corepack pnpm fake-board --scenario shading    another story (see SCENARIOS)
+//   corepack pnpm fake-board --loop                repeat it until you stop it
 //
 // Reads FAKE_BOARD_URL (default http://localhost:8787) and DEVICE_KEY from
 // apps/server/.env. Every body is built from a real `R` line through the
 // shared parseSerialLine and toReadingPost, the same contract as the ESP32.
+//
+// The scenarios are scripts, not a copy of the Uno rules: the Unity tests in
+// firmware/uno prove the rules, this proves the server and the app. The frames
+// still follow the rules, so the values always match the bits.
 import { randomBytes } from 'node:crypto'
+import { pathToFileURL } from 'node:url'
 import {
   API_ROUTES,
+  BOARD_FAULT_BITS,
+  FLAG_BITS,
   checksum,
   parseSerialLine,
   toReadingPost,
+  type BoardFaultType,
   type Limits,
   type ReadingLine,
 } from '@solar/shared'
@@ -24,30 +33,109 @@ const EnvSchema = z.object({
   DEVICE_KEY: z.string().min(32, 'DEVICE_KEY must be at least 32 characters'),
 })
 
-/** Same numbers as firmware/uno/include/limits.h. */
+/** Same numbers as firmware/uno/include/limits.h (placeholders until the desk calibration). */
 const OVERHEAT_C = 50
 const OVERHEAT_CLEAR_GAP_C = 4
 const FAULT_CONFIRM_READINGS = 3
 const FAULT_MIN_OPEN_MS = 10_000
-const LIMITS: Limits = { ot: OVERHEAT_C, pc: 1, lo: 2.5, sh: 30, dk: 10 }
+export const LIMITS: Limits = { ot: OVERHEAT_C, pc: 1, lo: 2.5, sh: 30, dk: 10 }
 
 const POST_EVERY_S = 5
 const TICK_MS = 1000
+const DUST_PCT = 12
 
-/** `from` to `to` inclusive, by `step` (negative counts down). */
-const range = (from: number, to: number, step: number): readonly number[] =>
-  Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => from + i * step)
+/** Raw count conversions, the inverse of firmware/uno/src/conversions.h. */
+const ADC_MAX = 1023
+const ADC_VREF_V = 5
+const VOLT_DIVIDER = 5
+const ACS_ZERO_RAW = 512
+const ACS_V_PER_A = 0.1
+const LIGHT_RAW_DARK = 1000
+const LIGHT_RAW_BRIGHT = 100
+const RAW_DUST = 120
 
-/** One temperature per second: normal, warming, holding, cooling, normal. */
-export const timeline = (): readonly number[] => {
-  return [
-    ...Array<number>(15).fill(31),
-    ...range(32, 58, 1),
-    ...Array<number>(20).fill(58),
-    ...range(57, 44, -1),
-    ...Array<number>(10).fill(31),
-  ]
+export const SCENARIO_NAMES = [
+  'overheat',
+  'shading',
+  'night',
+  'low',
+  'cut',
+  'mixed',
+  'offline',
+] as const
+export type ScenarioName = (typeof SCENARIO_NAMES)[number]
+
+type Values = {
+  readonly tempC: number
+  readonly voltageV: number
+  readonly currentA: number
+  readonly lightPct: number
 }
+
+/** One 1 s reading as the Uno would decide it. */
+export type Frame = Values & {
+  readonly mask: number
+  readonly flags: number
+  /** One age per set bit of `mask`, in bit order. */
+  readonly agesMs: readonly number[]
+  /** True while the board is unplugged: nothing is posted. */
+  readonly silent: boolean
+}
+
+type Draft = Omit<Frame, 'agesMs'>
+
+export const faultBit = (type: BoardFaultType): number => 1 << BOARD_FAULT_BITS.indexOf(type)
+
+const OVERHEAT = faultBit('overheat')
+const LOW_OUTPUT = faultBit('low_output')
+const PANEL_CUT = faultBit('panel_cut')
+const SHADING = faultBit('shading')
+const DARK = FLAG_BITS.dark
+
+const NORMAL: Values = { tempC: 31, voltageV: 12.41, currentA: 0.832, lightPct: 80 }
+const HOT: Values = { ...NORMAL, tempC: 55 }
+const SHADED: Values = { ...NORMAL, lightPct: 22 }
+const CUPPED: Values = { ...NORMAL, lightPct: 4 }
+const CUT: Values = { ...NORMAL, voltageV: 0, currentA: 0 }
+/** The `low` story's healthy panel (9 V x 0.6 A = 5.4 W) and covered panel (6 V x 0.2 A = 1.2 W). */
+const LOW_HEALTHY: Values = { ...NORMAL, voltageV: 9, currentA: 0.6 }
+const LOW_COVERED: Values = { ...NORMAL, voltageV: 6, currentA: 0.2 }
+/** The `mixed` story's weak panel: 9 V x 0.2 A = 1.8 W. */
+const WEAK: Values = { ...NORMAL, voltageV: 9, currentA: 0.2 }
+
+/** Bits that are on from the 3rd second of a segment, like every Uno rule. */
+const fromThird = (second: number, bits: number): number =>
+  second >= FAULT_CONFIRM_READINGS - 1 ? bits : 0
+
+/** `seconds` frames of the same values; `mask` and `flags` may depend on the second. */
+const hold = (
+  seconds: number,
+  values: Values,
+  bits: { readonly mask?: (s: number) => number; readonly flags?: (s: number) => number } = {},
+  silent = false,
+): readonly Draft[] =>
+  Array.from({ length: seconds }, (_, s) => ({
+    ...values,
+    mask: bits.mask?.(s) ?? 0,
+    flags: bits.flags?.(s) ?? 0,
+    silent,
+  }))
+
+/** Each set bit's age counts from the first frame it was set (spec 0008, AC-12). */
+export const withAges = (drafts: readonly Draft[]): readonly Frame[] =>
+  drafts.reduce<{ readonly frames: readonly Frame[]; readonly since: readonly number[] }>(
+    (acc, draft, i) => {
+      const previousMask = acc.frames.at(-1)?.mask ?? 0
+      const since = BOARD_FAULT_BITS.map((_, bit) => {
+        const mask = 1 << bit
+        if ((draft.mask & mask) === 0) return -1
+        return (previousMask & mask) === 0 ? i : (acc.since[bit] ?? i)
+      })
+      const agesMs = since.filter((first) => first >= 0).map((first) => (i - first) * TICK_MS)
+      return { frames: [...acc.frames, { ...draft, agesMs }], since }
+    },
+    { frames: [], since: [] },
+  ).frames
 
 type Tracker = {
   readonly aboveCount: number
@@ -82,16 +170,147 @@ export const stepOverheat = (
     : { next: { ...prev, aboveCount, firstAboveMs }, ageMs: null }
 }
 
+/** `from` to `to` inclusive, by `step` (negative counts down). */
+const range = (from: number, to: number, step: number): readonly number[] =>
+  Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => from + i * step)
+
+/** One temperature per second: normal, warming, holding, cooling, normal. */
+export const timeline = (): readonly number[] => [
+  ...Array<number>(15).fill(31),
+  ...range(32, 58, 1),
+  ...Array<number>(20).fill(58),
+  ...range(57, 44, -1),
+  ...Array<number>(10).fill(31),
+]
+
+/** The original story (spec 0005), unchanged: the overheat age comes from the Uno rule. */
+const overheatFrames = (): readonly Frame[] =>
+  timeline().reduce<{ readonly tracker: Tracker; readonly frames: readonly Frame[] }>(
+    (acc, tempC, second) => {
+      const { next, ageMs } = stepOverheat(acc.tracker, tempC, second * TICK_MS)
+      const frame: Frame = {
+        tempC,
+        voltageV: 12.41,
+        currentA: 0.832,
+        lightPct: 78,
+        mask: ageMs === null ? 0 : OVERHEAT,
+        flags: 0,
+        agesMs: ageMs === null ? [] : [ageMs],
+        silent: false,
+      }
+      return { tracker: next, frames: [...acc.frames, frame] }
+    },
+    { tracker: TRACKER_START, frames: [] },
+  ).frames
+
+/** Each story, second by second (spec 0008, "Fake board"). */
+export const scenarioFrames = (name: ScenarioName): readonly Frame[] => {
+  switch (name) {
+    case 'overheat':
+      return overheatFrames()
+    case 'shading':
+      // Bright, then a sheet: shading from the 3rd s; light back to 80 clears it at once.
+      return withAges([
+        ...hold(15, NORMAL),
+        ...hold(20, SHADED, { mask: (s) => fromThird(s, SHADING) }),
+        ...hold(10, NORMAL),
+      ])
+    case 'night':
+      // A cup over the LDR: dark from the 3rd s, never a fault; off 3 s after the cup lifts.
+      return withAges([
+        ...hold(10, NORMAL),
+        ...hold(20, CUPPED, { flags: (s) => fromThird(s, DARK) }),
+        ...hold(10, NORMAL, { flags: (s) => (s < FAULT_CONFIRM_READINGS - 1 ? DARK : 0) }),
+      ])
+    case 'low':
+      // A cover over the panel only: the LDR stays bright, the power drops.
+      return withAges([
+        ...hold(15, LOW_HEALTHY),
+        ...hold(20, LOW_COVERED, { mask: (s) => fromThird(s, LOW_OUTPUT) }),
+        ...hold(10, LOW_HEALTHY),
+      ])
+    case 'cut':
+      return withAges([
+        ...hold(15, NORMAL),
+        ...hold(20, CUT, { mask: (s) => fromThird(s, PANEL_CUT) }),
+        ...hold(10, NORMAL),
+      ])
+    case 'mixed':
+      // Overheat and shading together, both clear; then low output, then a cut.
+      // Low output has been open far longer than its 10 s minimum when the cut
+      // opens, so it clears on that same reading and one cause stays (AC-6).
+      return withAges([
+        ...hold(10, NORMAL),
+        ...hold(
+          20,
+          { ...HOT, lightPct: SHADED.lightPct },
+          {
+            mask: (s) => fromThird(s, OVERHEAT | SHADING),
+          },
+        ),
+        ...hold(15, NORMAL),
+        ...hold(15, WEAK, { mask: (s) => fromThird(s, LOW_OUTPUT) }),
+        ...hold(15, CUT, {
+          mask: (s) => (s < FAULT_CONFIRM_READINGS - 1 ? LOW_OUTPUT : PANEL_CUT),
+        }),
+        ...hold(10, NORMAL),
+      ])
+    case 'offline':
+      // The ESP32 unplugged: 40 s with no posts at all, then back.
+      return withAges([...hold(15, NORMAL), ...hold(40, NORMAL, {}, true), ...hold(15, NORMAL)])
+    default: {
+      const unknown: never = name
+      throw new Error(`unknown scenario ${String(unknown)}`)
+    }
+  }
+}
+
+/**
+ * Like the ESP32 (spec 0003): every 5 s, right away when `{mask, flags}`
+ * changes, and as soon as it is back after being unplugged. Never while silent.
+ */
+export const shouldPost = (frames: readonly Frame[], second: number): boolean => {
+  const frame = frames[second]
+  if (frame === undefined || frame.silent) return false
+  const previous = frames[second - 1]
+  if (previous === undefined) return true
+  return (
+    second % POST_EVERY_S === 0 ||
+    previous.silent ||
+    frame.mask !== previous.mask ||
+    frame.flags !== previous.flags
+  )
+}
+
+const clampRaw = (raw: number): number => Math.min(ADC_MAX, Math.max(0, Math.round(raw)))
+
 /** An `R` line exactly as the Uno prints it, checksum included. */
-export const readingLine = (seq: number, tempC: number, ageMs: number | null): string => {
-  const rawTemp = Math.min(1023, Math.max(0, Math.round((tempC * 1024) / 500)))
-  const mask = ageMs === null ? 0 : 1
-  const ages = ageMs === null ? '' : String(ageMs)
-  const body = `R,1,${seq},0,${mask},12.41,0.832,${tempC.toFixed(1)},78,12,512,300,${rawTemp},800,120,${ages}`
+export const readingLine = (seq: number, frame: Frame): string => {
+  const raw = [
+    clampRaw((frame.voltageV * ADC_MAX) / ADC_VREF_V / VOLT_DIVIDER),
+    clampRaw(ACS_ZERO_RAW + (frame.currentA * ACS_V_PER_A * ADC_MAX) / ADC_VREF_V),
+    clampRaw((frame.tempC * ADC_MAX) / ADC_VREF_V / 100),
+    clampRaw(LIGHT_RAW_DARK - (frame.lightPct * (LIGHT_RAW_DARK - LIGHT_RAW_BRIGHT)) / 100),
+    RAW_DUST,
+  ]
+  const body = [
+    'R',
+    1,
+    seq,
+    frame.flags,
+    frame.mask,
+    frame.voltageV.toFixed(2),
+    frame.currentA.toFixed(3),
+    frame.tempC.toFixed(1),
+    Math.round(frame.lightPct),
+    DUST_PCT,
+    ...raw,
+    frame.agesMs.join(':'),
+  ].join(',')
   return `${body}*${checksum(body)}`
 }
 
-const toLine = (text: string): ReadingLine => {
+export const toLine = (text: string): ReadingLine => {
   const parsed = parseSerialLine(text)
   if (!parsed.ok || parsed.value.kind !== 'reading') {
     throw new Error(`fake board built a bad line: ${text}`)
@@ -99,9 +318,30 @@ const toLine = (text: string): ReadingLine => {
   return parsed.value
 }
 
+const ScenarioSchema = z.enum(SCENARIO_NAMES)
+
+/** `--scenario <name>` or `--scenario=<name>`; `overheat` when absent. */
+export const scenarioArg = (argv: readonly string[]): string => {
+  const index = argv.findIndex((arg) => arg === '--scenario' || arg.startsWith('--scenario='))
+  if (index < 0) return 'overheat'
+  const arg = argv[index] ?? ''
+  return arg.includes('=') ? arg.slice(arg.indexOf('=') + 1) : (argv[index + 1] ?? '')
+}
+
+const describeFrame = (frame: Frame): string => {
+  const faults = BOARD_FAULT_BITS.filter((_, bit) => (frame.mask & (1 << bit)) !== 0)
+  const dark = (frame.flags & DARK) !== 0 ? ' dark' : ''
+  return `${faults.length === 0 ? 'normal' : faults.join('+')}${dark}`
+}
+
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 const main = async (): Promise<void> => {
+  const scenario = ScenarioSchema.safeParse(scenarioArg(process.argv.slice(2)))
+  if (!scenario.success) {
+    console.error(`fake board: unknown scenario. Pick one of: ${SCENARIO_NAMES.join(', ')}`)
+    process.exit(1)
+  }
   const env = EnvSchema.safeParse(process.env)
   if (!env.success) {
     console.error('fake board: set these in apps/server/.env:')
@@ -111,20 +351,21 @@ const main = async (): Promise<void> => {
   const { FAKE_BOARD_URL, DEVICE_KEY } = env.data
   const loop = process.argv.includes('--loop')
   const sessionId = randomBytes(4).toString('hex')
-  const temps = timeline()
-  console.log(`fake board: session ${sessionId}, posting to ${FAKE_BOARD_URL}`)
+  const frames = scenarioFrames(scenario.data)
+  console.log(
+    `fake board: ${scenario.data} story (${frames.length} s), session ${sessionId}, posting to ${FAKE_BOARD_URL}`,
+  )
 
-  const post = async (seq: number, tempC: number, ageMs: number | null): Promise<void> => {
-    const body = toReadingPost(toLine(readingLine(seq, tempC, ageMs)), sessionId, 0, LIMITS)
+  const post = async (seq: number, frame: Frame): Promise<void> => {
+    const body = toReadingPost(toLine(readingLine(seq, frame)), sessionId, 0, LIMITS)
     try {
       const res = await fetch(`${FAKE_BOARD_URL}${API_ROUTES.readings}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Device-Key': DEVICE_KEY },
         body: JSON.stringify(body),
       })
-      const fault = ageMs === null ? 'normal' : `OVERHEAT age ${ageMs} ms`
       console.log(
-        `seq ${seq}  ${tempC.toFixed(1)} °C  ${fault}  -> ${res.status} ${await res.text()}`,
+        `seq ${seq}  ${frame.tempC.toFixed(1)} °C  ${frame.voltageV.toFixed(2)} V  L${Math.round(frame.lightPct)}%  ${describeFrame(frame)}  -> ${res.status} ${await res.text()}`,
       )
     } catch (error) {
       console.error(`seq ${seq}  post failed: ${error instanceof Error ? error.message : error}`)
@@ -132,21 +373,12 @@ const main = async (): Promise<void> => {
   }
 
   const run = async (startSeq: number): Promise<number> => {
-    const state = { tracker: TRACKER_START, previousMask: 0, seq: startSeq }
-    for (const [second, tempC] of temps.entries()) {
-      const nowMs = second * TICK_MS
-      const { next, ageMs } = stepOverheat(state.tracker, tempC, nowMs)
-      const mask = ageMs === null ? 0 : 1
-      state.tracker = next
-      state.seq += 1
-      // Like the ESP32: every 5 s, and right away when the fault mask changes.
-      if (second % POST_EVERY_S === 0 || mask !== state.previousMask) {
-        await post(state.seq, tempC, ageMs)
-      }
-      state.previousMask = mask
+    for (const [second, frame] of frames.entries()) {
+      if (shouldPost(frames, second)) await post(startSeq + second + 1, frame)
+      else if (frame.silent && !frames[second - 1]?.silent) console.log('board unplugged: no posts')
       await sleep(TICK_MS)
     }
-    return state.seq
+    return startSeq + frames.length
   }
 
   const lastSeq = await run(0)
@@ -155,4 +387,7 @@ const main = async (): Promise<void> => {
   await forever(lastSeq)
 }
 
-void main()
+// Run only as a script, never when a test imports it.
+if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  void main()
+}
