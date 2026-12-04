@@ -1,5 +1,5 @@
 // Native Unity tests for the Uno overheat rule and LCD fault text (spec 0005,
-// AC-1, AC-2, AC-3). Run on a PC: `pio test -e native` in firmware/uno.
+// AC-1, AC-2, AC-3; the light rules live in test_light_faults). Run on a PC: `pio test -e native` in firmware/uno.
 #include <string.h>
 #include <unity.h>
 
@@ -116,7 +116,8 @@ void test_reopens_only_after_three_more_readings() {
 void expectLine(float tempC, const char *expected) {
   char out[FAULT_TEXT_SIZE];
   memset(out, 'x', sizeof(out));
-  TEST_ASSERT_TRUE(formatFaultLine2(out, 1, tempC));
+  const Readings r = {tempC, 12.4f, 0.8f, 78.0f, 12.0f};
+  TEST_ASSERT_TRUE(formatFaultLine2(out, FAULT_BIT_OVERHEAT, r, 0));
   TEST_ASSERT_EQUAL_STRING(expected, out);
   TEST_ASSERT_EQUAL_UINT32(16, strlen(out));
   // The text before the padding is at most 15 characters.
@@ -133,10 +134,10 @@ void test_lcd_fault_text() {
   expectLine(-0.04f, "OVERHEAT 0.0C   ");
 }
 
-void test_lcd_fault_text_false_without_overheat() {
+void test_lcd_fault_text_false_without_faults() {
   char out[FAULT_TEXT_SIZE] = "unchanged";
-  TEST_ASSERT_FALSE(formatFaultLine2(out, 0, 64.2f));
-  TEST_ASSERT_FALSE(formatFaultLine2(out, 0b1110, 64.2f));
+  const Readings r = {64.2f, 12.4f, 0.8f, 78.0f, 12.0f};
+  TEST_ASSERT_FALSE(formatFaultLine2(out, 0, r, 0));
   TEST_ASSERT_EQUAL_STRING("unchanged", out);
 }
 
@@ -150,6 +151,6 @@ int main() {
   RUN_TEST(test_cooling_early_clears_only_at_10_s);
   RUN_TEST(test_reopens_only_after_three_more_readings);
   RUN_TEST(test_lcd_fault_text);
-  RUN_TEST(test_lcd_fault_text_false_without_overheat);
+  RUN_TEST(test_lcd_fault_text_false_without_faults);
   return UNITY_END();
 }

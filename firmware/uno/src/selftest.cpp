@@ -41,7 +41,7 @@ FaultState selftestDemoOverlay(FaultState faults, uint32_t runMs) {
   FaultState next = faults;
   next.mask |= FAULT_BIT_OVERHEAT;
   next.flags |= FLAG_BIT_DEMO;
-  next.agesMs[0] = intoWindow;
+  next.agesMs[FAULT_INDEX_OVERHEAT] = intoWindow;
   return next;
 }
 

@@ -49,7 +49,7 @@ uint32_t nextReadingMs = 0;
 uint32_t nextConfigMs = 0;
 
 uint32_t seq = 0;
-FaultTracker tracker = FAULT_TRACKER_START;  // the fault rules' memory (spec 0005)
+FaultTracker tracker = FAULT_TRACKER_START;  // the fault rules' memory (specs 0005, 0008)
 uint8_t previousMask = 0;
 BuzzerState buzzer = BUZZER_IDLE;
 bool buzzerWasOn = false;
@@ -109,13 +109,17 @@ void resetSums() {
   sampleCount = 0;
 }
 
-void showLcd(const Readings &values, uint8_t mask) {
+void showLcd(const Readings &values, const FaultState &faults, uint32_t nowMs) {
   char text[LCD_LINE_SIZE];
   formatLcdLine1(text, values);
   lcd.setCursor(0, 0);
   lcd.print(text);
-  // While a fault is open line 2 names it (`OVERHEAT 64.2C`), else the normal line.
-  if (!formatFaultLine2(text, mask, values.tempC)) formatLcdLine2(text, values);
+  // Line 2 (spec 0008, AC-9): open faults take turns every 2 s (`SHADED 22%`),
+  // else `NIGHT L4%` while dark, else the normal line.
+  if (!formatFaultLine2(text, faults.mask, values, nowMs)) {
+    if ((faults.flags & FLAG_BIT_DARK) != 0) formatNightLine2(text, values);
+    else formatLcdLine2(text, values);
+  }
   lcd.setCursor(0, 1);
   lcd.print(text);
 }
@@ -145,7 +149,7 @@ void sendReading(uint32_t nowMs) {
   seq++;
   startLine(buildReadingLine(line, {seq, faults, values, raw}));
 
-  showLcd(values, faults.mask);
+  showLcd(values, faults, nowMs);
   digitalWrite(PIN_FAULT_LED, faults.mask != 0 ? HIGH : LOW);
   buzzer = buzzerNext(buzzer, previousMask, faults.mask, nowMs);
   previousMask = faults.mask;
