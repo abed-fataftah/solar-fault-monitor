@@ -44,9 +44,9 @@ _Steps derived from spec 0003 acceptance criteria. `/check verify` runs these; `
 - [ ] Soak: 10 minutes including a cold start, a WiFi off and on, and a Uno reset; `STATS` gaps stay 0 → AC-6, AC-8, AC-9
 
 ## Commands
-- [ ] `cd firmware/uno && pio run -e uno && pio run -e uno_selftest` → both SUCCESS
-- [ ] `cd firmware/esp32 && pio run` → SUCCESS
-- [ ] `grep -rn setInsecure firmware/` → no hits
+- [x] `cd firmware/uno && pio run -e uno && pio run -e uno_selftest` → both SUCCESS
+- [x] `cd firmware/esp32 && pio run` → SUCCESS
+- [x] `grep -rn setInsecure firmware/` → no hits
 
 ## Acceptance-criteria coverage
 - AC-1 wiring step · AC-2 normal build and value source steps · AC-3 config line step · AC-4 LCD and unplugged steps · AC-5 self test LED, beep and buzzer steps · AC-6 STATS, cold server and soak · AC-7 self test golden and drop steps · AC-8 session steps · AC-9 WiFi and restart steps · AC-10 ESP32 log, http, 401 steps · AC-11 status LED steps
