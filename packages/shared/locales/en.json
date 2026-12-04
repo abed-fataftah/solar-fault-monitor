@@ -9,6 +9,11 @@
     "night": "Night",
     "demo": "Demo"
   },
+  "live": {
+    "allNormal": "All normal",
+    "waiting": "Waiting for the first reading",
+    "faults": "{{number}} problems"
+  },
   "tabs": {
     "live": "Live",
     "panel": "3D panel",

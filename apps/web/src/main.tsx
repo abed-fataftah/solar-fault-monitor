@@ -3,10 +3,10 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import './ui/theme.css'
-import { App } from './App.tsx'
 import { FaultPage } from './alerts/fault-page'
 import { ServiceWorkerNavigation } from './alerts/sw-navigation'
 import { initI18n } from './i18n'
+import { LivePage } from './live/live-page'
 
 // i18next starts synchronously and sets <html lang dir> before the first render.
 initI18n()
@@ -35,7 +35,7 @@ if (import.meta.env.DEV && window.location.pathname === '/ui') {
         <BrowserRouter>
           <ServiceWorkerNavigation />
           <Routes>
-            <Route path="/" element={<App />} />
+            <Route path="/" element={<LivePage />} />
             <Route path="/faults/:id" element={<FaultPage />} />
           </Routes>
         </BrowserRouter>
