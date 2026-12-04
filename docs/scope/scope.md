@@ -107,11 +107,11 @@ spec [0005](../specs/0005-overheat-alert-end-to-end/index.md) · code in `firmwa
 ### 7. Live readings on the phone
 Show voltage, current, wattage (voltage times current), temperature and light on the phone, updating live, plus a clear online or offline badge for the board.
 **Done when:** turning a knob or covering the light sensor changes the number on the phone within a few seconds, and the badge shows when the board stops reporting.
-spec [0006](../specs/0006-live-readings-on-the-phone/index.md) (assumed decision, spec 0006: owes `/architect` ratification) · code in `apps/server/src/live/`, `apps/server/src/offline/`, `apps/web/src/live/`, `packages/shared/src/live/`
-- [ ] Build it: `/develop live readings on the phone`
-  - [ ] Server: snapshot route, SSE stream with heartbeat, reading and fault fan out (AC-1, AC-2, AC-4)
-  - [ ] Offline timer: boot grace window, open on silence, clear on next reading, push and events (AC-3, AC-5)
-  - [ ] App: Live screen on the snapshot, stream into the query cache, badges, stale tiles, status line (AC-1 to AC-4)
+spec [0006](../specs/0006-live-readings-on-the-phone/index.md) (assumed decision, spec 0006: owes `/architect` ratification) · code in `apps/server/src/live/`, `apps/server/src/offline/`, `apps/web/src/live/`, `packages/shared/locales/`
+- [x] Build it: `/develop live readings on the phone`
+  - [x] Server: snapshot route, SSE stream with heartbeat, reading and fault fan out (AC-1, AC-2, AC-4)
+  - [x] Offline timer: boot grace window, open on silence, clear on next reading, push and events (AC-3, AC-5)
+  - [x] App: Live screen on the snapshot, stream into the query cache, badges, stale tiles, status line (AC-1 to AC-4)
 
 ## Slice 3: 3D panel
 
