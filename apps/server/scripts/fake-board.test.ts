@@ -1,10 +1,11 @@
-// Fake board scenarios (spec 0008, AC-12): every frame is a valid body, each
+// Fake board scenarios (spec 0008, AC-12; spec 0009, AC-11): every frame is a valid body, each
 // story follows its timeline, and played through the real app each one opens
 // and clears the expected faults with their pushes.
 import { API_ROUTES, ReadingPostSchema, toReadingPost } from '@solar/shared'
 import { describe, expect, it } from 'vitest'
 import { createApp } from '../src/app.ts'
 import { createLiveHub } from '../src/live/hub.ts'
+import { pushText } from '../src/push/text.ts'
 import { createMemoryStore } from '../src/readings/memory-store.ts'
 import { manualClock, recordingPush, silentLog } from '../src/testing.ts'
 import {
@@ -25,6 +26,7 @@ const LOW = faultBit('low_output')
 const CUT = faultBit('panel_cut')
 const SHADING = faultBit('shading')
 const DARK = 1
+const DEMO = 2
 const BRIGHT_PCT = 60
 
 const bitCount = (mask: number): number =>
@@ -77,6 +79,8 @@ describe('every scenario frame', () => {
     const { ot = 0, pc = 0, lo = 0, sh = 0, dk = 0 } = LIMITS
     const frames = scenarioFrames(name)
     const broken = frames.flatMap((frame, i) => {
+      // A demo bit is not evidence: its values are the real, normal ones (spec 0009).
+      if ((frame.flags & DEMO) !== 0) return []
       const opened = frame.mask & ~(frames[i - 1]?.mask ?? 0)
       const watts = frame.voltageV * frame.currentA
       const bright = frame.lightPct >= BRIGHT_PCT
@@ -147,6 +151,17 @@ describe('scenario timelines (spec 0008, "Fake board")', () => {
         [15, 0, 0, false],
       ],
     ],
+    [
+      'demo',
+      [
+        [10, 0, 0, false],
+        [15, OVERHEAT, DEMO, false],
+        [15, SHADING, DEMO, false],
+        [15, LOW, DEMO, false],
+        [15, CUT, DEMO, false],
+        [10, 0, 0, false],
+      ],
+    ],
   ])('%s follows its story', (name, expected) => {
     expect(runs(scenarioFrames(name))).toEqual(expected)
   })
@@ -160,6 +175,21 @@ describe('scenario timelines (spec 0008, "Fake board")', () => {
       [13, 0],
     ])
     expect(frames[35]?.agesMs).toEqual([2000])
+  })
+
+  it('demo carries one bit at a time, always with the demo flag, on normal values', () => {
+    const frames = scenarioFrames('demo')
+    expect(frames).toHaveLength(80)
+    for (const frame of frames) {
+      expect(bitCount(frame.mask)).toBeLessThanOrEqual(1)
+      expect(frame.flags).toBe(frame.mask === 0 ? 0 : DEMO)
+      expect([frame.tempC, frame.voltageV, frame.currentA, frame.lightPct]).toEqual([
+        31, 12.41, 0.832, 80,
+      ])
+    }
+    expect(frames[10]?.agesMs).toEqual([0])
+    expect(frames[24]?.agesMs).toEqual([14_000])
+    expect(frames[25]?.agesMs).toEqual([0])
   })
 
   it('night never sets a fault bit', () => {
@@ -180,6 +210,12 @@ describe('posting rule', () => {
     expect(posted.filter((s) => s >= 15 && s < 55)).toEqual([])
     expect(posted).toContain(55)
   })
+
+  it('demo posts right away on each step change', () => {
+    const frames = scenarioFrames('demo')
+    const posted = frames.map((_, s) => s).filter((s) => shouldPost(frames, s))
+    for (const change of [10, 25, 40, 55, 70]) expect(posted).toContain(change)
+  })
 })
 
 describe('command line', () => {
@@ -187,6 +223,7 @@ describe('command line', () => {
     expect(scenarioArg([])).toBe('overheat')
     expect(scenarioArg(['--scenario', 'cut'])).toBe('cut')
     expect(scenarioArg(['--loop', '--scenario=night'])).toBe('night')
+    expect(scenarioArg(['--scenario', 'demo'])).toBe('demo')
   })
 })
 
@@ -225,7 +262,7 @@ describe('played through the app', () => {
     const faults = state.faults.map(
       (row) => `${row.type} ${row.clearedAt === null ? 'open' : 'cleared'}`,
     )
-    return { statuses, pushes, faults }
+    return { statuses, pushes, faults, events: push.events, rows: state.faults }
   }
 
   it.each<[ScenarioName, readonly string[], readonly string[]]>([
@@ -252,6 +289,35 @@ describe('played through the app', () => {
     expect(result.statuses.every((status) => status === 200)).toBe(true)
     expect(result.pushes.toSorted()).toEqual(pushes.toSorted())
     expect(result.faults).toEqual(faults)
+  })
+
+  it('demo opens and clears each step as a demo fault with the demo push text', async () => {
+    const result = await play('demo')
+    expect(result.statuses.every((status) => status === 200)).toBe(true)
+    expect(result.faults).toEqual([
+      'overheat cleared',
+      'shading cleared',
+      'low_output cleared',
+      'panel_cut cleared',
+    ])
+    expect(result.rows.every((row) => row.demo)).toBe(true)
+    // A switch clears the old step and opens the new one on the same reading.
+    expect(result.pushes.toSorted()).toEqual(
+      [
+        'started overheat',
+        'cleared overheat',
+        'started shading',
+        'cleared shading',
+        'started low_output',
+        'cleared low_output',
+        'started panel_cut',
+        'cleared panel_cut',
+      ].toSorted(),
+    )
+    for (const event of result.events.filter((e) => e.kind === 'started')) {
+      expect(event.fault.demo).toBe(true)
+      expect(pushText(event.fault, event.kind, 'en').body).toBe('Started from the demo button')
+    }
   })
 
   it('offline opens on the server while unplugged and clears when back', async () => {

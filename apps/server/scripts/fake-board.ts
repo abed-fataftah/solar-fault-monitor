@@ -1,9 +1,10 @@
-// Fake board (spec 0005, AC-15; spec 0008, AC-12): plays one scripted fault
+// Fake board (spec 0005, AC-15; spec 0008, AC-12; spec 0009, AC-11): plays one scripted fault
 // story against the server the way the Uno and ESP32 would, so you can work on
 // the server, the app and push with no hardware on the desk.
 //
 //   corepack pnpm fake-board                       the overheat story
-//   corepack pnpm fake-board --scenario shading    another story (see SCENARIOS)
+//   corepack pnpm fake-board --scenario shading    another story (see SCENARIO_NAMES)
+//   corepack pnpm fake-board --scenario demo       the demo button cycle
 //   corepack pnpm fake-board --loop                repeat it until you stop it
 //
 // Reads FAKE_BOARD_URL (default http://localhost:8787) and DEVICE_KEY from
@@ -62,6 +63,7 @@ export const SCENARIO_NAMES = [
   'cut',
   'mixed',
   'offline',
+  'demo',
 ] as const
 export type ScenarioName = (typeof SCENARIO_NAMES)[number]
 
@@ -91,6 +93,7 @@ const LOW_OUTPUT = faultBit('low_output')
 const PANEL_CUT = faultBit('panel_cut')
 const SHADING = faultBit('shading')
 const DARK = FLAG_BITS.dark
+const DEMO = FLAG_BITS.demo
 
 const NORMAL: Values = { tempC: 31, voltageV: 12.41, currentA: 0.832, lightPct: 80 }
 const HOT: Values = { ...NORMAL, tempC: 55 }
@@ -183,6 +186,13 @@ export const timeline = (): readonly number[] => [
   ...Array<number>(10).fill(31),
 ]
 
+/** Seconds each demo step is held in the `demo` story (above the Uno's 10 s minimum). */
+const DEMO_STEP_S = 15
+
+/** One demo button step: only `bit`, with the demo flag, on normal values (spec 0009, AC-11). */
+const demoStep = (bit: number): readonly Draft[] =>
+  hold(DEMO_STEP_S, NORMAL, { mask: () => bit, flags: () => DEMO })
+
 /** The original story (spec 0005), unchanged: the overheat age comes from the Uno rule. */
 const overheatFrames = (): readonly Frame[] =>
   timeline().reduce<{ readonly tracker: Tracker; readonly frames: readonly Frame[] }>(
@@ -258,6 +268,18 @@ export const scenarioFrames = (name: ScenarioName): readonly Frame[] => {
     case 'offline':
       // The ESP32 unplugged: 40 s with no posts at all, then back.
       return withAges([...hold(15, NORMAL), ...hold(40, NORMAL, {}, true), ...hold(15, NORMAL)])
+    case 'demo':
+      // The demo button (spec 0009): one fault at a time with the demo flag, on
+      // normal values. No handover frames: the board starts with no fault open,
+      // so the mask goes straight from 0 to overheat and from panel cut to 0.
+      return withAges([
+        ...hold(10, NORMAL),
+        ...demoStep(OVERHEAT),
+        ...demoStep(SHADING),
+        ...demoStep(LOW_OUTPUT),
+        ...demoStep(PANEL_CUT),
+        ...hold(10, NORMAL),
+      ])
     default: {
       const unknown: never = name
       throw new Error(`unknown scenario ${String(unknown)}`)
@@ -331,7 +353,8 @@ export const scenarioArg = (argv: readonly string[]): string => {
 const describeFrame = (frame: Frame): string => {
   const faults = BOARD_FAULT_BITS.filter((_, bit) => (frame.mask & (1 << bit)) !== 0)
   const dark = (frame.flags & DARK) !== 0 ? ' dark' : ''
-  return `${faults.length === 0 ? 'normal' : faults.join('+')}${dark}`
+  const demo = (frame.flags & DEMO) !== 0 ? ' demo' : ''
+  return `${faults.length === 0 ? 'normal' : faults.join('+')}${dark}${demo}`
 }
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
