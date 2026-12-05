@@ -29,7 +29,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 10 | Demo fault button | Slice 5 | in-progress |
 | 11 | Fault history log | Slice 6 | in-progress |
 | 14 | Arabic and English | Slice 7 | in-progress |
-| 15 | Fault detection evaluation | Evaluation | planned |
+| 15 | Fault detection evaluation | Evaluation | in-progress |
 | 16 | Defense demo run | Evaluation | planned |
 | 12 | Reading charts | Stretch | planned |
 | 13 | Adjustable limits | Stretch | planned |
@@ -190,10 +190,18 @@ spec [0011](../specs/0011-remembered-language-arabic-review/index.md) · code in
 
 ## Evaluation (for the report and defense)
 
-### 15. Fault detection evaluation · needs a decision
+### 15. Fault detection evaluation
 Measure how well the system works, so your results chapter has real numbers: run each fault type (real and demo) several times, record whether it was caught with the right cause, count false alarms (especially shading read as broken), and time each alert from the sensor change to the push on the phone.
 **Done when:** a results table shows detection rate per fault type, false alarm count, and typical and worst alert time, and you can rerun it from the saved fault history.
-- [ ] Design it (spec): `/architect fault detection evaluation`
+spec [0012](../specs/0012-fault-detection-evaluation/index.md)
+- [x] Design it (spec): `/architect fault detection evaluation`
+- [ ] Build it: `/develop fault detection evaluation`
+  - [ ] Thin thread: migration, eval key, state, session and run routes, `score.ts` detection and clearing, bare runner on the fake board (AC-1 to AC-3, AC-6, AC-7, AC-11, AC-12)
+  - [ ] Per phone sends and receipts: subscription platform, `push_sends` in the dispatcher, receipt route, service worker receipt, per phone stages and coverage (AC-9 to AC-12)
+  - [ ] Every run kind: start guards, chained demo cycle, invalidate, extra faults and false alarms, full runner with quiet runs and the demo countdown (AC-3 to AC-6, AC-8, AC-12)
+  - [ ] Report: report route and `eval:report` writing `docs/evaluation/`, deploy with `EVAL_KEY`, dry run on iPhone and Android (AC-1, AC-10, AC-11, AC-13)
+  - [ ] Run the evaluation: sessions until the plan is met, commit the results and the methods note (AC-13, AC-14)
+- [ ] Verify it: `/check verify fault detection evaluation`
 
 ### 16. Defense demo run
 A rehearsed demo that shows every fault through the full chain (LCD, LED, push, 3D highlight) and survives a bad venue network.
