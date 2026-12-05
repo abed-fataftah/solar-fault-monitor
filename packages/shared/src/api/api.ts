@@ -10,6 +10,9 @@ import {
   type MetricUnit,
 } from '../faults/faults'
 import { LimitsSchema } from '../readings/readings'
+import { interpolate } from '../text/text'
+import ar from '../../locales/ar.json'
+import en from '../../locales/en.json'
 
 export const LOCALES = ['ar', 'en'] as const
 export const LocaleSchema = z.enum(LOCALES)
@@ -188,13 +191,18 @@ export const UNIT_DECIMALS: Readonly<Record<MetricUnit, number>> = {
   s: 0,
 }
 
+/** The seconds unit per language, from the locale files' `time.s` (spec 0011 review). */
+const SECONDS: Readonly<Record<Locale, string>> = { ar: ar.time.s, en: en.time.s }
+
 /**
  * Formats a value with its unit for cards and pushes. Western digits in both
  * languages, no grouping, and no Intl (its Arabic output adds direction marks
- * that differ by runtime). `locale` is kept so wording can differ later.
+ * that differ by runtime). V, A, W, °C and % stay Latin in both languages
+ * (spec 0004); seconds use the language's `time.s` unit, like every duration.
  */
-export const formatValue = (value: number, unit: MetricUnit, _locale: Locale): string => {
+export const formatValue = (value: number, unit: MetricUnit, locale: Locale): string => {
   const number = formatNumber(value, unit)
+  if (unit === 's') return interpolate(SECONDS[locale], { count: number })
   return unit === '%' ? `${number}%` : `${number} ${unit}`
 }
 

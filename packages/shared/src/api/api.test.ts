@@ -54,6 +54,11 @@ describe('formatValue', () => {
     expect(formatValue(64.2, '°C', 'ar')).toBe('64.2 °C')
   })
 
+  it('uses the Arabic seconds unit from the locale file (spec 0011)', () => {
+    expect(formatValue(31.9, 's', 'ar')).toBe('32 ث')
+    expect(formatValue(12.38, 'V', 'ar')).toBe('12.38 V')
+  })
+
   it('never shows a negative zero', () => {
     expect(formatValue(-0.01, '°C', 'en')).toBe('0.0 °C')
     expect(formatValue(-5, '°C', 'en')).toBe('-5.0 °C')

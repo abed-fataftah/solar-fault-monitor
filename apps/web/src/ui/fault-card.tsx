@@ -1,7 +1,7 @@
 import type { FaultDto } from '@solar/shared'
 import { cva } from 'class-variance-authority'
 import { useTranslation } from 'react-i18next'
-import { Ltr } from './bidi'
+import { Isolate } from './bidi'
 import { Button } from './button'
 import { cn } from './cn'
 import { faultPart } from './fault-part'
@@ -80,7 +80,7 @@ export function FaultCard({
             <SeverityIcon aria-hidden="true" className="size-3.5 shrink-0" />
             <span>
               {fault.demo && `${t('fault.demoPrefix')} · `}
-              {word} · <Ltr>{time}</Ltr>
+              {word} · <Isolate>{time}</Isolate>
             </span>
           </p>
           <h3 className="text-card-title font-semibold">{title}</h3>

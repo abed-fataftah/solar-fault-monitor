@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { currentLocale } from '@/i18n'
 import { resources } from '@/i18n/resources'
-import { Ltr } from '@/ui/bidi'
+import { Isolate } from '@/ui/bidi'
 import { formatClock, formatShortDate } from '@/ui/format'
 import { bidiComponents } from '@/ui/trans-components'
 
@@ -21,26 +21,26 @@ export function FaultDetails({ fault }: { readonly fault: FaultDto }) {
   const offline = fault.type === 'offline'
 
   const rows: readonly (readonly [string, ReactNode])[] = [
-    [t('fault.details.started'), <Ltr key="v">{stamp(fault.openedAt, locale)}</Ltr>],
+    [t('fault.details.started'), <Isolate key="v">{stamp(fault.openedAt, locale)}</Isolate>],
     [
       // `offline` is stamped by the server's timer, not the board (spec 0002).
       t(offline ? 'fault.details.detectedServer' : 'fault.details.detectedBoard'),
-      <Ltr key="v">{stamp(fault.detectedAt, locale)}</Ltr>,
+      <Isolate key="v">{stamp(fault.detectedAt, locale)}</Isolate>,
     ],
     fault.clearedAt === null
       ? [t('fault.details.cleared'), t('fault.details.ongoing')]
-      : [t('fault.details.cleared'), <Ltr key="v">{stamp(fault.clearedAt, locale)}</Ltr>],
+      : [t('fault.details.cleared'), <Isolate key="v">{stamp(fault.clearedAt, locale)}</Isolate>],
     ...(fault.clearedAt === null
       ? []
       : ([
           [
             t('fault.details.lasted'),
-            <Ltr key="v">
+            <Isolate key="v">
               {formatDuration(
                 Date.parse(fault.clearedAt) - Date.parse(fault.openedAt),
                 resources[locale].translation.time,
               )}
-            </Ltr>,
+            </Isolate>,
           ],
         ] as const)),
     // A demo or offline fault has no measured worst value worth showing.
