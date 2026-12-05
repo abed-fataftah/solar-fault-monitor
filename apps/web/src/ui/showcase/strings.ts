@@ -38,7 +38,8 @@ const en = {
   loading: 'loading',
   hero: 'hero (power)',
   tabs: 'Tab bar',
-  tabsNote: 'Inline here; the floating bar sits at the bottom of the page below 1024 px.',
+  tabsNote:
+    'From 1024 px the bar sits in the header (shown here); below that it floats at the bottom of the page.',
   faults: 'Fault cards',
   critical: 'critical',
   warning: 'warning',
@@ -121,7 +122,7 @@ const ar: ShowcaseStrings = {
   loading: 'تحميل',
   hero: 'رئيسية (القدرة)',
   tabs: 'شريط التبويب',
-  tabsNote: 'هنا داخل الصفحة؛ الشريط العائم في أسفل الصفحة تحت عرض 1024.',
+  tabsNote: 'من عرض 1024 يكون الشريط في رأس الصفحة (معروض هنا)؛ وتحته يطفو في أسفل الصفحة.',
   faults: 'بطاقات الأعطال',
   critical: 'حرج',
   warning: 'تحذير',

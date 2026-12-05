@@ -113,4 +113,11 @@ describe('source scan', () => {
     const files = sources.filter(({ file }) => !HEX_FILES.has(file))
     expect(hits(files, /#[0-9a-fA-F]{3,8}\b/g)).toEqual([])
   })
+
+  // The inline bar is the laptop header's; four tabs overflow a phone (AC-3, AC-5).
+  it('shows an inline tab bar only from 1024 px', () => {
+    const inline = hits(code, /<TabBar\b[^>]*placement="inline"[^>]*>/g)
+    expect(inline.length).toBeGreaterThan(0)
+    expect(inline.filter((tag) => !/className="hidden lg:block"/.test(tag))).toEqual([])
+  })
 })

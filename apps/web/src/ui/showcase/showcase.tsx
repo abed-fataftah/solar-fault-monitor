@@ -329,7 +329,7 @@ function Sections() {
 
       <Section title={s.tabs}>
         <div className="max-w-(--layout-max-phone)">
-          <TabBar activeKey="live" placement="inline" />
+          <TabBar activeKey="live" placement="inline" className="hidden lg:block" />
         </div>
         <p className="text-micro text-subtle">{s.tabsNote}</p>
       </Section>
