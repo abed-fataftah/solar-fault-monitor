@@ -21,6 +21,10 @@ corepack pnpm install          # install all workspaces
 corepack pnpm dev              # server (:8787) + app (:5173, proxies /api)
 corepack pnpm build            # server bundle + static app
 corepack pnpm typecheck        # all workspaces
+corepack pnpm test             # Vitest in every workspace
+corepack pnpm check            # lint + format check + typecheck (what pre-commit runs)
+corepack pnpm fake-board       # post a scripted overheat to the local server, no hardware needed
+corepack pnpm eval             # fault detection evaluation (spec 0012)
 cd firmware/uno && pio run -t upload     # flash a board (same in firmware/esp32); see firmware/AGENTS.md
 ```
 

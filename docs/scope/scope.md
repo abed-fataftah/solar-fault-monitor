@@ -61,7 +61,7 @@ spec [0002](../specs/0002-data-model-message-format/index.md) · code in `packag
   - [x] App contract in `packages/shared`: DTOs, SSE events, history and push bodies, `isOnline`, `formatValue` (AC-7, AC-8)
   - [x] Database: Drizzle schema, first migration with seeds, applied to the Neon dev branch (AC-5, AC-6)
   - [x] Daily prune job and both firmware `protocol.h` headers (AC-9, AC-1)
-- [ ] Verify it: `/check verify data model & message format`
+- [x] Verify it: `/check verify data model & message format`
 
 ### 4. Design system & UI foundation
 The visual language: dark, glowing, 3D friendly look, fault colors (ok, warning, critical), alert cards, and a layout that works both left to right and right to left.
@@ -100,7 +100,7 @@ spec [0005](../specs/0005-overheat-alert-end-to-end/index.md) · code in `firmwa
   - [x] App complete: router and query, alert card page with polling, notification tap, every alerts switch state, locale keys (AC-11, AC-12, AC-13)
   - [ ] Prove it: hair dryer on the real board to an iPhone and an Android phone, timing under 10 s (AC-14)
 - [ ] Verify it: `/check verify overheat alert, end to end`
-- [ ] Test it: `/test overheat alert, end to end`
+- [x] Test it: `/test overheat alert, end to end`
 
 ## Slice 2: Live readings
 
@@ -143,7 +143,7 @@ spec [0008](../specs/0008-low-output-shading-offline/index.md) · code in `firmw
   - [x] Board outputs and fake board: LCD rotation, buzzer on critical faults only, `low`, `cut`, `mixed` and `offline` scenarios with Vitest (AC-9, AC-10, AC-12)
   - [ ] Calibrate and prove: desk calibration with the panel and load, real limits in `limits.h`, `verify.md`, all five faults end to end on iPhone and Android (AC-11, AC-13)
 - [ ] Verify it: `/check verify low output, shading and offline faults`
-- [ ] Test it: `/test low output, shading and offline faults`
+- [x] Test it: `/test low output, shading and offline faults`
 
 ## Slice 5: Demo button
 
@@ -158,7 +158,7 @@ spec [0009](../specs/0009-demo-fault-button/index.md) · code in `firmware/uno/`
   - [x] Fake board `demo` scenario with Vitest, checked against the local server and app (AC-10, AC-11)
   - [ ] Prove on the real board: hardware README row, `verify.md`, iPhone and Android, offline by unplug with demo off (AC-10, AC-12)
 - [ ] Verify it: `/check verify demo fault button`
-- [ ] Test it: `/test demo fault button`
+- [x] Test it: `/test demo fault button`
 
 ## Slice 6: Fault history
 

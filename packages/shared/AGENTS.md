@@ -8,13 +8,20 @@ The one place the server and the app agree on: API route paths, Zod schemas for 
 
 | File | Owns |
 |---|---|
-| `src/index.ts` | Public exports: `API_ROUTES`, response types (schemas land with feature 3) |
-| `locales/{ar,en}.json` | UI and push text (lands with feature 14) |
+| `src/index.ts` | Public exports and `API_ROUTES` |
+| `src/readings/`, `src/faults/` | Reading and fault schemas, `decodeFaultMask`, fault ages to `detected_at` |
+| `src/serial/` | Uno `R` line parsing with checksum (`parseSerialLine`, `toReadingPost`) and test fixtures |
+| `src/api/` | App DTOs, SSE events, the reading series, `formatValue` |
+| `src/limits/`, `src/eval/` | Limits and evaluation contracts |
+| `src/text/` | `interpolate`, `formatDuration` |
+| `src/result.ts` | The typed `Result` (`{ ok: true, value } \| { ok: false, error }`) |
+| `locales/{ar,en}.json` | UI and push text; `ar.reviewed.json` lists the reviewed Arabic keys |
 
 ## Commands
 
 ```bash
 corepack pnpm --filter @solar/shared typecheck
+corepack pnpm --filter @solar/shared test
 ```
 
 ## Conventions
@@ -32,5 +39,6 @@ corepack pnpm --filter @solar/shared typecheck
 ## Related specs
 
 - [0001 Stack and architecture](../../docs/specs/0001-stack-architecture/index.md)
+- [0002 Data model and message format](../../docs/specs/0002-data-model-message-format/index.md) (the contract this package implements)
 
 _Drafted by /audit from the repo, worth a quick human pass. Edit freely: once a line stops matching this draft, later runs treat it as curated and will flag rather than overwrite it._

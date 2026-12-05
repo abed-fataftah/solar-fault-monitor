@@ -46,5 +46,11 @@
       }
     }
   ],
-  "ignorePatterns": ["**/dist/**", "**/node_modules/**", "firmware/**", ".claude/**"]
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/node_modules/**",
+    "firmware/**",
+    ".claude/**",
+    "docs/report/**"
+  ]
 }
