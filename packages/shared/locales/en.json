@@ -45,13 +45,28 @@
     "demoPrefix": "Demo",
     "lasted": "Lasted <bdi>{{duration}}</bdi>",
     "why": "Why?",
-    "notFound": "This alert was not found"
+    "notFound": "This alert was not found",
+    "details": {
+      "started": "Started",
+      "detectedBoard": "Detected by the board",
+      "detectedServer": "Detected by the server",
+      "cleared": "Cleared",
+      "ongoing": "Ongoing",
+      "lasted": "Lasted",
+      "worst": "Worst value",
+      "worstValue": "<bdi>{{worst}}</bdi> · limit <bdi>{{limit}}</bdi>",
+      "worstNoLimit": "<bdi>{{worst}}</bdi>",
+      "alert": "Alert",
+      "alertSent": "Sent <bdi>{{time}}</bdi>",
+      "alertNone": "Not delivered"
+    }
   },
   "actions": {
     "showOn3d": "Show on 3D panel",
     "allFaults": "All faults",
     "turnOnAlerts": "Turn on alerts",
-    "backToLive": "Back to live"
+    "backToLive": "Back to live",
+    "backToHistory": "Back to history"
   },
   "alerts": {
     "label": "Alerts",
@@ -71,10 +86,33 @@
   "tile": {
     "at": "at <bdi>{{time}}</bdi>"
   },
+  "history": {
+    "showDemo": "Show demo faults",
+    "started": "Started <bdi>{{time}}</bdi>",
+    "cleared": "cleared <bdi>{{time}}</bdi>",
+    "lasted": "lasted <bdi>{{duration}}</bdi>",
+    "ongoing": "ongoing",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "loadMore": "Load more",
+    "loading": "Loading…",
+    "tryAgain": "Try again",
+    "error": "Couldn't load the history",
+    "retry": "Retry",
+    "empty": {
+      "title": "No faults yet",
+      "body": "Every fault the board reports will appear here."
+    },
+    "emptyReal": {
+      "title": "No real faults",
+      "body": "Demo faults are hidden."
+    }
+  },
   "time": {
     "s": "{{count}} s",
     "min": "{{count}} min",
-    "h": "{{count}} h"
+    "h": "{{count}} h",
+    "d": "{{count}} d"
   },
   "common": {
     "close": "Close",

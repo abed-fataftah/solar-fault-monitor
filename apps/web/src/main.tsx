@@ -5,6 +5,7 @@ import { BrowserRouter, MemoryRouter, Route, Routes } from 'react-router'
 import './ui/theme.css'
 import { FaultPage } from './alerts/fault-page'
 import { ServiceWorkerNavigation } from './alerts/sw-navigation'
+import { HistoryPage } from './history/history-page'
 import { initI18n } from './i18n'
 import { LivePage } from './live/live-page'
 import { LiveLayout } from './live/live-provider'
@@ -40,10 +41,11 @@ if (import.meta.env.DEV && window.location.pathname === '/ui') {
         <BrowserRouter>
           <ServiceWorkerNavigation />
           <Routes>
-            {/* One live stream for Live and 3D panel; the fault page opens none (spec 0007, AC-9). */}
+            {/* One live stream for Live, 3D panel and History; the fault page opens none (spec 0007, AC-9). */}
             <Route element={<LiveLayout />}>
               <Route path="/" element={<LivePage />} />
               <Route path="/panel" element={<PanelPage />} />
+              <Route path="/history" element={<HistoryPage />} />
             </Route>
             <Route path="/faults/:id" element={<FaultPage />} />
           </Routes>

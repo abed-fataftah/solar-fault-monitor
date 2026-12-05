@@ -7,9 +7,12 @@ import { Button } from '../button'
 import { CauseSheet } from '../cause-sheet'
 import { cn } from '../cn'
 import { PanelFallback } from '@/panel3d/panel-fallback'
+import { FaultDetails } from '@/alerts/fault-details'
+import { HistoryEmpty, HistoryError, HistoryList, HistoryLoading } from '@/history/history-page'
 import { FaultCard } from '../fault-card'
 import { FaultChips } from '../fault-chip'
 import { icons } from '../icons'
+import { HistoryRow } from '../history-row'
 import { LanguageButton } from '../language-button'
 import { announce } from '../live-region'
 import { PanelThumb } from '../panel-thumb'
@@ -304,6 +307,49 @@ function Sections() {
               onShow={() => showToast(s.showOn3dNote)}
             />
           )}
+        </div>
+      </Section>
+
+      <Section title={s.history}>
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <State label={s.critical}>
+            <HistoryRow fault={sample.overheatOpen} />
+          </State>
+          <State label={s.warning}>
+            <HistoryRow fault={sample.shadingOpen} />
+          </State>
+          <State label={s.cleared}>
+            <HistoryRow fault={sample.overheatCleared} />
+          </State>
+          <State label={s.demoOpen}>
+            <HistoryRow fault={sample.panelCutDemo} />
+          </State>
+          <State label={s.demoCleared}>
+            <HistoryRow fault={sample.panelCutDemoCleared} />
+          </State>
+          <State label={s.laterDay}>
+            <HistoryRow fault={sample.overheatNextDay} />
+          </State>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2">
+          <State label={s.historyList}>
+            <HistoryList faults={sample.historyList} now={sample.historyNow} />
+          </State>
+          <State label={s.details}>
+            <FaultDetails fault={sample.overheatSent} />
+          </State>
+          <State label={s.emptyAll}>
+            <HistoryEmpty showDemo />
+          </State>
+          <State label={s.emptyReal}>
+            <HistoryEmpty showDemo={false} />
+          </State>
+          <State label={s.historyLoading}>
+            <HistoryLoading />
+          </State>
+          <State label={s.historyError}>
+            <HistoryError onRetry={() => showToast(s.historyError)} />
+          </State>
         </div>
       </Section>
 

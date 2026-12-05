@@ -61,6 +61,16 @@ const en = {
   fallbackUnavailable: 'fallback · no WebGL or chunk failed',
   fallbackLost: 'fallback · context lost',
   fallbackCalm: 'fallback · calm',
+  history: 'History',
+  demoOpen: 'demo open',
+  demoCleared: 'demo cleared',
+  laterDay: 'cleared on a later day',
+  historyList: 'day groups (sticky headers)',
+  emptyAll: 'empty',
+  emptyReal: 'empty · demo hidden',
+  historyLoading: 'loading',
+  historyError: 'error',
+  details: 'Fault details (fault page)',
 } as const
 
 type ShowcaseStrings = { readonly [K in keyof typeof en]: string }
@@ -119,6 +129,16 @@ const ar: ShowcaseStrings = {
   fallbackUnavailable: 'البديل · لا يوجد WebGL أو فشل التحميل',
   fallbackLost: 'البديل · فُقد السياق',
   fallbackCalm: 'البديل · هادئ',
+  history: 'السجل',
+  demoOpen: 'تجربة مفتوحة',
+  demoCleared: 'تجربة منتهية',
+  laterDay: 'انتهى في يوم لاحق',
+  historyList: 'مجموعات الأيام (عناوين ثابتة)',
+  emptyAll: 'فارغ',
+  emptyReal: 'فارغ · التجربة مخفية',
+  historyLoading: 'تحميل',
+  historyError: 'خطأ',
+  details: 'تفاصيل العطل (صفحة العطل)',
 }
 
 export const showcaseStrings: Readonly<Record<Locale, ShowcaseStrings>> = { en, ar }

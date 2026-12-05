@@ -6,7 +6,7 @@ import type { z } from 'zod'
 
 export type Issues = NonNullable<ApiError['issues']>
 
-const toIssues = (issues: readonly z.core.$ZodIssue[]): Issues =>
+export const toIssues = (issues: readonly z.core.$ZodIssue[]): Issues =>
   issues.map((issue) => ({
     path: issue.path.map((part) => (typeof part === 'number' ? part : String(part))),
     message: issue.message,

@@ -12,3 +12,15 @@ export const formatClock = (iso: string, withSeconds = false): string => {
 
 // The "Lasted" duration moved to the shared `formatDuration` (spec 0005), so
 // the card and the push read the same.
+
+/**
+ * `2 Dec 2026`, or `2 Dec` without the year (spec 0010): device local day,
+ * short month in the app's language, Western digits in both.
+ */
+export const formatShortDate = (iso: string, language: string, withYear: boolean): string =>
+  new Intl.DateTimeFormat(language === 'ar' ? 'ar' : 'en-GB', {
+    day: 'numeric',
+    month: 'short',
+    ...(withYear ? { year: 'numeric' } : {}),
+    numberingSystem: 'latn',
+  }).format(new Date(iso))

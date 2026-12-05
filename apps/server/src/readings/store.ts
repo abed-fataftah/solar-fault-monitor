@@ -8,14 +8,17 @@ import {
   type BoardStatus,
   type FaultDetail,
   type FaultDto,
+  type FaultPage,
+  type FaultsQuery,
   type LiveSnapshot,
   type PushSubscribeBody,
   type ReadingDto,
   type ReadingPost,
 } from '@solar/shared'
-import { and, desc, eq, gte, inArray, isNull, notInArray, sql } from 'drizzle-orm'
+import { and, desc, eq, gte, inArray, isNull, lt, notInArray, sql } from 'drizzle-orm'
 import type { Db } from '../db/client.ts'
 import { boardState, faults, pushSubscriptions, readings, settings } from '../db/schema.ts'
+import { toFaultPage } from '../faults/page.ts'
 import { toBoardStatus } from '../live/board.ts'
 import { planOffline } from '../offline/offline.ts'
 import type { PushEvent, Subscription } from '../push/types.ts'
@@ -48,6 +51,8 @@ export type Store = {
     readonly receivedAt: Date
   }) => Promise<IngestResult>
   readonly faultDetail: (id: number) => Promise<FaultDetail | null>
+  /** `GET /api/faults`: newest first by id, ids below `cursor`, filtered by `demo` when set. */
+  readonly listFaults: (query: FaultsQuery) => Promise<FaultPage>
   readonly upsertSubscription: (body: PushSubscribeBody, now: Date) => Promise<void>
   readonly deleteSubscription: (endpoint: string) => Promise<void>
   readonly listSubscriptions: () => Promise<readonly Subscription[]>
@@ -218,6 +223,21 @@ export const createDbStore = (db: Db): Store => {
         readingById(fault.clearReadingId),
       ])
       return { fault: toFaultDto(fault), openReading, clearReading }
+    },
+
+    listFaults: async ({ cursor, limit, demo }) => {
+      const rows = await db
+        .select()
+        .from(faults)
+        .where(
+          and(
+            cursor === undefined ? undefined : lt(faults.id, cursor),
+            demo === undefined ? undefined : eq(faults.demo, demo),
+          ),
+        )
+        .orderBy(desc(faults.id))
+        .limit(limit + 1)
+      return toFaultPage(rows.map(toFaultDto), limit)
     },
 
     upsertSubscription: (body, now) =>

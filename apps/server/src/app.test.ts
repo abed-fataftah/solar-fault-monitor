@@ -1,8 +1,16 @@
-import { API_ROUTES, type FaultDetail, type HealthResponse, type ReadingPost } from '@solar/shared'
+import {
+  API_ROUTES,
+  type ApiError,
+  type FaultDetail,
+  type FaultPage,
+  type HealthResponse,
+  type ReadingPost,
+} from '@solar/shared'
 import { describe, expect, it } from 'vitest'
 import { createApp, type AppDeps } from './app.ts'
 import { createLiveHub } from './live/hub.ts'
-import { createMemoryStore } from './readings/memory-store.ts'
+import type { FaultRow } from './db/schema.ts'
+import { createMemoryStore, type MemoryState } from './readings/memory-store.ts'
 import { manualClock, recordingPush, silentLog } from './testing.ts'
 
 const DEVICE_KEY = 'test-device-key-0123456789abcdef-xyz'
@@ -271,5 +279,119 @@ describe('GET /api/faults/:id (AC-10)', () => {
     expect(await missing.json()).toEqual({ ok: false, error: 'not_found' })
     expect((await app.request('/api/faults/abc')).status).toBe(422)
     expect((await app.request('/api/faults/0')).status).toBe(422)
+  })
+})
+
+/** Seeds `count` cleared faults straight into the memory store, ids 1 to count. */
+const seedFaults = (
+  state: MemoryState,
+  count: number,
+  demo: (id: number) => boolean = () => false,
+) => {
+  const rows: readonly FaultRow[] = Array.from({ length: count }, (_, index) => {
+    const id = index + 1
+    const at = new Date(Date.UTC(2026, 11, 1, 0, id))
+    return {
+      id,
+      type: 'overheat',
+      demo: demo(id),
+      triggerValue: 52,
+      limitValue: 50,
+      worstValue: 55,
+      detectedAt: at,
+      openedAt: at,
+      pushSentAt: null,
+      clearedAt: new Date(at.getTime() + 30_000),
+      openReadingId: null,
+      clearReadingId: null,
+    }
+  })
+  state.faults = rows
+  state.nextId = count + 1
+}
+
+const getPage = async (app: ReturnType<typeof setup>['app'], query: string) => {
+  const res = await app.request(`${API_ROUTES.faults}${query}`)
+  expect(res.status).toBe(200)
+  return (await res.json()) as FaultPage
+}
+
+describe('GET /api/faults (spec 0010, AC-1)', () => {
+  it('pages 75 faults newest first as 30, 30 and 15', async () => {
+    const { app, state } = setup()
+    seedFaults(state, 75)
+
+    const first = await getPage(app, '')
+    expect(first.items.map((fault) => fault.id)).toEqual(
+      Array.from({ length: 30 }, (_, i) => 75 - i),
+    )
+    expect(first.nextCursor).toBe(46)
+
+    const second = await getPage(app, '?cursor=46')
+    expect(second.items[0]?.id).toBe(45)
+    expect(second.items).toHaveLength(30)
+    expect(second.nextCursor).toBe(16)
+
+    const third = await getPage(app, '?cursor=16')
+    expect(third.items.map((fault) => fault.id)).toEqual(
+      Array.from({ length: 15 }, (_, i) => 15 - i),
+    )
+    expect(third.nextCursor).toBeNull()
+  })
+
+  it('honours limit, and gives a null cursor when exactly limit rows remain', async () => {
+    const { app, state } = setup()
+    seedFaults(state, 4)
+    const page = await getPage(app, '?limit=2')
+    expect(page.items.map((fault) => fault.id)).toEqual([4, 3])
+    expect(page.nextCursor).toBe(3)
+    expect((await getPage(app, '?limit=2&cursor=3')).nextCursor).toBeNull()
+    expect((await getPage(app, '?limit=4')).nextCursor).toBeNull()
+  })
+
+  it('filters by demo, and returns both when demo is left out', async () => {
+    const { app, state } = setup()
+    seedFaults(state, 6, (id) => id % 2 === 0)
+    expect((await getPage(app, '?demo=false')).items.map((f) => f.id)).toEqual([5, 3, 1])
+    expect((await getPage(app, '?demo=true')).items.map((f) => f.id)).toEqual([6, 4, 2])
+    expect((await getPage(app, '')).items).toHaveLength(6)
+  })
+
+  it('includes open faults and maps rows like the detail route', async () => {
+    const { app, state } = setup()
+    await postReading(app, reading(1, { faultMask: 1, faultAgesMs: [2000], tempC: 52 }))
+    const page = await getPage(app, '')
+    expect(page.items).toHaveLength(1)
+    const detail = (await (
+      await app.request(API_ROUTES.fault(page.items[0]?.id ?? 0))
+    ).json()) as FaultDetail
+    expect(page.items[0]).toEqual(detail.fault)
+    expect(page.items[0]?.clearedAt).toBeNull()
+    expect(state.faults).toHaveLength(1)
+  })
+
+  it('answers 422 invalid_body with the issue path for a bad query', async () => {
+    const { app } = setup()
+    for (const [query, path] of [
+      ['?limit=0', 'limit'],
+      ['?limit=101', 'limit'],
+      ['?cursor=abc', 'cursor'],
+      ['?cursor=0', 'cursor'],
+      ['?demo=maybe', 'demo'],
+    ] as const) {
+      const res = await app.request(`${API_ROUTES.faults}${query}`)
+      const body = (await res.json()) as ApiError
+      expect({
+        query,
+        status: res.status,
+        error: body.error,
+        path: body.issues?.[0]?.path,
+      }).toEqual({ query, status: 422, error: 'invalid_body', path: [path] })
+    }
+  })
+
+  it('has no POST route', async () => {
+    const { app } = setup()
+    expect((await postJson(app, API_ROUTES.faults, {})).status).toBe(404)
   })
 })

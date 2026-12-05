@@ -93,3 +93,33 @@ export const OFFLINE_SECONDS = 34
 
 /** The last reading time a stale tile shows ("at 14:33:05"). */
 export const staleAt = new Date(2026, 11, 2, 14, 33, 5).toISOString()
+
+// History rows (spec 0010, AC-12).
+export const panelCutDemoCleared: FaultDto = { ...panelCutDemo, id: 8, clearedAt: at(16, 4) }
+
+/** Cleared on the next local day: the clear time carries its date. */
+export const overheatNextDay: FaultDto = {
+  ...overheatOpen,
+  id: 9,
+  detectedAt: at(23, 50),
+  openedAt: at(23, 50),
+  clearedAt: new Date(2026, 11, 3, 0, 14).toISOString(),
+}
+
+/** With a delivered alert, for the details list. */
+export const overheatSent: FaultDto = { ...overheatCleared, id: 10, pushSentAt: at(14, 32) }
+
+/** One local day apart: two day groups in the list. */
+export const historyList: readonly FaultDto[] = [
+  panelCutDemo,
+  shadingOpen,
+  {
+    ...overheatCleared,
+    id: 11,
+    openedAt: new Date(2026, 11, 1, 9, 0).toISOString(),
+    clearedAt: new Date(2026, 11, 1, 9, 30).toISOString(),
+  },
+]
+
+/** The showcase's "now", so the list shows Today and Yesterday on any day. */
+export const historyNow = new Date(2026, 11, 2, 18, 0)

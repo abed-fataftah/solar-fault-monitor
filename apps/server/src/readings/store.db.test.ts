@@ -173,4 +173,19 @@ describe.skipIf(!url)('createDbStore on Neon', () => {
       opened.fault.id,
     )
   })
+
+  it('spec 0010: listFaults pages newest first by id, by an exclusive cursor, and filters demo', async () => {
+    // Read only: checks whatever rows the dev branch holds.
+    const first = await store.listFaults({ limit: 3 })
+    const ids = first.items.map((fault) => fault.id)
+    expect(ids).toEqual(ids.toSorted((a, b) => b - a))
+    expect(first.nextCursor === null || first.nextCursor === ids.at(-1)).toBe(true)
+    const cursor = first.nextCursor
+    const next = cursor === null ? [] : (await store.listFaults({ limit: 3, cursor })).items
+    expect(next.every((fault) => cursor !== null && fault.id < cursor)).toBe(true)
+    const real = await store.listFaults({ limit: 100, demo: false })
+    expect(real.items.every((fault) => !fault.demo)).toBe(true)
+    const demo = await store.listFaults({ limit: 100, demo: true })
+    expect(demo.items.every((fault) => fault.demo)).toBe(true)
+  })
 })

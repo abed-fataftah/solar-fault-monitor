@@ -27,7 +27,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 8 | 3D panel with fault highlight | Slice 3 | in-progress |
 | 9 | Low output, shading and offline faults | Slice 4 | in-progress |
 | 10 | Demo fault button | Slice 5 | in-progress |
-| 11 | Fault history log | Slice 6 | planned |
+| 11 | Fault history log | Slice 6 | in-progress |
 | 14 | Arabic and English | Slice 7 | planned |
 | 15 | Fault detection evaluation | Evaluation | planned |
 | 16 | Defense demo run | Evaluation | planned |
@@ -165,7 +165,14 @@ spec [0009](../specs/0009-demo-fault-button/index.md) · code in `firmware/uno/`
 ### 11. Fault history log
 A list of past faults with type, cause, when it started, and when it cleared.
 **Done when:** every fault (real or demo) appears with start and clear times, newest first, and tapping one shows its details.
-- [ ] Build it: `/develop fault history log`
+spec [0010](../specs/0010-fault-history-log/index.md) · code in `apps/web/src/history/`, `apps/server/src/faults/`
+- [x] Design it (spec): `/architect fault history log`
+- [x] Build it: `/develop fault history log`
+  - [x] Thin thread: `GET /api/faults` with store `listFaults` and Vitest route tests, `/history` under the live layout showing the first page as tappable rows (AC-1, AC-2)
+  - [x] Rows and days: `HistoryRow` tones and meta line, day groups with sticky headers, day unit in `formatDuration`, `/ui` showcase (AC-3, AC-4, AC-11, AC-12)
+  - [x] Paging, states and demo switch: "Load more", empty, loading and error states, remembered switch with `demo=false` (AC-5, AC-6, AC-8, AC-9)
+  - [x] Live and detail: refetch on each fault event ahead of the snapshot check, fault page details list and "Back to history", both locales, proven with the fake board `demo` scenario (AC-7, AC-10, AC-12)
+- [ ] Verify it: `/check verify fault history log`
 
 ## Slice 7: Languages
 
@@ -206,6 +213,7 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **Login**: only the owner can open the app · needs a decision
 - **More than one board**: several panels in one app · needs a decision
 - **Guided install screen**: iPhone Share then "Add to Home Screen" steps and Android's native install prompt; feature 6 ships only a one line hint · from spec 0005
+- **Rate limiting the public read routes**: snapshot, stream and fault history are open to anyone with the link; `limit` is capped at 100 but nothing limits request rate · from spec 0010
 
 ## Legend
 

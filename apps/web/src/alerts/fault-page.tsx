@@ -1,19 +1,28 @@
 import { API_ROUTES, FaultDetailSchema, FaultIdParamSchema } from '@solar/shared'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { getJson, isNotFound } from '@/api'
 import { AppShell } from '@/ui/app-shell'
 import { Button } from '@/ui/button'
 import { FaultCard } from '@/ui/fault-card'
 import { LanguageButton } from '@/ui/language-button'
 import { StatusBadge } from '@/ui/status-badge'
+import { FaultDetails } from './fault-details'
 import { pollInterval, WAKE_TIMEOUT_MS } from './fault-poll'
 
-/** `/faults/:id`, the alert card a push opens (spec 0005, AC-13). */
+/** True when a History row opened this page (spec 0010, AC-10). */
+const cameFromHistory = (state: unknown): boolean =>
+  typeof state === 'object' && state !== null && 'from' in state && state.from === 'history'
+
+/**
+ * `/faults/:id`, the alert card a push opens (spec 0005, AC-13), with its
+ * details list (spec 0010, AC-10).
+ */
 export function FaultPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const fromHistory = cameFromHistory(useLocation().state)
   const params = FaultIdParamSchema.safeParse(useParams())
   const id = params.success ? params.data.id : null
 
@@ -56,20 +65,30 @@ export function FaultPage() {
             <div aria-hidden="true" className="h-28 rounded-card bg-surface-raised" />
           </>
         ) : (
-          <FaultCard
-            fault={detail.fault}
-            large
-            // Only an open fault can be shown on the 3D panel (spec 0007, AC-7).
-            onShow={
-              detail.fault.clearedAt === null
-                ? () => void navigate(`/panel?fault=${detail.fault.id}`)
-                : undefined
-            }
-          />
+          <>
+            <FaultCard
+              fault={detail.fault}
+              large
+              // Only an open fault can be shown on the 3D panel (spec 0007, AC-7).
+              onShow={
+                detail.fault.clearedAt === null
+                  ? () => void navigate(`/panel?fault=${detail.fault.id}`)
+                  : undefined
+              }
+            />
+            <FaultDetails fault={detail.fault} />
+          </>
         )}
-        <Button asChild variant="secondary" className="self-start">
-          <Link to="/">{t('actions.backToLive')}</Link>
-        </Button>
+        {fromHistory ? (
+          // Back in history keeps the loaded pages and the scroll position.
+          <Button variant="secondary" className="self-start" onClick={() => void navigate(-1)}>
+            {t('actions.backToHistory')}
+          </Button>
+        ) : (
+          <Button asChild variant="secondary" className="self-start">
+            <Link to="/">{t('actions.backToLive')}</Link>
+          </Button>
+        )}
       </div>
     </AppShell>
   )

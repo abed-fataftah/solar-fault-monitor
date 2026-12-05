@@ -46,13 +46,28 @@
     "demoPrefix": "تجربة",
     "lasted": "استمر <bdi>{{duration}}</bdi>",
     "why": "لماذا؟",
-    "notFound": "لم يُعثر على هذا التنبيه"
+    "notFound": "لم يُعثر على هذا التنبيه",
+    "details": {
+      "started": "البداية",
+      "detectedBoard": "اكتشفه اللوح",
+      "detectedServer": "اكتشفه الخادم",
+      "cleared": "الانتهاء",
+      "ongoing": "مستمر",
+      "lasted": "المدة",
+      "worst": "أسوأ قيمة",
+      "worstValue": "<bdi>{{worst}}</bdi> · الحد <bdi>{{limit}}</bdi>",
+      "worstNoLimit": "<bdi>{{worst}}</bdi>",
+      "alert": "التنبيه",
+      "alertSent": "أُرسل <bdi>{{time}}</bdi>",
+      "alertNone": "لم يُرسل"
+    }
   },
   "actions": {
     "showOn3d": "اعرض على اللوح ثلاثي الأبعاد",
     "allFaults": "كل الأعطال",
     "turnOnAlerts": "فعّل التنبيهات",
-    "backToLive": "العودة إلى المباشر"
+    "backToLive": "العودة إلى المباشر",
+    "backToHistory": "العودة إلى السجل"
   },
   "alerts": {
     "label": "التنبيهات",
@@ -72,10 +87,33 @@
   "tile": {
     "at": "عند <bdi>{{time}}</bdi>"
   },
+  "history": {
+    "showDemo": "إظهار أعطال التجربة",
+    "started": "بدأ <bdi>{{time}}</bdi>",
+    "cleared": "انتهى <bdi>{{time}}</bdi>",
+    "lasted": "استمر <bdi>{{duration}}</bdi>",
+    "ongoing": "مستمر",
+    "today": "اليوم",
+    "yesterday": "أمس",
+    "loadMore": "تحميل المزيد",
+    "loading": "جارٍ التحميل…",
+    "tryAgain": "حاول مرة أخرى",
+    "error": "تعذّر تحميل السجل",
+    "retry": "إعادة المحاولة",
+    "empty": {
+      "title": "لا أعطال بعد",
+      "body": "سيظهر هنا كل عطل يبلّغ عنه اللوح."
+    },
+    "emptyReal": {
+      "title": "لا أعطال حقيقية",
+      "body": "أعطال التجربة مخفية."
+    }
+  },
   "time": {
     "s": "{{count}} s",
     "min": "{{count}} min",
-    "h": "{{count}} h"
+    "h": "{{count}} h",
+    "d": "{{count}} d"
   },
   "common": {
     "close": "إغلاق",

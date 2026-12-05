@@ -1,11 +1,18 @@
 // The Live data edge (spec 0001, 0006): the snapshot in TanStack Query, the SSE
 // stream writing into that same cache entry, a refetch whenever events may have
 // been missed (stream reconnect, app back in front), and the link state beside it.
-import { API_ROUTES, LiveSnapshotSchema, type FaultDto, type LiveSnapshot } from '@solar/shared'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  API_ROUTES,
+  LiveSnapshotSchema,
+  type FaultDto,
+  type LiveSnapshot,
+  type SseEvent,
+} from '@solar/shared'
+import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { useEffect, useEffectEvent, useState } from 'react'
 import { API_URL, getJson } from '@/api'
 import { WAKE_TIMEOUT_MS } from '@/alerts/fault-poll'
+import { FAULTS_QUERY_ROOT } from '@/history/history-query'
 import { applyLiveEvent, type LinkState } from './live-model'
 import { startLiveStream } from './live-stream'
 
@@ -14,6 +21,25 @@ export const LIVE_QUERY_KEY = ['live'] as const
 /** A fault that is open now and was not open before this event. */
 const newlyOpened = (before: LiveSnapshot | undefined, fault: FaultDto): boolean =>
   fault.clearedAt === null && !(before?.openFaults.some((f) => f.id === fault.id) ?? false)
+
+/**
+ * One stream event into the cache. A `fault` event first refetches History
+ * (spec 0010, AC-7), ahead of the wait for the snapshot, so no event is lost
+ * while the snapshot loads; History follows the server, never a patched cache.
+ */
+export const handleLiveEvent = (
+  queryClient: QueryClient,
+  event: SseEvent,
+  onFaultOpened: (fault: FaultDto) => void,
+): void => {
+  // A ping only feeds the watchdog; it never touches the cache.
+  if (event.event === 'ping') return
+  if (event.event === 'fault') void queryClient.invalidateQueries({ queryKey: FAULTS_QUERY_ROOT })
+  const before = queryClient.getQueryData<LiveSnapshot>(LIVE_QUERY_KEY)
+  if (before === undefined) return
+  queryClient.setQueryData<LiveSnapshot>(LIVE_QUERY_KEY, applyLiveEvent(before, event))
+  if (event.event === 'fault' && newlyOpened(before, event.data)) onFaultOpened(event.data)
+}
 
 export const useLive = (onFaultOpened: (fault: FaultDto) => void) => {
   const queryClient = useQueryClient()
@@ -38,18 +64,15 @@ export const useLive = (onFaultOpened: (fault: FaultDto) => void) => {
   const [link, setLink] = useState<LinkState>('connecting')
 
   useEffect(() => {
-    const refetch = () => void queryClient.invalidateQueries({ queryKey: LIVE_QUERY_KEY })
+    const refetch = () => {
+      void queryClient.invalidateQueries({ queryKey: LIVE_QUERY_KEY })
+      // Events may have been missed, so History reloads too (spec 0010, AC-7).
+      void queryClient.invalidateQueries({ queryKey: FAULTS_QUERY_ROOT })
+    }
     const stream = startLiveStream({
       open: () => new EventSource(`${API_URL}${API_ROUTES.stream}`),
       now: Date.now,
-      onEvent: (event) => {
-        // A ping only feeds the watchdog; it never touches the cache.
-        if (event.event === 'ping') return
-        const before = queryClient.getQueryData<LiveSnapshot>(LIVE_QUERY_KEY)
-        if (before === undefined) return
-        queryClient.setQueryData<LiveSnapshot>(LIVE_QUERY_KEY, applyLiveEvent(before, event))
-        if (event.event === 'fault' && newlyOpened(before, event.data)) opened(event.data)
-      },
+      onEvent: (event) => handleLiveEvent(queryClient, event, opened),
       onLink: setLink,
       onReconnected: refetch,
     })

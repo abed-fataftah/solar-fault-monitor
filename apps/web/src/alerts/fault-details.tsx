@@ -1,0 +1,100 @@
+import { formatDuration, formatValue, type FaultDto } from '@solar/shared'
+import type { ReactNode } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
+import { currentLocale } from '@/i18n'
+import { resources } from '@/i18n/resources'
+import { Ltr } from '@/ui/bidi'
+import { formatClock, formatShortDate } from '@/ui/format'
+import { bidiComponents } from '@/ui/trans-components'
+
+/** `2 Dec 2026 · 14:02:07`, in the phone's local time. */
+const stamp = (iso: string, language: string): string =>
+  `${formatShortDate(iso, language, true)} · ${formatClock(iso, true)}`
+
+/**
+ * The details under the card on the fault page (spec 0010, AC-10): times,
+ * worst value and whether the alert was delivered, for the results chapter.
+ */
+export function FaultDetails({ fault }: { readonly fault: FaultDto }) {
+  const { t } = useTranslation()
+  const locale = currentLocale()
+  const offline = fault.type === 'offline'
+
+  const rows: readonly (readonly [string, ReactNode])[] = [
+    [t('fault.details.started'), <Ltr key="v">{stamp(fault.openedAt, locale)}</Ltr>],
+    [
+      // `offline` is stamped by the server's timer, not the board (spec 0002).
+      t(offline ? 'fault.details.detectedServer' : 'fault.details.detectedBoard'),
+      <Ltr key="v">{stamp(fault.detectedAt, locale)}</Ltr>,
+    ],
+    fault.clearedAt === null
+      ? [t('fault.details.cleared'), t('fault.details.ongoing')]
+      : [t('fault.details.cleared'), <Ltr key="v">{stamp(fault.clearedAt, locale)}</Ltr>],
+    ...(fault.clearedAt === null
+      ? []
+      : ([
+          [
+            t('fault.details.lasted'),
+            <Ltr key="v">
+              {formatDuration(
+                Date.parse(fault.clearedAt) - Date.parse(fault.openedAt),
+                resources[locale].translation.time,
+              )}
+            </Ltr>,
+          ],
+        ] as const)),
+    // A demo or offline fault has no measured worst value worth showing.
+    ...(fault.demo || offline
+      ? []
+      : ([
+          [
+            t('fault.details.worst'),
+            fault.limitValue === null ? (
+              <Trans
+                key="v"
+                i18nKey="fault.details.worstNoLimit"
+                values={{ worst: formatValue(fault.worstValue, fault.metricUnit, locale) }}
+                components={bidiComponents}
+              />
+            ) : (
+              <Trans
+                key="v"
+                i18nKey="fault.details.worstValue"
+                values={{
+                  worst: formatValue(fault.worstValue, fault.metricUnit, locale),
+                  limit: formatValue(fault.limitValue, fault.metricUnit, locale),
+                }}
+                components={bidiComponents}
+              />
+            ),
+          ],
+        ] as const)),
+    [
+      t('fault.details.alert'),
+      fault.pushSentAt === null ? (
+        t('fault.details.alertNone')
+      ) : (
+        <Trans
+          key="v"
+          i18nKey="fault.details.alertSent"
+          values={{ time: formatClock(fault.pushSentAt, true) }}
+          components={bidiComponents}
+        />
+      ),
+    ],
+  ]
+
+  return (
+    <dl
+      data-slot="fault-details"
+      className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-card border border-border bg-card p-4 text-body"
+    >
+      {rows.map(([label, value]) => (
+        <div key={label} className="contents">
+          <dt className="text-muted-foreground">{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}

@@ -6,9 +6,10 @@ import { LiveContext } from './live-context'
 import { useLive } from './use-live'
 
 /**
- * The parent route of `/` and `/panel` (spec 0007, AC-9): one live stream for
- * both screens, so moving between them never reconnects. A newly opened fault
- * is announced here, once, whichever screen is showing. Screens read it with
+ * The parent route of `/`, `/panel` and `/history` (spec 0007, AC-9; spec
+ * 0010, AC-2): one live stream for every tab, so moving between them never
+ * reconnects. A newly opened fault is announced here, once, whichever screen
+ * is showing. Screens read it with
  * `useLiveData` (`live-context.ts`, kept apart so fast refresh works here).
  */
 export function LiveLayout() {

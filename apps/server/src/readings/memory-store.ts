@@ -10,6 +10,7 @@ import {
 } from '@solar/shared'
 import type { FaultRow, ReadingRow } from '../db/schema.ts'
 import type { Subscription } from '../push/types.ts'
+import { toFaultPage } from '../faults/page.ts'
 import { toBoardStatus } from '../live/board.ts'
 import { planOffline } from '../offline/offline.ts'
 import { toFaultDto, toReadingDto } from './dto.ts'
@@ -171,6 +172,20 @@ export const createMemoryStore = (): { readonly store: Store; readonly state: Me
         clearReading: reading(fault.clearReadingId),
       }
     },
+
+    listFaults: async ({ cursor, limit, demo }) =>
+      toFaultPage(
+        state.faults
+          .filter(
+            (row) =>
+              (cursor === undefined || row.id < cursor) &&
+              (demo === undefined || row.demo === demo),
+          )
+          .toSorted((a, b) => b.id - a.id)
+          .slice(0, limit + 1)
+          .map(toFaultDto),
+        limit,
+      ),
 
     upsertSubscription: async (body, now) => {
       const existing = state.subscriptions.find((sub) => sub.endpoint === body.endpoint)

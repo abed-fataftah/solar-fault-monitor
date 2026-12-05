@@ -22,29 +22,47 @@ export const interpolate = (
     .replaceAll('<bdi>', ISOLATE_START)
     .replaceAll('</bdi>', ISOLATE_END)
 
-export type DurationParts = { readonly h?: number; readonly min?: number; readonly s?: number }
+export type DurationParts = {
+  readonly d?: number
+  readonly h?: number
+  readonly min?: number
+  readonly s?: number
+}
+
+const DAY_HOURS = 24
 
 /**
  * Splits a duration for the `time.*` keys: under 60 s seconds only, under an
- * hour floored minutes only, else hours and minutes with a zero part dropped.
+ * hour floored minutes only, under a day hours and minutes, else days and
+ * hours (minutes dropped). A zero second part is dropped (spec 0010, AC-11).
  */
 export const durationParts = (ms: number): DurationParts => {
   const totalSeconds = Math.max(0, Math.floor(ms / 1000))
   if (totalSeconds < 60) return { s: totalSeconds }
   const totalMinutes = Math.floor(totalSeconds / 60)
   if (totalMinutes < 60) return { min: totalMinutes }
-  const h = Math.floor(totalMinutes / 60)
+  const totalHours = Math.floor(totalMinutes / 60)
+  if (totalHours >= DAY_HOURS) {
+    const d = Math.floor(totalHours / DAY_HOURS)
+    const h = totalHours % DAY_HOURS
+    return h === 0 ? { d } : { d, h }
+  }
   const min = totalMinutes % 60
-  return min === 0 ? { h } : { h, min }
+  return min === 0 ? { h: totalHours } : { h: totalHours, min }
 }
 
 /** The `time` strings of one locale file, each with a `{{count}}` placeholder. */
-export type TimeStrings = { readonly h: string; readonly min: string; readonly s: string }
+export type TimeStrings = {
+  readonly d: string
+  readonly h: string
+  readonly min: string
+  readonly s: string
+}
 
-/** `3 min`, `1 h 25 min`, `42 s`: the "Lasted" duration on cards and pushes. */
+/** `3 min`, `1 h 25 min`, `2 d 3 h`, `42 s`: the "Lasted" duration on cards, pushes and History. */
 export const formatDuration = (ms: number, strings: TimeStrings): string => {
   const parts = durationParts(ms)
-  return (['h', 'min', 's'] as const)
+  return (['d', 'h', 'min', 's'] as const)
     .flatMap((unit) => {
       const count = parts[unit]
       return count === undefined ? [] : [interpolate(strings[unit], { count })]
