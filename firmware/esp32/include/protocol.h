@@ -15,6 +15,11 @@ constexpr uint8_t MAX_LINE_LENGTH = 160;
 // Fields in an `R` reading line, including the type and the version.
 constexpr uint8_t READING_FIELD_COUNT = 16;
 
+// The `L` line goes the other way, ESP32 to Uno on GPIO 17 (spec 0014):
+//   L,1,ot=45.0,lo=2.50,sh=30*46
+// Built from the post answer's `limits` (src/limits_line.cpp), with the same
+// checksum below; keys in a fixed order with 1, 2 and 0 decimals.
+
 // XOR of every byte from the line start up to (not including) '*'.
 static inline uint8_t protocolChecksum(const char *body, uint16_t length) {
   uint8_t sum = 0;

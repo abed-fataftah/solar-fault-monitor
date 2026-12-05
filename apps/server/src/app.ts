@@ -6,6 +6,8 @@ import { evalRoutes } from './eval/routes.ts'
 import type { EvalStore } from './eval/store.ts'
 import { faultRoutes } from './faults/routes.ts'
 import { apiError } from './http.ts'
+import { limitRoutes } from './limits/routes.ts'
+import type { SettingsState } from './limits/settings-state.ts'
 import type { LiveHub } from './live/hub.ts'
 import { liveRoutes } from './live/routes.ts'
 import type { Log } from './log.ts'
@@ -19,6 +21,10 @@ export type AppDeps = {
   /** The web app's URL, the only origin CORS allows. Unset locally. */
   readonly appOrigin?: string
   readonly deviceKey: string
+  /** Allows `PUT /api/limits` (spec 0014, AC-4). */
+  readonly adminKey: string
+  /** The in memory settings: limits set from the app and the offline time (spec 0014). */
+  readonly settings: SettingsState
   /** Enables `/api/eval` (spec 0012, AC-1); unset, those routes answer 404. */
   readonly evalKey?: string
   readonly evalStore: EvalStore
@@ -58,6 +64,7 @@ export function createApp(deps: AppDeps) {
   app.route('/api/push', pushRoutes(deps))
   app.route(API_ROUTES.faults, faultRoutes(deps))
   app.route('/api/eval', evalRoutes(deps))
+  app.route(API_ROUTES.limits, limitRoutes(deps))
 
   // A bad reading never crashes the process: anything unexpected lands here.
   app.onError((error, c) => {

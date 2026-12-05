@@ -38,6 +38,10 @@ services:
       # The board secret (32+ characters), the same as DEVICE_KEY in the ESP32 secrets.h.
       - key: DEVICE_KEY
         sync: false
+      # Allows changing the fault limits from the app (spec 0014). Render
+      # generates it; read it once from the dashboard and type it on your phone.
+      - key: ADMIN_KEY
+        generateValue: true
       # From `npx web-push generate-vapid-keys`, once; never rotate (spec 0001).
       - key: VAPID_PUBLIC_KEY
         sync: false

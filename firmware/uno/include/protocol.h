@@ -29,6 +29,12 @@ constexpr char LIMIT_KEY_LOW_OUTPUT[] = "lo";  // watts
 constexpr char LIMIT_KEY_SHADING[] = "sh";  // light percent
 constexpr char LIMIT_KEY_DARK[] = "dk";  // light percent
 
+// The `L` line, ESP32 to Uno (spec 0014), on pin 9:
+//   L,1,ot=45.0,lo=2.50,sh=30*46
+// The same XOR checksum; keys in a fixed order with 1, 2 and 0 decimals. The
+// Uno applies it only when every value is in range, then confirms on a `C` line.
+constexpr uint8_t LIMITS_LINE_BUFFER_SIZE = 48;
+
 // Ages are capped so a fault open longer than a day never breaks posting.
 constexpr uint32_t FAULT_AGE_MAX_MS = 86399999UL;
 

@@ -9,6 +9,7 @@ import {
   type FaultType,
   type MetricUnit,
 } from '../faults/faults'
+import { LimitsViewSchema } from '../limits/limits'
 import { LimitsSchema } from '../readings/readings'
 import { interpolate } from '../text/text'
 import ar from '../../locales/ar.json'
@@ -76,6 +77,8 @@ export const SseEventSchema = z.discriminatedUnion('event', [
   z.object({ event: z.literal('reading'), data: ReadingDtoSchema }),
   z.object({ event: z.literal('fault'), data: FaultDtoSchema }),
   z.object({ event: z.literal('board'), data: BoardStatusSchema }),
+  // After every limits save, so other phones update (spec 0014, AC-4).
+  z.object({ event: z.literal('limits'), data: LimitsViewSchema }),
   // Every 20 s, so the app can tell a quiet board from a dead link (spec 0006).
   z.object({ event: z.literal('ping'), data: z.object({}).strict() }),
 ])

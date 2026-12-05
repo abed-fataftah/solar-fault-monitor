@@ -1,7 +1,8 @@
 // Fault limits sent on the `C` line, and the Uno only rule constants (specs
 // 0005 and 0008). Each limit keeps the decimals it is printed with on the `C`
 // line. Every clear threshold is derived from its limit, so moving one limit
-// (feature 13) moves both of its thresholds together.
+// (feature 13) moves both of its thresholds together. `LIMITS` is the
+// default: the app can replace `ot`, `lo` and `sh` (spec 0014, `L` line).
 //
 // `lowOutputW` and `BRIGHT_PCT` are placeholders until the desk calibration
 // (spec 0008, "Desk calibration"); `panelCutV`, `shadingPct` and `darkPct`
@@ -45,6 +46,22 @@ static_assert(LIMITS.shadingPct + SHADING_CLEAR_GAP_PCT < BRIGHT_PCT,
 static_assert(LIMITS.panelCutV > 0.0f, "pc must be above 0");
 static_assert(LIMITS.lowOutputW > 0.0f, "lo must be above 0");
 static_assert(LOW_OUTPUT_CLEAR_FACTOR > 1.0f, "low output must clear above lo");
+
+// Ranges the app may set over the `L` line (spec 0014, AC-7). Kept equal to
+// LIMIT_RANGES in packages/shared/src/limits/limits.ts and the `settings`
+// checks; apps/server/src/limits/limits-drift.test.ts fails CI when they part.
+// The `sh` range keeps dk + 5 <= sh and sh + 5 < BRIGHT_PCT for every value.
+constexpr float OVERHEAT_MIN_C = 30.0f;
+constexpr float OVERHEAT_MAX_C = 80.0f;
+constexpr float LOW_OUTPUT_MIN_W = 0.5f;
+constexpr float LOW_OUTPUT_MAX_W = 20.0f;
+constexpr float SHADING_MIN_PCT = 15.0f;
+constexpr float SHADING_MAX_PCT = 54.0f;
+
+static_assert(LIMITS.darkPct + DARK_CLEAR_GAP_PCT <= SHADING_MIN_PCT,
+              "the lowest sh must stay clear of night");
+static_assert(SHADING_MAX_PCT + SHADING_CLEAR_GAP_PCT < BRIGHT_PCT,
+              "the highest sh + 5 must stay below BRIGHT_PCT");
 
 constexpr uint8_t LIMIT_DECIMALS_OVERHEAT = 1;
 constexpr uint8_t LIMIT_DECIMALS_PANEL_CUT = 2;

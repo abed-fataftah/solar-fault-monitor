@@ -15,7 +15,7 @@ import { createMemoryEvalStore } from '../eval/memory-store.ts'
 import { createLiveHub } from '../live/hub.ts'
 import type { Log } from '../log.ts'
 import { createMemoryStore } from '../readings/memory-store.ts'
-import { manualClock, recordingPush, silentLog } from '../testing.ts'
+import { manualClock, recordingPush, silentLog, TEST_ADMIN_KEY, freshSettings } from '../testing.ts'
 import {
   bucketRows,
   selectSeriesFaults,
@@ -31,6 +31,8 @@ const setup = (log: Log = silentLog) => {
   const { store, state } = createMemoryStore()
   const clock = manualClock(NOW)
   const app = createApp({
+    adminKey: TEST_ADMIN_KEY,
+    settings: freshSettings(),
     deviceKey: 'test-device-key-0123456789abcdef-xyz',
     evalStore: createMemoryEvalStore(state).store,
     bootedAt: new Date('2026-12-05T09:00:00.000Z'),

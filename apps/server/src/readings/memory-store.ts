@@ -8,6 +8,7 @@ import {
   type BoardFaultType,
   type FaultType,
   type Limits,
+  roundBoardLimits,
 } from '@solar/shared'
 import type { FaultRow, PushSendRow, ReadingRow } from '../db/schema.ts'
 import type { Subscription } from '../push/types.ts'
@@ -19,6 +20,7 @@ import {
   toReadingSeries,
 } from '../charts/series.ts'
 import { toFaultPage } from '../faults/page.ts'
+import { settingsFromRow, type SettingsRowValues } from '../limits/settings-state.ts'
 import { toBoardStatus } from '../live/board.ts'
 import { planOffline } from '../offline/offline.ts'
 import { toFaultDto, toReadingDto } from './dto.ts'
@@ -40,6 +42,8 @@ export type MemoryState = {
   }
   nextId: number
   offlineAfterS: number
+  /** The limits set from the app (spec 0014); `offlineAfterS` above is the fourth setting. */
+  limitsSet: Omit<SettingsRowValues, 'offlineAfterS'>
 }
 
 const isBoardType = (type: FaultType): type is BoardFaultType =>
@@ -55,6 +59,7 @@ export const createMemoryStore = (): { readonly store: Store; readonly state: Me
     board: { lastSeenAt: null, lastDemo: false, limits: null, limitsUpdatedAt: null },
     nextId: 1,
     offlineAfterS: 30,
+    limitsSet: { overheatC: null, lowOutputW: null, shadingPct: null, updatedAt: null },
   }
   const takeId = (): number => {
     const id = state.nextId
@@ -297,7 +302,20 @@ export const createMemoryStore = (): { readonly store: Store; readonly state: Me
       }
     },
 
-    offlineAfterS: async () => state.offlineAfterS,
+    loadSettings: async () =>
+      settingsFromRow({ ...state.limitsSet, offlineAfterS: state.offlineAfterS }),
+
+    saveSettings: async (values) => {
+      const rounded = roundBoardLimits(values)
+      state.offlineAfterS = Math.round(values.offlineAfterS)
+      state.limitsSet = {
+        overheatC: rounded.ot,
+        lowOutputW: rounded.lo,
+        shadingPct: rounded.sh,
+        updatedAt: new Date(),
+      }
+      return settingsFromRow({ ...state.limitsSet, offlineAfterS: state.offlineAfterS })
+    },
 
     tickOffline: async ({ now, bootAt, offlineAfterS }) => {
       const plan = planOffline({

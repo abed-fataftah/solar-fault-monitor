@@ -11,7 +11,7 @@ import { createLiveHub } from '../live/hub.ts'
 import { createPushDispatcher } from '../push/dispatch.ts'
 import type { PushSender } from '../push/types.ts'
 import { createMemoryStore } from '../readings/memory-store.ts'
-import { manualClock, silentLog } from '../testing.ts'
+import { manualClock, silentLog, TEST_ADMIN_KEY, freshSettings } from '../testing.ts'
 import { createMemoryEvalStore } from './memory-store.ts'
 
 const DEVICE_KEY = 'test-device-key-0123456789abcdef-xyz'
@@ -39,6 +39,8 @@ const setup = (opts: { evalKey?: string | null } = {}) => {
   })
   const evalKey = opts.evalKey === undefined ? EVAL_KEY : opts.evalKey
   const app = createApp({
+    adminKey: TEST_ADMIN_KEY,
+    settings: freshSettings(),
     deviceKey: DEVICE_KEY,
     ...(evalKey === null ? {} : { evalKey }),
     evalStore: evalMemory.store,

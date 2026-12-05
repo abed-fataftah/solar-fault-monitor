@@ -11,6 +11,12 @@ constexpr uint8_t PIN_LIGHT = A2;    // LDR module AO (rises as it gets darker)
 constexpr uint8_t PIN_CURRENT = A3;  // ACS712 20A, 100 mV per A
 constexpr uint8_t PIN_DUST = A4;     // dust knob (potentiometer)
 
+// Limits from the ESP32 (spec 0014): ESP32 GPIO 17 to D9, receive only
+// SoftwareSerial at 9600. SoftwareSerial also needs a TX pin: D10 is unused,
+// left unconnected, and never written to.
+constexpr uint8_t PIN_LINK_RX_DOWN = 9;
+constexpr uint8_t PIN_LINK_TX_UNUSED = 10;
+
 // Outputs.
 constexpr uint8_t PIN_FAULT_LED = 8;
 constexpr uint8_t PIN_BUZZER = 7;

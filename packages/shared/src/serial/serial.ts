@@ -2,6 +2,7 @@
 // The ESP32 parser (feature 5) follows the same rules; the golden fixtures in
 // ./fixtures.ts are the shared test cases for both.
 import { LIMIT_KEYS, PROTOCOL_VERSION, type LimitKey } from '../faults/faults'
+import { LIMIT_DECIMALS, type BoardLimits } from '../limits/limits'
 import type { Limits, ReadingPost } from '../readings/readings'
 import { err, ok, type Result } from '../result'
 
@@ -162,3 +163,17 @@ export const toReadingPost = (
   raw: line.raw,
   ...(limits === undefined ? {} : { limits }),
 })
+
+/**
+ * The `L` line the ESP32 writes to the Uno (spec 0014, AC-6), without `\n`:
+ * `L,1,ot=<1 dp>,lo=<2 dp>,sh=<0 dp>*<XX>`. The TypeScript reference for the
+ * ESP32 builder; `GOLDEN_LIMITS_LINE` pins its exact text.
+ */
+export const buildLimitsLine = (limits: BoardLimits): string => {
+  const body =
+    `L,${PROTOCOL_VERSION}` +
+    `,ot=${limits.ot.toFixed(LIMIT_DECIMALS.ot)}` +
+    `,lo=${limits.lo.toFixed(LIMIT_DECIMALS.lo)}` +
+    `,sh=${limits.sh.toFixed(LIMIT_DECIMALS.sh)}`
+  return `${body}*${checksum(body)}`
+}

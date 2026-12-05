@@ -1,5 +1,6 @@
 // Golden serial examples from spec 0002, with the body each must become.
 // The checksums are real. Feature 5 uses the same lines to test the boards.
+import type { BoardLimits } from '../limits/limits'
 import type { Limits, ReadingPost } from '../readings/readings'
 
 export const GOLDEN_CONFIG_LINE = 'C,1,ot=60.0,pc=1.00,lo=2.50,sh=30,dk=10*4C'
@@ -81,3 +82,7 @@ export const GOLDEN_READINGS: readonly GoldenReading[] = [
     },
   },
 ]
+
+/** The `L` line for these limits, byte for byte (spec 0014, AC-6): the ESP32 and Uno tests check against it. */
+export const GOLDEN_LIMITS_LINE = 'L,1,ot=45.0,lo=2.50,sh=30*46'
+export const GOLDEN_LIMITS_LINE_LIMITS: BoardLimits = { ot: 45, lo: 2.5, sh: 30 }

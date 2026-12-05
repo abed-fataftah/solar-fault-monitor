@@ -85,7 +85,15 @@ describe.skipIf(!url)('database constraints on Neon', () => {
 
   it('AC-5: seeds exactly one board_state row and one settings row', async () => {
     expect(await db.select().from(schema.settings)).toEqual([
-      { id: 1, offlineAfterS: 30, retentionDays: 30 },
+      {
+        id: 1,
+        offlineAfterS: 30,
+        retentionDays: 30,
+        overheatC: null,
+        lowOutputW: null,
+        shadingPct: null,
+        updatedAt: null,
+      },
     ])
     expect(await db.select({ id: schema.boardState.id }).from(schema.boardState)).toEqual([
       { id: 1 },
@@ -98,6 +106,18 @@ describe.skipIf(!url)('database constraints on Neon', () => {
     expect(await errorCode(() => db.insert(schema.readings).values(bad))).toBe('23514')
     const badMask = { ...reading(901), faultMask: 16 }
     expect(await errorCode(() => db.insert(schema.readings).values(badMask))).toBe('23514')
+  })
+
+  it('spec 0014 AC-1: board limits stay in range and are null together or set together', async () => {
+    const set = (values: Partial<typeof schema.settings.$inferInsert>) =>
+      errorCode(() => db.update(schema.settings).set(values))
+    expect(await set({ overheatC: 35 })).toBe('23514')
+    expect(await set({ overheatC: 95, lowOutputW: 2.5, shadingPct: 30 })).toBe('23514')
+    expect(await set({ overheatC: 35, lowOutputW: 0.4, shadingPct: 30 })).toBe('23514')
+    expect(await set({ overheatC: 35, lowOutputW: 2.5, shadingPct: 56 })).toBe('23514')
+    expect(await set({ overheatC: 35, lowOutputW: 2.55, shadingPct: 30 })).toBeUndefined()
+    const [row] = await db.select().from(schema.settings)
+    expect(row?.lowOutputW).toBeCloseTo(2.55, 5)
   })
 
   it('AC-6: stores the same (session_id, seq) once', async () => {

@@ -3,6 +3,9 @@
 // Serial, and drives the LCD, fault LED and buzzer. Never waits on the link.
 // The demo button on pin 6 (spec 0009) replaces what is sent while demo mode
 // is on; the real fault rules keep running underneath.
+// Limits set from the app arrive on an `L` line over pin 9 (spec 0014): the Uno
+// checks them, uses them at once, keeps them in EEPROM, and confirms them on
+// its next `C` line.
 //
 // This file is the edge: it owns the timers, the sample sums and the one
 // shared line buffer. The conversions, line format, LCD text, fault decision
@@ -11,7 +14,9 @@
 // The release build prints only `R` and `C` lines on Serial; any debug output
 // must start with '#'.
 #include <Arduino.h>
+#include <EEPROM.h>
 #include <LiquidCrystal.h>
+#include <SoftwareSerial.h>
 
 #include "buzzer.h"
 #include "conversions.h"
@@ -19,7 +24,9 @@
 #include "fault_text.h"
 #include "faults.h"
 #include "lcd_view.h"
+#include "limit_store.h"
 #include "limits.h"
+#include "limits_line.h"
 #include "line_builder.h"
 #include "pins.h"
 #include "protocol.h"
@@ -52,6 +59,17 @@ uint32_t nextReadingMs = 0;
 uint32_t nextConfigMs = 0;
 
 uint32_t seq = 0;
+// The limits in use: `limits.h`, replaced at boot by the EEPROM record and
+// later by an accepted `L` line (spec 0014). Open faults keep their state.
+Limits activeLimits = LIMITS;
+bool configOwed = false;  // a `C` line confirming new limits, sent on the next free slot
+
+// The `L` line reader on pin 9, receive only (spec 0014, AC-7).
+SoftwareSerial linkDown(PIN_LINK_RX_DOWN, PIN_LINK_TX_UNUSED);
+char downLine[LIMITS_LINE_BUFFER_SIZE];
+uint8_t downLength = 0;
+bool downOverflow = false;  // drop the rest of an overlong line up to its newline
+
 FaultTracker tracker = FAULT_TRACKER_START;  // the fault rules' memory (specs 0005, 0008)
 uint8_t previousSentMask = 0;  // the mask actually sent on the last reading
 BuzzerState buzzer = BUZZER_IDLE;
@@ -151,7 +169,7 @@ void sendReading(uint32_t nowMs) {
   resetSums();
 
   // The real rules always advance, in and out of demo mode (spec 0009, AC-5).
-  const FaultStep step = stepFaults(tracker, values, LIMITS, nowMs);
+  const FaultStep step = stepFaults(tracker, values, activeLimits, nowMs);
   tracker = step.next;
   lastDark = (step.state.flags & FLAG_BIT_DARK) != 0;
 
@@ -183,9 +201,57 @@ void pollButton(uint32_t nowMs) {
 }
 
 void sendConfig() {
-  startLine(buildConfigLine(line, LIMITS));
+  startLine(buildConfigLine(line, activeLimits));
+  configOwed = false;
   const bool fast = nextConfigMs - runStartMs < CONFIG_FAST_PERIOD_MS;
   nextConfigMs += fast ? CONFIG_FAST_INTERVAL_MS : CONFIG_SLOW_INTERVAL_MS;
+}
+
+// Writes the record only when it differs from what EEPROM holds (`put` also
+// skips equal bytes). About 15 bytes at 3.3 ms each: the one accepted block
+// in the loop, and only when the limits change (spec 0014, AC-8).
+void saveLimits(const Limits &limits) {
+  const LimitRecord next = encodeLimitRecord(limits);
+  LimitRecord stored;
+  EEPROM.get(LIMIT_RECORD_ADDRESS, stored);
+  if (memcmp(stored.bytes, next.bytes, LIMIT_RECORD_SIZE) != 0) EEPROM.put(LIMIT_RECORD_ADDRESS, next);
+}
+
+// At boot: the EEPROM record if it is whole and in range, else `limits.h`.
+Limits loadLimits() {
+  LimitRecord stored;
+  EEPROM.get(LIMIT_RECORD_ADDRESS, stored);
+  Limits loaded = LIMITS;
+  return decodeLimitRecord(stored, LIMITS, loaded) ? loaded : LIMITS;
+}
+
+void applyLimitsLine() {
+  Limits next = activeLimits;
+  if (!parseLimitsLine(downLine, downLength, activeLimits, next)) return;
+  // The same limits again (the server repeats them until it sees our `C`
+  // line): no EEPROM write, no extra `C` line.
+  if (sameAdjustableLimits(next, activeLimits)) return;
+  activeLimits = next;
+  saveLimits(activeLimits);
+  configOwed = true;
+}
+
+// Reads what has arrived on pin 9 without waiting.
+void pollLinkDown() {
+  while (linkDown.available() > 0) {
+    const char c = static_cast<char>(linkDown.read());
+    if (c == '\n') {
+      if (!downOverflow) applyLimitsLine();
+      downLength = 0;
+      downOverflow = false;
+    } else if (c == '\r' || downOverflow) {
+      // skip
+    } else if (downLength < LIMITS_LINE_BUFFER_SIZE - 1) {
+      downLine[downLength++] = c;
+    } else {
+      downOverflow = true;
+    }
+  }
 }
 
 void driveBuzzer(uint32_t nowMs) {
@@ -224,6 +290,9 @@ void setup() {
   digitalWrite(PIN_FAULT_LED, LOW);
   digitalWrite(PIN_BUZZER, LOW);
   pinMode(PIN_DEMO_BUTTON, INPUT_PULLUP);
+  activeLimits = loadLimits();  // the LED, LCD and buzzer use these from the first reading
+  linkDown.begin(SERIAL_BAUD);
+  pinMode(PIN_LINK_RX_DOWN, INPUT_PULLUP);  // an unplugged wire reads idle, not noise
 
   lcd.begin(LCD_COLUMNS, LCD_ROWS);
   lcd.setCursor(0, 0);
@@ -254,6 +323,7 @@ void loop() {
 #endif
 
   pollButton(nowMs);
+  pollLinkDown();
   if (isDue(nowMs, nextSampleMs)) {
     sampleChannels();
     nextSampleMs += SAMPLE_INTERVAL_MS;  // catch up timer, never drifts
@@ -263,4 +333,9 @@ void loop() {
     nextReadingMs += READING_INTERVAL_MS;
   }
   if (!lineBusy && isDue(nowMs, nextConfigMs)) sendConfig();
+  // Confirm new limits on the next free slot, without moving the schedule.
+  if (!lineBusy && configOwed) {
+    startLine(buildConfigLine(line, activeLimits));
+    configOwed = false;
+  }
 }

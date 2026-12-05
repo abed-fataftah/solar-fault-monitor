@@ -16,7 +16,8 @@ export type OfflineTimerDeps = {
   readonly live: LiveHub
   readonly now: () => Date
   readonly log: Log
-  readonly offlineAfterS: number
+  /** Read on every tick, so a save changes the window at once (spec 0014, AC-9). */
+  readonly offlineAfterS: () => number
   readonly bootAt: Date
 }
 
@@ -32,10 +33,11 @@ export const seenFrom = (board: BoardStatus): BoardSeen => ({
 /** One tick, exported so tests drive it by hand. Never throws. */
 export const runOfflineTick = async (deps: OfflineTimerDeps, seen: BoardSeen): Promise<void> => {
   const now = deps.now()
+  const offlineAfterS = deps.offlineAfterS()
   const due = planOffline({
     now,
     bootAt: deps.bootAt,
-    offlineAfterS: deps.offlineAfterS,
+    offlineAfterS,
     lastSeenAt: seen.lastSeenAt,
     lastDemo: false,
     offlineOpen: seen.offlineOpen,
@@ -46,7 +48,7 @@ export const runOfflineTick = async (deps: OfflineTimerDeps, seen: BoardSeen): P
     const opened = await deps.store.tickOffline({
       now,
       bootAt: deps.bootAt,
-      offlineAfterS: deps.offlineAfterS,
+      offlineAfterS,
     })
     if (opened === null) return
     deps.log.info('board offline', { faultId: opened.fault.id, silentS: opened.fault.triggerValue })

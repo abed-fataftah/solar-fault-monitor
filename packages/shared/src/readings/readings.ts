@@ -9,6 +9,7 @@ import {
   decodeFaultMask,
   type BoardFaultType,
 } from '../faults/faults'
+import { BoardLimitsSchema } from '../limits/limits'
 
 export const SEQ_MAX = 4_294_967_295
 /** Ages are capped by the Uno at 86 399 999 ms; the ESP32's hold time may add a little. */
@@ -58,7 +59,12 @@ export const ReadingPostSchema = z
   })
 export type ReadingPost = z.infer<typeof ReadingPostSchema>
 
-export const ReadingPostResponseSchema = z.object({ ok: z.literal(true), duplicate: z.boolean() })
+export const ReadingPostResponseSchema = z.object({
+  ok: z.literal(true),
+  duplicate: z.boolean(),
+  /** The limits set from the app, only while the board's report differs (spec 0014, AC-5). */
+  limits: BoardLimitsSchema.optional(),
+})
 export type ReadingPostResponse = z.infer<typeof ReadingPostResponseSchema>
 
 export const ReadingPostErrorSchema = z.object({
@@ -76,10 +82,7 @@ export type MetricSource = Pick<ReadingPost, 'voltageV' | 'currentA' | 'tempC' |
 /** Wattage, V × A. Never stored; derived wherever it is needed. */
 export const wattage = (voltageV: number, currentA: number): number => voltageV * currentA
 
-export const roundTo = (value: number, decimals: number): number => {
-  const factor = 10 ** decimals
-  return Math.round(value * factor) / factor
-}
+export { roundTo } from '../round'
 
 /** The value a board fault watches in a reading (`trigger_value`, `worst_value`). */
 export const metricValue = (type: BoardFaultType, reading: MetricSource): number => {

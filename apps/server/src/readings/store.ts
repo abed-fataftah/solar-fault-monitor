@@ -17,6 +17,8 @@ import {
   type ReadingSeries,
   type ReadingDto,
   type ReadingPost,
+  type LimitsPut,
+  roundBoardLimits,
 } from '@solar/shared'
 import { and, desc, eq, gte, inArray, isNull, lt, notInArray, sql } from 'drizzle-orm'
 import type { Db } from '../db/client.ts'
@@ -32,6 +34,7 @@ import {
 import { seriesBucketsQuery, seriesFaultsQuery } from '../charts/series-query.ts'
 import { seriesWindow, toReadingSeries, type BucketRow } from '../charts/series.ts'
 import { toFaultPage } from '../faults/page.ts'
+import { settingsFromRow, type Settings } from '../limits/settings-state.ts'
 import { toBoardStatus } from '../live/board.ts'
 import { planOffline } from '../offline/offline.ts'
 import type { PushEvent, Subscription } from '../push/types.ts'
@@ -85,8 +88,10 @@ export type Store = {
   readonly readingSeries: (range: ChartRange, now: Date) => Promise<ReadingSeries>
   /** `GET /api/readings/latest`: board, latest reading and open faults. */
   readonly snapshot: () => Promise<LiveSnapshot>
-  /** `settings.offline_after_s`, read once at boot (spec 0002). */
-  readonly offlineAfterS: () => Promise<number>
+  /** The settings the app can change, read once at boot into `settings-state.ts` (spec 0014). */
+  readonly loadSettings: () => Promise<Settings>
+  /** One `update settings` with all four values and `updated_at = now()`; returns the stored row. */
+  readonly saveSettings: (values: LimitsPut) => Promise<Settings>
   /** One offline timer tick under the board lock: opens `offline` if the board went silent. */
   readonly tickOffline: (tick: OfflineTick) => Promise<OfflineOpened | null>
 }
@@ -373,13 +378,28 @@ export const createDbStore = (db: Db): Store => {
       }
     },
 
-    offlineAfterS: async () => {
+    loadSettings: async () => {
+      const [row] = await db.select().from(settings).where(eq(settings.id, 1))
+      // Row 1 is seeded by migration 0000.
+      if (!row) throw new Error('settings row missing: run the migrations')
+      return settingsFromRow(row)
+    },
+
+    saveSettings: async (values) => {
+      const rounded = roundBoardLimits(values)
       const [row] = await db
-        .select({ offlineAfterS: settings.offlineAfterS })
-        .from(settings)
+        .update(settings)
+        .set({
+          overheatC: rounded.ot,
+          lowOutputW: rounded.lo,
+          shadingPct: rounded.sh,
+          offlineAfterS: Math.round(values.offlineAfterS),
+          updatedAt: sql`now()`,
+        })
         .where(eq(settings.id, 1))
-      // Row 1 is seeded by migration 0000; 30 is its default.
-      return row?.offlineAfterS ?? 30
+        .returning()
+      if (!row) throw new Error('settings row missing: run the migrations')
+      return settingsFromRow(row)
     },
 
     tickOffline: ({ now, bootAt, offlineAfterS }) =>

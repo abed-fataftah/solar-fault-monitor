@@ -8,6 +8,7 @@
 
 #include "body.h"
 #include "config.h"
+#include "limits_line.h"
 #include "network.h"
 #include "reader.h"
 #include "secrets.h"
@@ -70,7 +71,11 @@ void finish(const ReadingBox &reading) {
   memcpy(finished.sessionId, reading.sessionId, sizeof finished.sessionId);
 }
 
-int send(size_t length, uint32_t timeoutMs) {
+// Posts the body. For a 2xx answer it also reads the answer (before
+// http.end(), at most RESPONSE_BODY_MAX bytes) and hands back any `limits`
+// in `down` (spec 0014, AC-6); otherwise `down` is NO_DOWN_LIMITS.
+int send(size_t length, uint32_t timeoutMs, DownLimits &down) {
+  down = NO_DOWN_LIMITS;
   http.setConnectTimeout(static_cast<int32_t>(timeoutMs));
   http.setTimeout(static_cast<uint16_t>(timeoutMs));
   WiFiClient &client = useTls ? static_cast<WiFiClient &>(secureClient) : plainClient;
@@ -78,8 +83,28 @@ int send(size_t length, uint32_t timeoutMs) {
   http.addHeader("Content-Type", "application/json");
   http.addHeader("X-Device-Key", DEVICE_KEY);
   const int status = http.POST(reinterpret_cast<uint8_t *>(body), length);
+  // -1 when the server gave no Content-Length (a chunked answer through a
+  // proxy); parseDownLimits still drops anything over RESPONSE_BODY_MAX.
+  const int size = http.getSize();
+  const bool sizeOk = size < 0 || (size > 0 && static_cast<size_t>(size) <= RESPONSE_BODY_MAX);
+  if (status >= 200 && status < 300 && sizeOk) {
+    const String answer = http.getString();
+    down = parseDownLimits(answer.c_str(), answer.length());
+  }
   http.end();
   return status;
+}
+
+// Writes the `L` line on UART2 TX (GPIO 17, set up by Serial2.begin in
+// reader.cpp; the reader task keeps owning receive). Under 40 bytes, so it
+// fits the UART buffer and the post loop never waits on it.
+void forwardLimits(const DownLimits &down) {
+  char line[LIMITS_LINE_SIZE];
+  const size_t length = buildLimitsLine(line, sizeof line, down);
+  if (length == 0) return;
+  Serial2.write(reinterpret_cast<const uint8_t *>(line), length);
+  Serial2.write('\n');
+  Serial.printf("L sent %s\n", line);
 }
 
 }  // namespace
@@ -110,7 +135,8 @@ void maybePost(uint32_t nowMs) {
   }
 
   const uint32_t startMs = millis();
-  const int status = send(length, failedSinceSuccess ? POST_TIMEOUT_LONG_MS : POST_TIMEOUT_SHORT_MS);
+  DownLimits down = NO_DOWN_LIMITS;
+  const int status = send(length, failedSinceSuccess ? POST_TIMEOUT_LONG_MS : POST_TIMEOUT_SHORT_MS, down);
   const uint32_t doneMs = millis();
   Serial.printf("POST seq=%lu status=%d ms=%lu %s\n", static_cast<unsigned long>(reading.seq), status,
                 static_cast<unsigned long>(doneMs - startMs), body);
@@ -126,6 +152,7 @@ void maybePost(uint32_t nowMs) {
       failedSinceSuccess = false;
       okCount++;
       publishPostResult(true, doneMs);
+      forwardLimits(down);  // only on Accepted (spec 0014, AC-6)
       break;
     case Outcome::Dropped:
       Serial.printf("POST seq=%lu dropped (status %d)\n", static_cast<unsigned long>(reading.seq), status);

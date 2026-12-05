@@ -46,7 +46,7 @@ jobs:
         run: cp firmware/esp32/include/secrets.example.h firmware/esp32/include/secrets.h
       - run: pio run
         working-directory: firmware/${{ matrix.board }}
-      # The Uno fault rule and LCD text, as Unity tests on the runner (spec 0005, AC-16).
-      - if: matrix.board == 'uno'
-        run: pio test -e native
-        working-directory: firmware/uno
+      # Unity tests on the runner: the Uno fault rules and LCD text (spec 0005,
+      # AC-16), the `L` line on both boards (spec 0014).
+      - run: pio test -e native
+        working-directory: firmware/${{ matrix.board }}

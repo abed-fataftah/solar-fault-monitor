@@ -4,6 +4,7 @@ import { parseEnv } from './env.ts'
 const BASE = {
   DATABASE_URL: 'postgresql://u:p@ep-x-pooler.eu.aws.neon.tech/neondb?sslmode=require',
   DEVICE_KEY: 'a'.repeat(32),
+  ADMIN_KEY: 'b'.repeat(32),
   VAPID_PUBLIC_KEY: 'public',
   VAPID_PRIVATE_KEY: 'private',
   VAPID_SUBJECT: 'mailto:owner@example.com',
@@ -33,5 +34,12 @@ describe('parseEnv', () => {
     }
     expect(parseEnv({ ...BASE, VAPID_SUBJECT: 'owner@example.com' }).ok).toBe(false)
     expect(parseEnv({ ...BASE, VAPID_SUBJECT: 'https://solar.example' }).ok).toBe(true)
+  })
+
+  it('refuses to boot without a 32 character ADMIN_KEY (spec 0014, AC-14)', () => {
+    for (const ADMIN_KEY of [undefined, 'short']) {
+      const result = parseEnv({ ...BASE, ADMIN_KEY })
+      expect(result.ok ? '' : result.error).toContain('ADMIN_KEY')
+    }
   })
 })

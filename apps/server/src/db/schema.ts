@@ -133,11 +133,27 @@ export const settings = pgTable(
     id: smallint('id').primaryKey().default(1),
     offlineAfterS: integer('offline_after_s').notNull().default(30),
     retentionDays: integer('retention_days').notNull().default(30),
+    // Limits set from the app (spec 0014). All null until the first save: the
+    // board's own limits rule. `board_state.limits` stays the proof of what the
+    // board really uses.
+    overheatC: real('overheat_c'),
+    lowOutputW: real('low_output_w'),
+    shadingPct: real('shading_pct'),
+    /** Set by the database's `now()` on every save (spec 0014, AC-4). */
+    updatedAt: utc('updated_at'),
   },
   (t) => [
     check('settings_single_row', sql`${t.id} = 1`),
     check('settings_offline_after_s_range', sql`${t.offlineAfterS} between 10 and 600`),
     check('settings_retention_days_range', sql`${t.retentionDays} between 1 and 365`),
+    // Kept equal to LIMIT_RANGES in packages/shared (spec 0014, AC-1).
+    check('settings_overheat_c_range', sql`${t.overheatC} between 30 and 80`),
+    check('settings_low_output_w_range', sql`${t.lowOutputW} between 0.5 and 20`),
+    check('settings_shading_pct_range', sql`${t.shadingPct} between 15 and 54`),
+    check(
+      'settings_board_limits_together',
+      sql`num_nonnulls(${t.overheatC}, ${t.lowOutputW}, ${t.shadingPct}) in (0, 3)`,
+    ),
   ],
 )
 

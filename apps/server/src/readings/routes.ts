@@ -1,6 +1,6 @@
 // `POST /api/readings` (spec 0005, "Server request flow"): body limit, device
 // key, schema, one clock, one transaction, answer, then push after the commit.
-import { ReadingPostSchema, type ReadingPostResponse } from '@solar/shared'
+import { ReadingPostSchema, limitsToSend, type ReadingPostResponse } from '@solar/shared'
 import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { apiError, readBody } from '../http.ts'
@@ -31,6 +31,13 @@ export const readingRoutes = (deps: AppDeps) =>
       deps.live.publishBoard(result.board)
       void deps.push.dispatch(result.events)
 
-      return c.json<ReadingPostResponse>({ ok: true, duplicate: result.duplicate })
+      // The limits set from the app ride back while the board still reports
+      // others (spec 0014, AC-5); duplicates follow the same rule.
+      const limits = limitsToSend(deps.settings.get().set, result.board.limits)
+      return c.json<ReadingPostResponse>({
+        ok: true,
+        duplicate: result.duplicate,
+        ...(limits === null ? {} : { limits }),
+      })
     },
   )

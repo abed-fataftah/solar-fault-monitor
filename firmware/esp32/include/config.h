@@ -5,7 +5,9 @@
 #include <stdint.h>
 #include <time.h>
 
-// Serial link from the Uno (through the 1k + 2k divider). TX stays unconnected.
+// Serial link from the Uno (through the 1k + 2k divider) on RX. TX (GPIO 17)
+// carries the `L` limits line to Uno pin 9, wired straight (spec 0014): the
+// ESP32's 3.3 V high is above the Uno's 3.0 V input threshold.
 constexpr int PIN_LINK_RX = 16;
 constexpr int PIN_LINK_TX = 17;
 constexpr uint32_t LINK_BAUD = 9600;

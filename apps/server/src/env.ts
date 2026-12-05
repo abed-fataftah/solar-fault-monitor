@@ -12,6 +12,8 @@ const EnvSchema = z.object({
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
   /** The board secret, also in firmware/esp32/include/secrets.h (spec 0005). */
   DEVICE_KEY: z.string().min(32, 'DEVICE_KEY must be at least 32 characters'),
+  /** Allows `PUT /api/limits` (spec 0014, AC-14); typed once on the phone. */
+  ADMIN_KEY: z.string().min(32, 'ADMIN_KEY must be at least 32 characters'),
   /** From `npx web-push generate-vapid-keys`, generated once and never rotated (spec 0001). */
   VAPID_PUBLIC_KEY: z.string().min(1),
   VAPID_PRIVATE_KEY: z.string().min(1),

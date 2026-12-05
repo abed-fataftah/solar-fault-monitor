@@ -12,7 +12,7 @@ import { createLiveHub } from './live/hub.ts'
 import type { FaultRow } from './db/schema.ts'
 import { createMemoryStore, type MemoryState } from './readings/memory-store.ts'
 import { createMemoryEvalStore } from './eval/memory-store.ts'
-import { manualClock, recordingPush, silentLog } from './testing.ts'
+import { manualClock, recordingPush, silentLog, TEST_ADMIN_KEY, freshSettings } from './testing.ts'
 
 const DEVICE_KEY = 'test-device-key-0123456789abcdef-xyz'
 const LIMITS = { ot: 50, pc: 1, lo: 2.5, sh: 30, dk: 10 }
@@ -22,6 +22,8 @@ const setup = (over: Partial<AppDeps> = {}) => {
   const push = recordingPush()
   const clock = manualClock('2026-12-03T10:00:00.000Z')
   const app = createApp({
+    adminKey: TEST_ADMIN_KEY,
+    settings: freshSettings(),
     deviceKey: DEVICE_KEY,
     evalStore: createMemoryEvalStore(state).store,
     bootedAt: new Date('2026-12-03T09:00:00.000Z'),

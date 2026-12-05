@@ -9,6 +9,7 @@ export * from './api/api'
 export * from './api/series'
 export * from './text/text'
 export * from './eval/eval'
+export * from './limits/limits'
 
 export const API_ROUTES = {
   health: '/api/health',
@@ -31,6 +32,7 @@ export const API_ROUTES = {
   evalRunEnd: (id: number) => `/api/eval/runs/${id}/end`,
   evalRunInvalidate: (id: number) => `/api/eval/runs/${id}/invalidate`,
   evalReport: '/api/eval/report',
+  limits: '/api/limits',
 } as const
 
 export type HealthResponse = {
