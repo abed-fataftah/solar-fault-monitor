@@ -364,4 +364,8 @@
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
+  /* A number stays with its unit, a date and a time stay whole (AC-6). */
+  bdi {
+    white-space: nowrap;
+  }
 }

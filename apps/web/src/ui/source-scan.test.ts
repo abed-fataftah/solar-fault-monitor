@@ -114,6 +114,12 @@ describe('source scan', () => {
     expect(hits(files, /#[0-9a-fA-F]{3,8}\b/g)).toEqual([])
   })
 
+  // A number never leaves its unit at a line end (AC-6).
+  it('keeps every bdi run on one line', () => {
+    const theme = sources.find(({ file }) => file === 'ui/theme.css')?.text ?? ''
+    expect(theme).toMatch(/\bbdi\s*\{[^}]*white-space:\s*nowrap/)
+  })
+
   // The inline bar is the laptop header's; four tabs overflow a phone (AC-3, AC-5).
   it('shows an inline tab bar only from 1024 px', () => {
     const inline = hits(code, /<TabBar\b[^>]*placement="inline"[^>]*>/g)

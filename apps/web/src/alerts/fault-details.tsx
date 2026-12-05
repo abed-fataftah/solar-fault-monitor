@@ -7,9 +7,17 @@ import { Isolate } from '@/ui/bidi'
 import { formatClock, formatShortDate } from '@/ui/format'
 import { bidiComponents } from '@/ui/trans-components'
 
-/** `2 Dec 2026 · 14:02:07`, in the phone's local time. */
-const stamp = (iso: string, language: string): string =>
-  `${formatShortDate(iso, language, true)} · ${formatClock(iso, true)}`
+/**
+ * `2 Dec 2026 · 14:02:07`, in the phone's local time. Two runs, so a narrow
+ * column breaks the line at the `·`, never inside the date or the time.
+ */
+const stamp = (iso: string, language: string): ReactNode => (
+  <>
+    <Isolate>{formatShortDate(iso, language, true)}</Isolate>
+    {' · '}
+    <Isolate>{formatClock(iso, true)}</Isolate>
+  </>
+)
 
 /**
  * The details under the card on the fault page (spec 0010, AC-10): times,
@@ -21,15 +29,15 @@ export function FaultDetails({ fault }: { readonly fault: FaultDto }) {
   const offline = fault.type === 'offline'
 
   const rows: readonly (readonly [string, ReactNode])[] = [
-    [t('fault.details.started'), <Isolate key="v">{stamp(fault.openedAt, locale)}</Isolate>],
+    [t('fault.details.started'), stamp(fault.openedAt, locale)],
     [
       // `offline` is stamped by the server's timer, not the board (spec 0002).
       t(offline ? 'fault.details.detectedServer' : 'fault.details.detectedBoard'),
-      <Isolate key="v">{stamp(fault.detectedAt, locale)}</Isolate>,
+      stamp(fault.detectedAt, locale),
     ],
     fault.clearedAt === null
       ? [t('fault.details.cleared'), t('fault.details.ongoing')]
-      : [t('fault.details.cleared'), <Isolate key="v">{stamp(fault.clearedAt, locale)}</Isolate>],
+      : [t('fault.details.cleared'), stamp(fault.clearedAt, locale)],
     ...(fault.clearedAt === null
       ? []
       : ([
