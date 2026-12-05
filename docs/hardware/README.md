@@ -112,7 +112,8 @@ Rails: the breadboard's bottom `+` rail is Uno 5V, the bottom `−` rail is Uno 
 | Link | middle row | 2.2kΩ → `−` rail | Measure 3.0 to 3.5V here |
 | Link | middle row | ESP32 `G16` | Connect only after measuring |
 | ESP32 | GND | `−` rail | Shared ground |
-| ESP32 | `G17`, `V5`, `3V3` | nothing | Powered by its own USB-C |
+| ESP32 | `G17` | Uno pin 9 | The limits line from the app (spec 0014). Straight wire, no divider: the ESP32's 3.3V high is enough for the Uno |
+| ESP32 | `V5`, `3V3` | nothing | Powered by its own USB-C |
 | LM35 | left / middle / right (flat face toward you) | `+` / A0 / `−` | Backwards it gets hot within seconds |
 | Voltage module | `S` / `−` / `+` | A1 / `−` rail / nothing | |
 | LDR module | `VCC` / `GND` / `AO` / `DO` | `+` / `−` / A2 / nothing | |
@@ -131,7 +132,7 @@ Rails: the breadboard's bottom `+` rail is Uno 5V, the bottom `−` rail is Uno 
 | Controller | load `+` / `−` | 12V LED lamp | |
 | Demo button | one leg / the diagonal leg | pin 6 / `−` | Across the breadboard gap. No resistor (`INPUT_PULLUP`). Until it arrives, a jumper from pin 6 touched to `−` does the same |
 
-Free Uno pins after all of this: 9, 10, 13 (and 0, the USB receive line).
+Free Uno pins after all of this: 10, 13 (and 0, the USB receive line). Pin 10 stays free but is claimed by the limits reader, so keep it unconnected.
 
 ## Build steps when the parts arrive
 
@@ -151,6 +152,7 @@ Do one step at a time, check it, then move on. Wire with both USB cables unplugg
    4. Switch the Hager back to `O`: the panel cut fault fires.
    To take it apart, the order is reversed: panel off first, battery last. Most cheap controllers can be damaged by a panel with no battery.
 9. **The demo button.** Wire it on pin 6 and flash the normal `uno` build. A short press clicks and shows `DEMO OVERHEAT` on the LCD within 1 s; a 2 s hold ends demo mode. The full check is in [spec 0009 verify.md](../specs/0009-demo-fault-button/verify.md).
+10. **The limits wire.** Wire ESP32 `G17` to Uno pin 9 and flash both boards. Save a limit in the app: the ESP32 log prints `L sent L,1,...`, and the Uno's next `C` line shows the new value. The full check is in [spec 0014 verify.md](../specs/0014-adjustable-limits/verify.md).
 
 Each step's pass criteria are in [spec 0003 verify.md](../specs/0003-uno-esp32-link/verify.md).
 

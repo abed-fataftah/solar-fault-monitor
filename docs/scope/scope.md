@@ -32,7 +32,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 15 | Fault detection evaluation | Evaluation | in-progress |
 | 16 | Defense demo run | Evaluation | planned |
 | 12 | Reading charts | Stretch | in-progress |
-| 13 | Adjustable limits | Stretch | planned |
+| 13 | Adjustable limits | Stretch | in-progress |
 
 ## Foundations
 
@@ -225,10 +225,17 @@ spec [0013](../specs/0013-reading-charts/index.md) · code in `apps/server/src/c
   - [ ] States and polish: loading, empty, error, both locales, `/ui` showcase, payload and timing measured on a real phone (AC-11, AC-12, AC-13)
 - [ ] Verify it: `/check verify reading charts`
 
-### 13. Adjustable limits · needs a decision
-Change the fault limits (overheat temperature, low output level, shading light level, offline time) from the app instead of in code. Stretch: if skipped, limits stay in the Uno sketch (spec 0001 already plans for that), which is fine to explain in your report. The open decision is where the check runs: on the board (so the LCD and LED stay right) or on the server, and how new limits reach the board.
+### 13. Adjustable limits
+Change the fault limits (overheat temperature, low output level, shading light level, offline time) from the app instead of in code. Stretch: if skipped, limits stay in the Uno sketch (spec 0001 already plans for that), which is fine to explain in your report. Decided: the board keeps the check; limits ride back in the post response, over a new ESP32 → Uno wire on pin 9, and the Uno keeps them in EEPROM. Build it after the evaluation runs (feature 15), since it reflashes both boards.
 **Done when:** changing a limit in the app takes effect on the next reading, the board and phone agree on the fault, and limits survive a restart.
-- [ ] Design it (spec): `/architect adjustable limits`
+spec [0014](../specs/0014-adjustable-limits/index.md) · code in `packages/shared/src/limits/`, `apps/server/src/limits/`, `apps/web/src/limits/`, `firmware/uno/`, `firmware/esp32/src/poster.cpp`
+- [x] Design it (spec): `/architect adjustable limits`
+- [ ] Build it: `/develop adjustable limits`
+  - [ ] Thin thread: shared limits contract and `L` line, migration, `GET`/`PUT /api/limits` with the admin key, limits in the post response, ESP32 forward, Uno applies on pin 9 (proven with `curl` and the LCD) (AC-1 to AC-7, AC-14) · code built, waiting on the wire and the `curl` plus LCD proof
+  - [x] Limits screen: gear on Live, `/limits` form with steppers, applied/waiting badges, admin key flow, SSE `limits` event (AC-10 to AC-13)
+  - [x] Thicken: Uno EEPROM, live offline time, drift test against `limits.h`, both locales and `/ui` showcase, wiring docs (AC-2, AC-8, AC-9, AC-15)
+  - [ ] Prove it on the real board: deploy, the AC-16 desk run (AC-16)
+- [ ] Verify it: `/check verify adjustable limits`
 
 ## Deferred
 Out of scope for the current build pass, kept so the plan stays honest.
