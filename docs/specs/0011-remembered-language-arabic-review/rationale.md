@@ -198,3 +198,86 @@ Style: simple Modern Standard Arabic, short like phone system messages. Placehol
 | faults.offline.cleared | `Board is back online` | `عادت اللوحة إلى الاتصال` | `عاد الجهاز إلى الاتصال` | as faults.offline.title | ok |
 | app.title (new) | `Solar Fault Monitor` | (none) | `مراقب أعطال اللوح الشمسي` | new key for the tab title (AC-5) | ok |
 | sw.ts fallback body | `Something changed on your panel. Open the app to see it.` | (none) | `حدث تغيير في لوحك. افتح التطبيق لمعرفة التفاصيل.` | constant in sw.ts, not a locale key (AC-6) | ok |
+
+## Arabic review table, second batch (features 13 and 14)
+
+The keys the reading charts (spec 0013) and adjustable limits (spec 0014) added after the first review, reviewed the same way on 2026-12-05 and applied to `ar.json`. Same style and glossary as above.
+
+| Key | English | Draft Arabic | Suggested | Note | Your call |
+|---|---|---|---|---|---|
+| tabs.charts | `Charts` | `الرسوم` | = | الرسوم can also mean fees; kept, the short word fits the tab bar | ok |
+| actions.backToCharts | `Back to charts` | `العودة إلى الرسوم` | = |  | ok |
+| charts.range | `Time range` | `المدة الزمنية` | = |  | ok |
+| charts.ranges.1h | `1 h` | `1 س` | = |  | ok |
+| charts.ranges.6h | `6 h` | `6 س` | = |  | ok |
+| charts.ranges.24h | `24 h` | `24 س` | = |  | ok |
+| charts.ranges.7d | `7 d` | `7 أيام` | = |  | ok |
+| charts.rangeLong.1h | `last 1 hour` | `آخر ساعة` | = |  | ok |
+| charts.rangeLong.6h | `last 6 hours` | `آخر 6 ساعات` | = |  | ok |
+| charts.rangeLong.24h | `last 24 hours` | `آخر 24 ساعة` | = |  | ok |
+| charts.rangeLong.7d | `last 7 days` | `آخر 7 أيام` | = |  | ok |
+| charts.updated | `Updated <bdi>{{time}}</bdi>` | `آخر تحديث <bdi>{{time}}</bdi>` | = |  | ok |
+| charts.loading | `Loading the charts…` | `جارٍ تحميل الرسوم…` | = |  | ok |
+| charts.empty | `No readings in this range yet` | `لا توجد قراءات في هذه المدة بعد` | = |  | ok |
+| charts.error | `Couldn't load the charts` | `تعذّر تحميل الرسوم` | = |  | ok |
+| charts.retry | `Retry` | `إعادة المحاولة` | = |  | ok |
+| charts.truncated | `Showing the latest 200 faults` | `تُعرض آخر 200 عطل` | = |  | ok |
+| charts.night | `Night` | `ليل` | = |  | ok |
+| charts.limit | `Limit {{value}}` | `الحد {{value}}` | = |  | ok |
+| charts.groupLabel | `Charts. Use the left and right arrow keys to read values.` | `الرسوم. استخدم مفتاحي السهم الأيمن والأيسر لقراءة القيم.` | `الرسوم. استخدم مفتاحي السهمين الأيمن والأيسر لقراءة القيم.` | dual: two arrow keys | ok |
+| charts.summary | `{{metric}}, {{range}}, {{lo}} to {{hi}}` | `{{metric}}، {{range}}، من {{lo}} إلى {{hi}}` | = |  | ok |
+| charts.summaryEmpty | `{{metric}}, {{range}}, no readings` | `{{metric}}، {{range}}، لا توجد قراءات` | = |  | ok |
+| charts.bandOngoing | `started {{started}}, ongoing` | `بدأ {{started}}، مستمر` | `بدأ {{started}}، ولا يزال مستمرًا` | reads as a sentence | ok |
+| charts.bandCleared | `started {{started}}, cleared {{cleared}}` | `بدأ {{started}}، انتهى {{cleared}}` | = |  | ok |
+| charts.readoutValue | `<bdi>{{avg}}</bdi> (<bdi>{{min}}</bdi> to <bdi>{{max}}</bdi>)` | `<bdi>{{avg}}</bdi> (من <bdi>{{min}}</bdi> إلى <bdi>{{max}}</bdi>)` | = |  | ok |
+| limits.open | `Fault limits` | `حدود الأعطال` | = |  | ok |
+| limits.title | `Fault limits` | `حدود الأعطال` | = |  | ok |
+| limits.intro | `The board checks every reading against these limits. A change reaches it with its next reading, and the board confirms it here.` | `تفحص اللوحة كل قراءة مقابل هذه الحدود. يصلها أي تغيير مع قراءتها التالية، وتؤكده اللوحة هنا.` | `يفحص الجهاز كل قراءة مقابل هذه الحدود. يصله أي تغيير مع قراءته التالية، ويؤكده هنا.` | glossary: board is الجهاز (masculine verbs follow) | ok |
+| limits.back | `Back` | `رجوع` | = |  | ok |
+| limits.boardOwn | `Using the board's own limits. Nothing has been set from the app yet.` | `تُستخدم حدود اللوحة الخاصة. لم يُضبط شيء من التطبيق بعد.` | `تُستخدم حدود الجهاز الخاصة. لم يُضبط شيء من التطبيق بعد.` | glossary: board is الجهاز | ok |
+| limits.boardSection | `Board limits` | `حدود اللوحة` | `حدود الجهاز` | glossary: board is الجهاز | ok |
+| limits.boardSectionHint | `The Uno decides these faults itself, so the LED, LCD and buzzer keep working without WiFi.` | `يقرر Uno هذه الأعطال بنفسه، فيبقى المصباح والشاشة والجرس تعمل دون WiFi.` | `يحدد Uno هذه الأعطال بنفسه، فيستمر عمل المصباح والشاشة والجرس دون WiFi.` | verb agreement | ok |
+| limits.serverSection | `Offline alert` | `تنبيه الانقطاع` | = |  | ok |
+| limits.serverSectionHint | `The server opens an offline fault when no reading arrives for this long.` | `يفتح الخادم عطل انقطاع عندما لا تصل أي قراءة طوال هذه المدة.` | = |  | ok |
+| limits.fields.ot | `Overheat` | `ارتفاع الحرارة` | = |  | ok |
+| limits.fields.lo | `Low output` | `انخفاض الإنتاج` | = |  | ok |
+| limits.fields.sh | `Shading` | `التظليل` | = |  | ok |
+| limits.fields.offlineAfterS | `Offline time` | `مدة الانقطاع` | = |  | ok |
+| limits.units.ot | `°C` | `°C` | = |  | ok |
+| limits.units.lo | `W` | `W` | = |  | ok |
+| limits.units.sh | `%` | `%` | = |  | ok |
+| limits.units.offlineAfterS | `s` | `ث` | = |  | ok |
+| limits.range | `<bdi>{{min}}</bdi> to <bdi>{{max}} {{unit}}</bdi>` | `من <bdi>{{min}}</bdi> إلى <bdi>{{max}} {{unit}}</bdi>` | = |  | ok |
+| limits.clears.ot | `Clears below <bdi>{{value}} {{unit}}</bdi>` | `يزول تحت <bdi>{{value}} {{unit}}</bdi>` | `يزول العطل تحت <bdi>{{value}} {{unit}}</bdi>` | says what clears | ok |
+| limits.clears.lo | `Clears above <bdi>{{value}} {{unit}}</bdi>` | `يزول فوق <bdi>{{value}} {{unit}}</bdi>` | `يزول العطل فوق <bdi>{{value}} {{unit}}</bdi>` | says what clears | ok |
+| limits.clears.sh | `Clears above <bdi>{{value}} {{unit}}</bdi>` | `يزول فوق <bdi>{{value}} {{unit}}</bdi>` | `يزول العطل فوق <bdi>{{value}} {{unit}}</bdi>` | says what clears | ok |
+| limits.clearsUnknown | `Clear point shows once the value is valid` | `تظهر نقطة الزوال عندما تكون القيمة صحيحة` | `يظهر حد الزوال عندما تكون القيمة صحيحة` | wording | ok |
+| limits.decrease | `Lower {{field}}` | `خفض {{field}}` | = |  | ok |
+| limits.increase | `Raise {{field}}` | `رفع {{field}}` | = |  | ok |
+| limits.status.applied | `Applied` | `مُطبّق` | = |  | ok |
+| limits.status.waiting | `Waiting for the board` | `بانتظار اللوحة` | `بانتظار الجهاز` | glossary: board is الجهاز | ok |
+| limits.status.offline | `Will apply when the board reconnects` | `سيُطبّق عند عودة اتصال اللوحة` | `سيُطبّق عند عودة اتصال الجهاز` | glossary: board is الجهاز | ok |
+| limits.status.not_taken | `Not taken yet` | `لم يُطبّق بعد` | = |  | ok |
+| limits.notTakenHint | `The board hasn't taken this yet. Check the ESP32 to Uno wire (pin 9).` | `لم تأخذ اللوحة هذه القيمة بعد. افحص سلك ESP32 إلى Uno (المنفذ 9).` | `لم يأخذ الجهاز هذه القيمة بعد. افحص سلك ESP32 إلى Uno (المنفذ 9).` | glossary: board is الجهاز | ok |
+| limits.announce | `{{field}}: {{status}}` | `{{field}}: {{status}}` | = |  | ok |
+| limits.errors.required | `Enter a value` | `أدخل قيمة` | = |  | ok |
+| limits.errors.notNumber | `Enter a number` | `أدخل رقمًا` | = |  | ok |
+| limits.errors.range | `Use a value from {{min}} to {{max}}` | `استخدم قيمة من {{min}} إلى {{max}}` | = |  | ok |
+| limits.errors.step | `Use steps of {{step}}` | `استخدم خطوات قدرها {{step}}` | = |  | ok |
+| limits.errors.server | `The server didn't accept this value` | `لم يقبل الخادم هذه القيمة` | = |  | ok |
+| limits.save | `Save` | `حفظ` | = |  | ok |
+| limits.saving | `Saving…` | `جارٍ الحفظ…` | = |  | ok |
+| limits.saved | `Limits saved` | `حُفظت الحدود` | = |  | ok |
+| limits.saveFailed | `Couldn't save. Try again.` | `تعذّر الحفظ. حاول مرة أخرى.` | = |  | ok |
+| limits.defaults | `Use board defaults` | `استخدام قيم اللوحة الافتراضية` | `استخدام قيم الجهاز الافتراضية` | glossary: board is الجهاز | ok |
+| limits.key.label | `Admin key` | `مفتاح المسؤول` | = |  | ok |
+| limits.key.hint | `Needed once on this phone to change limits. You'll find it in the Render dashboard.` | `يُطلب مرة واحدة على هذا الهاتف لتغيير الحدود. تجده في لوحة تحكم Render.` | = |  | ok |
+| limits.key.continue | `Continue` | `متابعة` | = |  | ok |
+| limits.key.cancel | `Cancel` | `إلغاء` | = |  | ok |
+| limits.key.wrong | `Wrong admin key` | `مفتاح المسؤول غير صحيح` | = |  | ok |
+| limits.key.required | `Enter the admin key` | `أدخل مفتاح المسؤول` | = |  | ok |
+| limits.key.forget | `Forget key` | `نسيان المفتاح` | `حذف المفتاح` | نسيان reads as forgetting by accident | ok |
+| limits.key.forgotten | `Admin key forgotten` | `نُسي مفتاح المسؤول` | `حُذف مفتاح المسؤول من هذا الهاتف` | as limits.key.forget | ok |
+| limits.loading | `Loading the limits…` | `جارٍ تحميل الحدود…` | = |  | ok |
+| limits.error | `Couldn't load the limits` | `تعذّر تحميل الحدود` | = |  | ok |
+| limits.retry | `Retry` | `إعادة المحاولة` | = |  | ok |
