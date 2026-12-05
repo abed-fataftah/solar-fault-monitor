@@ -88,113 +88,113 @@ Style: simple Modern Standard Arabic, short like phone system messages. Placehol
 
 | Key | English | Draft Arabic | Suggested | Note | Your call |
 |---|---|---|---|---|---|
-| app.name | `Solar` | `Solar` | = |  | |
-| status.online | `Online` | `متصل` | = |  | |
-| status.connecting | `Connecting…` | `جارٍ الاتصال…` | = |  | |
-| status.reconnecting | `Reconnecting…` | `جارٍ إعادة الاتصال…` | = |  | |
-| status.offline | `Offline · <bdi>{{seconds}} s</bdi>` | `غير متصل · <bdi>{{seconds}} s</bdi>` | `غير متصل · <bdi>{{seconds}} ث</bdi>` | Arabic unit ث (seconds), see time.s | |
-| status.night | `Night` | `ليل` | = |  | |
-| status.demo | `Demo` | `تجربة` | = |  | |
-| live.allNormal | `All normal` | `كل شيء طبيعي` | = |  | |
-| live.waiting | `Waiting for the first reading` | `بانتظار أول قراءة` | = |  | |
-| live.faults | `{{number}} problems` | `عدد المشاكل: {{number}}` | `عدد الأعطال: {{number}}` | glossary: fault is عطل, not مشكلة. English "1 problems" is wrong for one fault; suggest en "Faults: {{number}}" | |
-| tabs.live | `Live` | `مباشر` | = |  | |
-| tabs.panel | `3D panel` | `اللوح` | = |  | |
-| tabs.history | `History` | `السجل` | = |  | |
-| panel.sceneLabel | `3D model of the solar panel` | `نموذج ثلاثي الأبعاد للوح الشمسي` | = |  | |
-| panel.rotateLeft | `Rotate left` | `تدوير لليسار` | = |  | |
-| panel.rotateRight | `Rotate right` | `تدوير لليمين` | = |  | |
-| panel.resetView | `Reset view` | `إعادة ضبط العرض` | = |  | |
-| panel.openFaults | `Open faults` | `الأعطال المفتوحة` | = |  | |
-| panel.viewControls | `View controls` | `أدوات التحكم في العرض` | = |  | |
-| panel.lost | `3D view stopped` | `توقف العرض ثلاثي الأبعاد` | = |  | |
-| panel.faultCleared | `That fault is back to normal` | `عاد هذا العطل إلى الوضع الطبيعي` | = |  | |
-| panel.unavailable | `3D view isn't available on this phone` | `العرض ثلاثي الأبعاد غير متاح على هذا الهاتف` | = |  | |
-| panel.reload | `Reload 3D` | `إعادة تحميل العرض ثلاثي الأبعاد` | `إعادة تحميل العرض` | shorter for a button | |
-| lang.switch | `عربي` | `EN` | = |  | |
-| lang.switchLabel | `Switch language` | `تغيير اللغة` | = |  | |
-| severity.critical | `Critical` | `حرج` | = |  | |
-| severity.warning | `Warning` | `تحذير` | = |  | |
-| fault.backToNormal | `Back to normal` | `عاد إلى الوضع الطبيعي` | = |  | |
-| fault.demoPrefix | `Demo` | `تجربة` | = |  | |
-| fault.lasted | `Lasted <bdi>{{duration}}</bdi>` | `استمر <bdi>{{duration}}</bdi>` | = |  | |
-| fault.why | `Why?` | `لماذا؟` | = |  | |
-| fault.notFound | `This alert was not found` | `لم يُعثر على هذا التنبيه` | = |  | |
-| fault.details.started | `Started` | `البداية` | = |  | |
-| fault.details.detectedBoard | `Detected by the board` | `اكتشفه اللوح` | `اكتشفه الجهاز` | اللوح is the panel; the board is الجهاز (glossary) | |
-| fault.details.detectedServer | `Detected by the server` | `اكتشفه الخادم` | = |  | |
-| fault.details.cleared | `Cleared` | `الانتهاء` | = |  | |
-| fault.details.ongoing | `Ongoing` | `مستمر` | = |  | |
-| fault.details.lasted | `Lasted` | `المدة` | = |  | |
-| fault.details.worst | `Worst value` | `أسوأ قيمة` | = |  | |
-| fault.details.worstValue | `<bdi>{{worst}}</bdi> · limit <bdi>{{limit}}</bdi>` | `<bdi>{{worst}}</bdi> · الحد <bdi>{{limit}}</bdi>` | = |  | |
-| fault.details.worstNoLimit | `<bdi>{{worst}}</bdi>` | `<bdi>{{worst}}</bdi>` | = |  | |
-| fault.details.alert | `Alert` | `التنبيه` | = |  | |
-| fault.details.alertSent | `Sent <bdi>{{time}}</bdi>` | `أُرسل <bdi>{{time}}</bdi>` | = |  | |
-| fault.details.alertNone | `Not delivered` | `لم يُرسل` | `لم يصل` | matches "Not delivered"; لم يُرسل means "not sent" | |
-| actions.showOn3d | `Show on 3D panel` | `اعرض على اللوح ثلاثي الأبعاد` | = |  | |
-| actions.allFaults | `All faults` | `كل الأعطال` | = |  | |
-| actions.turnOnAlerts | `Turn on alerts` | `فعّل التنبيهات` | = |  | |
-| actions.backToLive | `Back to live` | `العودة إلى المباشر` | = |  | |
-| actions.backToHistory | `Back to history` | `العودة إلى السجل` | = |  | |
-| alerts.label | `Alerts` | `التنبيهات` | = |  | |
-| alerts.on | `Alerts are on` | `التنبيهات مفعّلة` | = |  | |
-| alerts.installHint | `Add Solar to your Home Screen to get alerts` | `أضف Solar إلى الشاشة الرئيسية لتصلك التنبيهات` | = |  | |
-| alerts.blocked | `Alerts are blocked in your phone settings` | `التنبيهات محظورة في إعدادات هاتفك` | = |  | |
-| alerts.unsupported | `Alerts are not supported on this browser` | `هذا المتصفح لا يدعم التنبيهات` | = |  | |
-| alerts.failed | `Could not change alerts. Try again.` | `تعذّر تغيير التنبيهات. حاول مرة أخرى.` | = |  | |
-| metrics.voltage | `Voltage` | `الجهد` | = |  | |
-| metrics.current | `Current` | `التيار` | = |  | |
-| metrics.wattage | `Power` | `القدرة` | = |  | |
-| metrics.temperature | `Temperature` | `الحرارة` | = |  | |
-| metrics.light | `Light` | `الإضاءة` | = |  | |
-| tile.at | `at <bdi>{{time}}</bdi>` | `عند <bdi>{{time}}</bdi>` | = |  | |
-| history.showDemo | `Show demo faults` | `إظهار أعطال التجربة` | = |  | |
-| history.started | `Started <bdi>{{time}}</bdi>` | `بدأ <bdi>{{time}}</bdi>` | = |  | |
-| history.cleared | `cleared <bdi>{{time}}</bdi>` | `انتهى <bdi>{{time}}</bdi>` | = |  | |
-| history.lasted | `lasted <bdi>{{duration}}</bdi>` | `استمر <bdi>{{duration}}</bdi>` | = |  | |
-| history.ongoing | `ongoing` | `مستمر` | = |  | |
-| history.today | `Today` | `اليوم` | = |  | |
-| history.yesterday | `Yesterday` | `أمس` | = |  | |
-| history.loadMore | `Load more` | `تحميل المزيد` | = |  | |
-| history.loading | `Loading…` | `جارٍ التحميل…` | = |  | |
-| history.tryAgain | `Try again` | `حاول مرة أخرى` | = |  | |
-| history.error | `Couldn't load the history` | `تعذّر تحميل السجل` | = |  | |
-| history.retry | `Retry` | `إعادة المحاولة` | = |  | |
-| history.empty.title | `No faults yet` | `لا أعطال بعد` | `لا توجد أعطال بعد` | more natural | |
-| history.empty.body | `Every fault the board reports will appear here.` | `سيظهر هنا كل عطل يبلّغ عنه اللوح.` | `سيظهر هنا كل عطل يبلّغ عنه الجهاز.` | board is الجهاز (glossary) | |
-| history.emptyReal.title | `No real faults` | `لا أعطال حقيقية` | `لا توجد أعطال حقيقية` | more natural | |
-| history.emptyReal.body | `Demo faults are hidden.` | `أعطال التجربة مخفية.` | = |  | |
-| time.s | `{{count}} s` | `{{count}} s` | `{{count}} ث` | Arabic short units (spec 0004 fixes V, A, W, °C, % only). Your call | |
-| time.min | `{{count}} min` | `{{count}} min` | `{{count}} د` | as time.s | |
-| time.h | `{{count}} h` | `{{count}} h` | `{{count}} س` | as time.s | |
-| time.d | `{{count}} d` | `{{count}} d` | `{{count}} ي` | as time.s; ي is the least familiar, "يوم" also works | |
-| common.close | `Close` | `إغلاق` | = |  | |
-| common.loading | `Connecting…` | `جارٍ الاتصال…` | = |  | |
-| faults.overheat.title | `Junction box is overheating` | `ارتفاع حرارة صندوق التوصيلات` | = |  | |
-| faults.overheat.cause | `<bdi>{{trigger}}</bdi>, limit <bdi>{{limit}}</bdi>` | `<bdi>{{trigger}}</bdi>، والحد <bdi>{{limit}}</bdi>` | = |  | |
-| faults.overheat.causeNoLimit | `<bdi>{{trigger}}</bdi>` | `<bdi>{{trigger}}</bdi>` | = |  | |
-| faults.overheat.causeDemo | `Started from the demo button` | `بدأ من زر التجربة` | = |  | |
-| faults.overheat.cleared | `Overheating cleared` | `انتهى ارتفاع الحرارة` | `عادت الحرارة إلى طبيعتها` | reads as good news, like the other cleared titles | |
-| faults.shading.title | `Panel is shaded` | `اللوح مظلل` | = |  | |
-| faults.shading.cause | `<bdi>{{trigger}}</bdi>, limit <bdi>{{limit}}</bdi>` | `<bdi>{{trigger}}</bdi>، والحد <bdi>{{limit}}</bdi>` | = |  | |
-| faults.shading.causeNoLimit | `<bdi>{{trigger}}</bdi>` | `<bdi>{{trigger}}</bdi>` | = |  | |
-| faults.shading.causeDemo | `Started from the demo button` | `بدأ من زر التجربة` | = |  | |
-| faults.shading.cleared | `Shading cleared` | `انتهى التظليل` | = |  | |
-| faults.low_output.title | `Output is low` | `الإنتاج منخفض` | = |  | |
-| faults.low_output.cause | `<bdi>{{trigger}}</bdi>, limit <bdi>{{limit}}</bdi>` | `<bdi>{{trigger}}</bdi>، والحد <bdi>{{limit}}</bdi>` | = |  | |
-| faults.low_output.causeNoLimit | `<bdi>{{trigger}}</bdi>` | `<bdi>{{trigger}}</bdi>` | = |  | |
-| faults.low_output.causeDemo | `Started from the demo button` | `بدأ من زر التجربة` | = |  | |
-| faults.low_output.cleared | `Output back to normal` | `عاد الإنتاج إلى طبيعته` | = |  | |
-| faults.panel_cut.title | `Wiring is cut` | `الأسلاك مقطوعة` | = |  | |
-| faults.panel_cut.cause | `<bdi>{{trigger}}</bdi>, limit <bdi>{{limit}}</bdi>` | `<bdi>{{trigger}}</bdi>، والحد <bdi>{{limit}}</bdi>` | = |  | |
-| faults.panel_cut.causeNoLimit | `<bdi>{{trigger}}</bdi>` | `<bdi>{{trigger}}</bdi>` | = |  | |
-| faults.panel_cut.causeDemo | `Started from the demo button` | `بدأ من زر التجربة` | = |  | |
-| faults.panel_cut.cleared | `Wiring reconnected` | `أعيد توصيل الأسلاك` | = |  | |
-| faults.offline.title | `Board is offline` | `اللوحة غير متصلة` | `الجهاز غير متصل` | اللوحة and اللوح differ by one letter; الجهاز cannot be misread | |
-| faults.offline.cause | `No reading for <bdi>{{trigger}}</bdi>` | `لا توجد قراءة منذ <bdi>{{trigger}}</bdi>` | = |  | |
-| faults.offline.causeNoLimit | `<bdi>{{trigger}}</bdi>` | `<bdi>{{trigger}}</bdi>` | = |  | |
-| faults.offline.causeDemo | `Started from the demo button` | `بدأ من زر التجربة` | = |  | |
-| faults.offline.cleared | `Board is back online` | `عادت اللوحة إلى الاتصال` | `عاد الجهاز إلى الاتصال` | as faults.offline.title | |
-| app.title (new) | `Solar Fault Monitor` | (none) | `مراقب أعطال اللوح الشمسي` | new key for the tab title (AC-5) | |
-| sw.ts fallback body | `Something changed on your panel. Open the app to see it.` | (none) | `حدث تغيير في لوحك. افتح التطبيق لمعرفة التفاصيل.` | constant in sw.ts, not a locale key (AC-6) | |
+| app.name | `Solar` | `Solar` | = |  | ok |
+| status.online | `Online` | `متصل` | = |  | ok |
+| status.connecting | `Connecting…` | `جارٍ الاتصال…` | = |  | ok |
+| status.reconnecting | `Reconnecting…` | `جارٍ إعادة الاتصال…` | = |  | ok |
+| status.offline | `Offline · <bdi>{{seconds}} s</bdi>` | `غير متصل · <bdi>{{seconds}} s</bdi>` | `غير متصل · <bdi>{{seconds}} ث</bdi>` | Arabic unit ث (seconds), see time.s | ok |
+| status.night | `Night` | `ليل` | = |  | ok |
+| status.demo | `Demo` | `تجربة` | = |  | ok |
+| live.allNormal | `All normal` | `كل شيء طبيعي` | = |  | ok |
+| live.waiting | `Waiting for the first reading` | `بانتظار أول قراءة` | = |  | ok |
+| live.faults | `{{number}} problems` | `عدد المشاكل: {{number}}` | `عدد الأعطال: {{number}}` | glossary: fault is عطل, not مشكلة. English "1 problems" is wrong for one fault; suggest en "Faults: {{number}}" | ok, English becomes `Faults: {{number}}` |
+| tabs.live | `Live` | `مباشر` | = |  | ok |
+| tabs.panel | `3D panel` | `اللوح` | = |  | ok |
+| tabs.history | `History` | `السجل` | = |  | ok |
+| panel.sceneLabel | `3D model of the solar panel` | `نموذج ثلاثي الأبعاد للوح الشمسي` | = |  | ok |
+| panel.rotateLeft | `Rotate left` | `تدوير لليسار` | = |  | ok |
+| panel.rotateRight | `Rotate right` | `تدوير لليمين` | = |  | ok |
+| panel.resetView | `Reset view` | `إعادة ضبط العرض` | = |  | ok |
+| panel.openFaults | `Open faults` | `الأعطال المفتوحة` | = |  | ok |
+| panel.viewControls | `View controls` | `أدوات التحكم في العرض` | = |  | ok |
+| panel.lost | `3D view stopped` | `توقف العرض ثلاثي الأبعاد` | = |  | ok |
+| panel.faultCleared | `That fault is back to normal` | `عاد هذا العطل إلى الوضع الطبيعي` | = |  | ok |
+| panel.unavailable | `3D view isn't available on this phone` | `العرض ثلاثي الأبعاد غير متاح على هذا الهاتف` | = |  | ok |
+| panel.reload | `Reload 3D` | `إعادة تحميل العرض ثلاثي الأبعاد` | `إعادة تحميل العرض` | shorter for a button | ok |
+| lang.switch | `عربي` | `EN` | = |  | ok |
+| lang.switchLabel | `Switch language` | `تغيير اللغة` | = |  | ok |
+| severity.critical | `Critical` | `حرج` | = |  | ok |
+| severity.warning | `Warning` | `تحذير` | = |  | ok |
+| fault.backToNormal | `Back to normal` | `عاد إلى الوضع الطبيعي` | = |  | ok |
+| fault.demoPrefix | `Demo` | `تجربة` | = |  | ok |
+| fault.lasted | `Lasted <bdi>{{duration}}</bdi>` | `استمر <bdi>{{duration}}</bdi>` | = |  | ok |
+| fault.why | `Why?` | `لماذا؟` | = |  | ok |
+| fault.notFound | `This alert was not found` | `لم يُعثر على هذا التنبيه` | = |  | ok |
+| fault.details.started | `Started` | `البداية` | = |  | ok |
+| fault.details.detectedBoard | `Detected by the board` | `اكتشفه اللوح` | `اكتشفه الجهاز` | اللوح is the panel; the board is الجهاز (glossary) | ok |
+| fault.details.detectedServer | `Detected by the server` | `اكتشفه الخادم` | = |  | ok |
+| fault.details.cleared | `Cleared` | `الانتهاء` | = |  | ok |
+| fault.details.ongoing | `Ongoing` | `مستمر` | = |  | ok |
+| fault.details.lasted | `Lasted` | `المدة` | = |  | ok |
+| fault.details.worst | `Worst value` | `أسوأ قيمة` | = |  | ok |
+| fault.details.worstValue | `<bdi>{{worst}}</bdi> · limit <bdi>{{limit}}</bdi>` | `<bdi>{{worst}}</bdi> · الحد <bdi>{{limit}}</bdi>` | = |  | ok |
+| fault.details.worstNoLimit | `<bdi>{{worst}}</bdi>` | `<bdi>{{worst}}</bdi>` | = |  | ok |
+| fault.details.alert | `Alert` | `التنبيه` | = |  | ok |
+| fault.details.alertSent | `Sent <bdi>{{time}}</bdi>` | `أُرسل <bdi>{{time}}</bdi>` | = |  | ok |
+| fault.details.alertNone | `Not delivered` | `لم يُرسل` | `لم يصل` | matches "Not delivered"; لم يُرسل means "not sent" | ok |
+| actions.showOn3d | `Show on 3D panel` | `اعرض على اللوح ثلاثي الأبعاد` | = |  | ok |
+| actions.allFaults | `All faults` | `كل الأعطال` | = |  | ok |
+| actions.turnOnAlerts | `Turn on alerts` | `فعّل التنبيهات` | = |  | ok |
+| actions.backToLive | `Back to live` | `العودة إلى المباشر` | = |  | ok |
+| actions.backToHistory | `Back to history` | `العودة إلى السجل` | = |  | ok |
+| alerts.label | `Alerts` | `التنبيهات` | = |  | ok |
+| alerts.on | `Alerts are on` | `التنبيهات مفعّلة` | = |  | ok |
+| alerts.installHint | `Add Solar to your Home Screen to get alerts` | `أضف Solar إلى الشاشة الرئيسية لتصلك التنبيهات` | = |  | ok |
+| alerts.blocked | `Alerts are blocked in your phone settings` | `التنبيهات محظورة في إعدادات هاتفك` | = |  | ok |
+| alerts.unsupported | `Alerts are not supported on this browser` | `هذا المتصفح لا يدعم التنبيهات` | = |  | ok |
+| alerts.failed | `Could not change alerts. Try again.` | `تعذّر تغيير التنبيهات. حاول مرة أخرى.` | = |  | ok |
+| metrics.voltage | `Voltage` | `الجهد` | = |  | ok |
+| metrics.current | `Current` | `التيار` | = |  | ok |
+| metrics.wattage | `Power` | `القدرة` | = |  | ok |
+| metrics.temperature | `Temperature` | `الحرارة` | = |  | ok |
+| metrics.light | `Light` | `الإضاءة` | = |  | ok |
+| tile.at | `at <bdi>{{time}}</bdi>` | `عند <bdi>{{time}}</bdi>` | = |  | ok |
+| history.showDemo | `Show demo faults` | `إظهار أعطال التجربة` | = |  | ok |
+| history.started | `Started <bdi>{{time}}</bdi>` | `بدأ <bdi>{{time}}</bdi>` | = |  | ok |
+| history.cleared | `cleared <bdi>{{time}}</bdi>` | `انتهى <bdi>{{time}}</bdi>` | = |  | ok |
+| history.lasted | `lasted <bdi>{{duration}}</bdi>` | `استمر <bdi>{{duration}}</bdi>` | = |  | ok |
+| history.ongoing | `ongoing` | `مستمر` | = |  | ok |
+| history.today | `Today` | `اليوم` | = |  | ok |
+| history.yesterday | `Yesterday` | `أمس` | = |  | ok |
+| history.loadMore | `Load more` | `تحميل المزيد` | = |  | ok |
+| history.loading | `Loading…` | `جارٍ التحميل…` | = |  | ok |
+| history.tryAgain | `Try again` | `حاول مرة أخرى` | = |  | ok |
+| history.error | `Couldn't load the history` | `تعذّر تحميل السجل` | = |  | ok |
+| history.retry | `Retry` | `إعادة المحاولة` | = |  | ok |
+| history.empty.title | `No faults yet` | `لا أعطال بعد` | `لا توجد أعطال بعد` | more natural | ok |
+| history.empty.body | `Every fault the board reports will appear here.` | `سيظهر هنا كل عطل يبلّغ عنه اللوح.` | `سيظهر هنا كل عطل يبلّغ عنه الجهاز.` | board is الجهاز (glossary) | ok |
+| history.emptyReal.title | `No real faults` | `لا أعطال حقيقية` | `لا توجد أعطال حقيقية` | more natural | ok |
+| history.emptyReal.body | `Demo faults are hidden.` | `أعطال التجربة مخفية.` | = |  | ok |
+| time.s | `{{count}} s` | `{{count}} s` | `{{count}} ث` | Arabic short units (spec 0004 fixes V, A, W, °C, % only). Your call | ok |
+| time.min | `{{count}} min` | `{{count}} min` | `{{count}} د` | as time.s | ok |
+| time.h | `{{count}} h` | `{{count}} h` | `{{count}} س` | as time.s | ok |
+| time.d | `{{count}} d` | `{{count}} d` | `{{count}} ي` | as time.s; ي is the least familiar, "يوم" also works | `{{count}} يوم` |
+| common.close | `Close` | `إغلاق` | = |  | ok |
+| common.loading | `Connecting…` | `جارٍ الاتصال…` | = |  | ok |
+| faults.overheat.title | `Junction box is overheating` | `ارتفاع حرارة صندوق التوصيلات` | = |  | ok |
+| faults.overheat.cause | `<bdi>{{trigger}}</bdi>, limit <bdi>{{limit}}</bdi>` | `<bdi>{{trigger}}</bdi>، والحد <bdi>{{limit}}</bdi>` | = |  | ok |
+| faults.overheat.causeNoLimit | `<bdi>{{trigger}}</bdi>` | `<bdi>{{trigger}}</bdi>` | = |  | ok |
+| faults.overheat.causeDemo | `Started from the demo button` | `بدأ من زر التجربة` | = |  | ok |
+| faults.overheat.cleared | `Overheating cleared` | `انتهى ارتفاع الحرارة` | `عادت الحرارة إلى طبيعتها` | reads as good news, like the other cleared titles | ok |
+| faults.shading.title | `Panel is shaded` | `اللوح مظلل` | = |  | ok |
+| faults.shading.cause | `<bdi>{{trigger}}</bdi>, limit <bdi>{{limit}}</bdi>` | `<bdi>{{trigger}}</bdi>، والحد <bdi>{{limit}}</bdi>` | = |  | ok |
+| faults.shading.causeNoLimit | `<bdi>{{trigger}}</bdi>` | `<bdi>{{trigger}}</bdi>` | = |  | ok |
+| faults.shading.causeDemo | `Started from the demo button` | `بدأ من زر التجربة` | = |  | ok |
+| faults.shading.cleared | `Shading cleared` | `انتهى التظليل` | = |  | ok |
+| faults.low_output.title | `Output is low` | `الإنتاج منخفض` | = |  | ok |
+| faults.low_output.cause | `<bdi>{{trigger}}</bdi>, limit <bdi>{{limit}}</bdi>` | `<bdi>{{trigger}}</bdi>، والحد <bdi>{{limit}}</bdi>` | = |  | ok |
+| faults.low_output.causeNoLimit | `<bdi>{{trigger}}</bdi>` | `<bdi>{{trigger}}</bdi>` | = |  | ok |
+| faults.low_output.causeDemo | `Started from the demo button` | `بدأ من زر التجربة` | = |  | ok |
+| faults.low_output.cleared | `Output back to normal` | `عاد الإنتاج إلى طبيعته` | = |  | ok |
+| faults.panel_cut.title | `Wiring is cut` | `الأسلاك مقطوعة` | = |  | ok |
+| faults.panel_cut.cause | `<bdi>{{trigger}}</bdi>, limit <bdi>{{limit}}</bdi>` | `<bdi>{{trigger}}</bdi>، والحد <bdi>{{limit}}</bdi>` | = |  | ok |
+| faults.panel_cut.causeNoLimit | `<bdi>{{trigger}}</bdi>` | `<bdi>{{trigger}}</bdi>` | = |  | ok |
+| faults.panel_cut.causeDemo | `Started from the demo button` | `بدأ من زر التجربة` | = |  | ok |
+| faults.panel_cut.cleared | `Wiring reconnected` | `أعيد توصيل الأسلاك` | = |  | ok |
+| faults.offline.title | `Board is offline` | `اللوحة غير متصلة` | `الجهاز غير متصل` | اللوحة and اللوح differ by one letter; الجهاز cannot be misread | ok |
+| faults.offline.cause | `No reading for <bdi>{{trigger}}</bdi>` | `لا توجد قراءة منذ <bdi>{{trigger}}</bdi>` | = |  | ok |
+| faults.offline.causeNoLimit | `<bdi>{{trigger}}</bdi>` | `<bdi>{{trigger}}</bdi>` | = |  | ok |
+| faults.offline.causeDemo | `Started from the demo button` | `بدأ من زر التجربة` | = |  | ok |
+| faults.offline.cleared | `Board is back online` | `عادت اللوحة إلى الاتصال` | `عاد الجهاز إلى الاتصال` | as faults.offline.title | ok |
+| app.title (new) | `Solar Fault Monitor` | (none) | `مراقب أعطال اللوح الشمسي` | new key for the tab title (AC-5) | ok |
+| sw.ts fallback body | `Something changed on your panel. Open the app to see it.` | (none) | `حدث تغيير في لوحك. افتح التطبيق لمعرفة التفاصيل.` | constant in sw.ts, not a locale key (AC-6) | ok |

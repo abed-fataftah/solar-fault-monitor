@@ -11,12 +11,9 @@ import {
   type Locale,
   type PushPayload,
 } from '@solar/shared'
-import arFile from '@solar/shared/locales/ar.json'
+import ar from '@solar/shared/locales/ar.json'
 import en from '@solar/shared/locales/en.json'
 import type { PushEvent } from './types.ts'
-
-// `_draft` marks the Arabic file as unreviewed (feature 14); it is not a string.
-const { _draft: _arDraft, ...ar } = arFile
 
 const STRINGS: Readonly<Record<Locale, typeof en>> = { en, ar }
 

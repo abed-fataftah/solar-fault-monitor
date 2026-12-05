@@ -14,7 +14,7 @@
   "live": {
     "allNormal": "All normal",
     "waiting": "Waiting for the first reading",
-    "faults": "{{number}} problems"
+    "faults": "Faults: {{number}}"
   },
   "tabs": {
     "live": "Live",

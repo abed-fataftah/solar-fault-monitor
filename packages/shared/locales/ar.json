@@ -1,5 +1,4 @@
 {
-  "_draft": true,
   "app": {
     "name": "Solar",
     "title": "مراقب أعطال اللوح الشمسي"
@@ -8,14 +7,14 @@
     "online": "متصل",
     "connecting": "جارٍ الاتصال…",
     "reconnecting": "جارٍ إعادة الاتصال…",
-    "offline": "غير متصل · <bdi>{{seconds}} s</bdi>",
+    "offline": "غير متصل · <bdi>{{seconds}} ث</bdi>",
     "night": "ليل",
     "demo": "تجربة"
   },
   "live": {
     "allNormal": "كل شيء طبيعي",
     "waiting": "بانتظار أول قراءة",
-    "faults": "عدد المشاكل: {{number}}"
+    "faults": "عدد الأعطال: {{number}}"
   },
   "tabs": {
     "live": "مباشر",
@@ -32,7 +31,7 @@
     "lost": "توقف العرض ثلاثي الأبعاد",
     "faultCleared": "عاد هذا العطل إلى الوضع الطبيعي",
     "unavailable": "العرض ثلاثي الأبعاد غير متاح على هذا الهاتف",
-    "reload": "إعادة تحميل العرض ثلاثي الأبعاد"
+    "reload": "إعادة تحميل العرض"
   },
   "lang": {
     "switch": "EN",
@@ -50,7 +49,7 @@
     "notFound": "لم يُعثر على هذا التنبيه",
     "details": {
       "started": "البداية",
-      "detectedBoard": "اكتشفه اللوح",
+      "detectedBoard": "اكتشفه الجهاز",
       "detectedServer": "اكتشفه الخادم",
       "cleared": "الانتهاء",
       "ongoing": "مستمر",
@@ -60,7 +59,7 @@
       "worstNoLimit": "<bdi>{{worst}}</bdi>",
       "alert": "التنبيه",
       "alertSent": "أُرسل <bdi>{{time}}</bdi>",
-      "alertNone": "لم يُرسل"
+      "alertNone": "لم يصل"
     }
   },
   "actions": {
@@ -102,19 +101,19 @@
     "error": "تعذّر تحميل السجل",
     "retry": "إعادة المحاولة",
     "empty": {
-      "title": "لا أعطال بعد",
-      "body": "سيظهر هنا كل عطل يبلّغ عنه اللوح."
+      "title": "لا توجد أعطال بعد",
+      "body": "سيظهر هنا كل عطل يبلّغ عنه الجهاز."
     },
     "emptyReal": {
-      "title": "لا أعطال حقيقية",
+      "title": "لا توجد أعطال حقيقية",
       "body": "أعطال التجربة مخفية."
     }
   },
   "time": {
-    "s": "{{count}} s",
-    "min": "{{count}} min",
-    "h": "{{count}} h",
-    "d": "{{count}} d"
+    "s": "{{count}} ث",
+    "min": "{{count}} د",
+    "h": "{{count}} س",
+    "d": "{{count}} يوم"
   },
   "common": {
     "close": "إغلاق",
@@ -126,7 +125,7 @@
       "cause": "<bdi>{{trigger}}</bdi>، والحد <bdi>{{limit}}</bdi>",
       "causeNoLimit": "<bdi>{{trigger}}</bdi>",
       "causeDemo": "بدأ من زر التجربة",
-      "cleared": "انتهى ارتفاع الحرارة"
+      "cleared": "عادت الحرارة إلى طبيعتها"
     },
     "shading": {
       "title": "اللوح مظلل",
@@ -150,11 +149,11 @@
       "cleared": "أعيد توصيل الأسلاك"
     },
     "offline": {
-      "title": "اللوحة غير متصلة",
+      "title": "الجهاز غير متصل",
       "cause": "لا توجد قراءة منذ <bdi>{{trigger}}</bdi>",
       "causeNoLimit": "<bdi>{{trigger}}</bdi>",
       "causeDemo": "بدأ من زر التجربة",
-      "cleared": "عادت اللوحة إلى الاتصال"
+      "cleared": "عاد الجهاز إلى الاتصال"
     }
   }
 }

@@ -184,7 +184,7 @@ spec [0011](../specs/0011-remembered-language-arabic-review/index.md) · code in
 - [ ] Build it: `/develop arabic and english`
   - [x] Remembered choice: `solar.lang` in `localStorage`, saved on tap only, read before first render, push follows it (AC-1 to AC-4)
   - [x] Leftover English and the guard: `app.title` tab title, bilingual service worker fallback, wider right to left source scan (AC-5, AC-6, AC-10)
-  - [ ] Arabic review: you approve the table in spec 0011's `rationale.md`, then apply it, drop `_draft`, add `ar.reviewed.json` and its test (AC-7 to AC-9)
+  - [x] Arabic review: you approve the table in spec 0011's `rationale.md`, then apply it, drop `_draft`, add `ar.reviewed.json` and its test (AC-7 to AC-9)
   - [ ] Right to left pass on every screen at 390 px and the projector, `verify.md` steps (AC-11)
 - [ ] Verify it: `/check verify arabic and english`
 
