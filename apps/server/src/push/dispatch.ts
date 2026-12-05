@@ -1,17 +1,18 @@
 // Sends a push for each transition to every stored subscription (spec 0005,
 // AC-7). Runs after the commit and never throws to the route. 404 or 410
 // deletes the subscription; any other failure is retried once after 5 s for
-// the subscribers that failed, then logged.
+// the subscribers that failed, then logged. Every attempt is recorded as one
+// `push_sends` row for the evaluation (spec 0012, AC-9).
 import type { Log } from '../log.ts'
 import type { Store } from '../readings/store.ts'
 import { pushPayload } from './text.ts'
-import type { PushEvent, PushSender, SendOutcome, Subscription } from './types.ts'
+import type { PushEvent, PushSender, SendOutcome, SendResult, Subscription } from './types.ts'
 
 export const PUSH_RETRY_DELAY_MS = 5000
 
 export type PushStore = Pick<
   Store,
-  'listSubscriptions' | 'deleteSubscription' | 'markPushSent' | 'isFaultCleared'
+  'listSubscriptions' | 'deleteSubscription' | 'markPushSent' | 'isFaultCleared' | 'recordPushSend'
 >
 
 export type PushDispatcher = {
@@ -45,18 +46,47 @@ export const createPushDispatcher = (deps: DispatcherDeps): PushDispatcher => {
     }
   }
 
+  /** The send record; a failure to write it is logged and never stops the push. */
+  const record = async (
+    event: PushEvent,
+    sub: Subscription,
+    attempt: 1 | 2,
+    result: SendResult,
+    sentAt: Date,
+  ): Promise<void> => {
+    try {
+      await store.recordPushSend({
+        faultId: event.fault.id,
+        subscriptionId: sub.id,
+        platform: sub.platform,
+        event: event.kind,
+        attempt,
+        sentAt,
+        statusCode: result.statusCode,
+        accepted: result.outcome === 'accepted',
+      })
+    } catch (error) {
+      log.error('push send record failed', { faultId: event.fault.id, error: errorText(error) })
+    }
+  }
+
   /** Sends to each subscriber; returns the ones that failed and should be retried. */
   const sendRound = async (
     event: PushEvent,
     subscribers: readonly Subscription[],
     markSent: () => Promise<void>,
+    attempt: 1 | 2,
   ): Promise<readonly Subscription[]> => {
     const outcomes = await Promise.allSettled(
       subscribers.map(async (sub): Promise<SendOutcome> => {
-        const outcome = await send(sub, JSON.stringify(pushPayload(event, sub.locale)))
-        if (outcome === 'accepted') await markSent()
-        if (outcome === 'gone') await store.deleteSubscription(sub.endpoint)
-        return outcome
+        const result = await send(sub, JSON.stringify(pushPayload(event, sub.locale)))
+        // The moment the push service answered (spec 0012, AC-9).
+        const sentAt = now()
+        // Before a delete, so the row still points at the subscription.
+        await record(event, sub, attempt, result, sentAt)
+        if (result.outcome === 'accepted') await markSent()
+        if (result.outcome === 'gone') await store.deleteSubscription(sub.endpoint)
+        return result.outcome
       }),
     )
     return subscribers.filter((_, i) => {
@@ -74,7 +104,7 @@ export const createPushDispatcher = (deps: DispatcherDeps): PushDispatcher => {
       log.info('push retry skipped, fault already cleared', { faultId: event.fault.id })
       return
     }
-    const stillFailed = await sendRound(event, failed, markSent)
+    const stillFailed = await sendRound(event, failed, markSent, 2)
     if (stillFailed.length > 0) {
       log.warn('push failed after retry', {
         faultId: event.fault.id,
@@ -89,7 +119,7 @@ export const createPushDispatcher = (deps: DispatcherDeps): PushDispatcher => {
     subscribers: readonly Subscription[],
   ): Promise<void> => {
     const markSent = markOnce(event)
-    const failed = await sendRound(event, subscribers, markSent)
+    const failed = await sendRound(event, subscribers, markSent, 1)
     log.info('push sent', {
       faultId: event.fault.id,
       kind: event.kind,

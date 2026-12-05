@@ -1,6 +1,8 @@
 import { API_ROUTES, type HealthResponse } from '@solar/shared'
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
+import { evalRoutes } from './eval/routes.ts'
+import type { EvalStore } from './eval/store.ts'
 import { faultRoutes } from './faults/routes.ts'
 import { apiError } from './http.ts'
 import type { LiveHub } from './live/hub.ts'
@@ -16,6 +18,11 @@ export type AppDeps = {
   /** The web app's URL, the only origin CORS allows. Unset locally. */
   readonly appOrigin?: string
   readonly deviceKey: string
+  /** Enables `/api/eval` (spec 0012, AC-1); unset, those routes answer 404. */
+  readonly evalKey?: string
+  readonly evalStore: EvalStore
+  /** When this process started, for the runner's restart watch (spec 0012, AC-12). */
+  readonly bootedAt: Date
   readonly store: Store
   readonly push: PushDispatcher
   /** The SSE fan out: the one in memory client set (spec 0001). */
@@ -40,6 +47,7 @@ export function createApp(deps: AppDeps) {
       status: 'ok',
       service: 'solar-server',
       time: new Date().toISOString(),
+      bootedAt: deps.bootedAt.toISOString(),
     }),
   )
 
@@ -47,6 +55,7 @@ export function createApp(deps: AppDeps) {
   app.route(API_ROUTES.readings, readingRoutes(deps))
   app.route('/api/push', pushRoutes(deps))
   app.route(API_ROUTES.faults, faultRoutes(deps))
+  app.route('/api/eval', evalRoutes(deps))
 
   // A bad reading never crashes the process: anything unexpected lands here.
   app.onError((error, c) => {

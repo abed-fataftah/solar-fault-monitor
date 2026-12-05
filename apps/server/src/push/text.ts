@@ -53,4 +53,7 @@ export const pushPayload = (event: PushEvent, locale: Locale): PushPayload => ({
   url: faultUrl(event.fault.id),
   lang: locale,
   dir: LOCALE_DIR[locale],
+  // For the service worker's receipt (spec 0012, AC-10).
+  faultId: event.fault.id,
+  event: event.kind,
 })

@@ -16,6 +16,11 @@ const EnvSchema = z.object({
   VAPID_PUBLIC_KEY: z.string().min(1),
   VAPID_PRIVATE_KEY: z.string().min(1),
   /** A `mailto:` or `https:` URL the push services can contact. */
+  /** Optional (spec 0012): enables and guards `/api/eval`. Unset, those routes answer 404. */
+  EVAL_KEY: z.preprocess(
+    emptyToUndefined,
+    z.string().min(32, 'EVAL_KEY must be at least 32 characters').optional(),
+  ),
   VAPID_SUBJECT: z
     .string()
     .regex(/^(mailto:|https:\/\/)/, 'VAPID_SUBJECT must start with mailto: or https://'),

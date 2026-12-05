@@ -7,6 +7,7 @@ export * from './serial/serial'
 export * from './serial/fixtures'
 export * from './api/api'
 export * from './text/text'
+export * from './eval/eval'
 
 export const API_ROUTES = {
   health: '/api/health',
@@ -17,10 +18,23 @@ export const API_ROUTES = {
   fault: (id: number) => `/api/faults/${id}`,
   pushSubscribe: '/api/push/subscribe',
   pushUnsubscribe: '/api/push/unsubscribe',
+  pushReceipts: '/api/push/receipts',
+  evalState: '/api/eval/state',
+  evalSessions: '/api/eval/sessions',
+  evalSessionEnd: (id: number) => `/api/eval/sessions/${id}/end`,
+  evalSessionExclude: (id: number) => `/api/eval/sessions/${id}/exclude`,
+  evalRuns: '/api/eval/runs',
+  evalRun: (id: number) => `/api/eval/runs/${id}`,
+  evalRunRestore: (id: number) => `/api/eval/runs/${id}/restore`,
+  evalRunEnd: (id: number) => `/api/eval/runs/${id}/end`,
+  evalRunInvalidate: (id: number) => `/api/eval/runs/${id}/invalidate`,
+  evalReport: '/api/eval/report',
 } as const
 
 export type HealthResponse = {
   status: 'ok'
   service: 'solar-server'
   time: string
+  /** When this server process started; the eval runner watches it for restarts (spec 0012). */
+  bootedAt: string
 }

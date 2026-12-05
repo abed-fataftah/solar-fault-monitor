@@ -7,6 +7,7 @@ import { createApp } from '../src/app.ts'
 import { createLiveHub } from '../src/live/hub.ts'
 import { pushText } from '../src/push/text.ts'
 import { createMemoryStore } from '../src/readings/memory-store.ts'
+import { createMemoryEvalStore } from '../src/eval/memory-store.ts'
 import { manualClock, recordingPush, silentLog } from '../src/testing.ts'
 import {
   LIMITS,
@@ -237,6 +238,8 @@ describe('played through the app', () => {
     const clock = manualClock(START)
     const app = createApp({
       deviceKey: DEVICE_KEY,
+      evalStore: createMemoryEvalStore(state).store,
+      bootedAt: new Date('2026-12-03T09:00:00.000Z'),
       store,
       push,
       live: createLiveHub(),

@@ -47,6 +47,7 @@ const setup = async (names: readonly string[]) => {
     await store.upsertSubscription(
       { endpoint: endpoint(name), keys: { p256dh: 'k', auth: 'a' }, locale: 'en' },
       new Date(),
+      name.startsWith('ios') ? 'ios' : 'android',
     )
   }
   return { store, state, faultId }
@@ -59,7 +60,9 @@ const scriptedSender = (script: Readonly<Record<string, readonly SendOutcome[]>>
     const name = sub.endpoint.split('/').at(-1) ?? ''
     const seen = calls.filter((c) => c.name === name).length
     calls.push({ name, payload })
-    return script[name]?.[seen] ?? 'accepted'
+    const outcome = script[name]?.[seen] ?? 'accepted'
+    const statusCode = { accepted: 201, gone: 410, failed: 503 }[outcome]
+    return { outcome, statusCode }
   }
   return { send, calls }
 }
@@ -202,5 +205,93 @@ describe('push dispatcher (AC-7)', () => {
       log: silentLog,
     })
     await expect(push.dispatch([{ kind: 'started', fault }])).resolves.toBeUndefined()
+  })
+})
+
+describe('push_sends records (spec 0012, AC-9)', () => {
+  it('writes one row per attempt with platform, attempt, status and sent_at', async () => {
+    const { store, state, faultId } = await setup(['ios1', 'flaky'])
+    const { send } = scriptedSender({ ios1: ['accepted'], flaky: ['failed', 'accepted'] })
+    const timers = manualTimers()
+    const clock = manualClock('2026-12-03T10:00:03.000Z')
+    const push = createPushDispatcher({
+      store,
+      send,
+      now: clock.now,
+      log: silentLog,
+      schedule: timers.schedule,
+    })
+    await push.dispatch([{ kind: 'started', fault: { ...fault, id: faultId } }])
+    clock.advance(5000)
+    await timers.runAll()
+    const flakyId = state.subscriptions.find((s) => s.endpoint === endpoint('flaky'))?.id
+    expect(
+      state.pushSends
+        .map(({ platform, event, attempt, statusCode, accepted, sentAt, subscriptionId }) => ({
+          platform,
+          event,
+          attempt,
+          statusCode,
+          accepted,
+          sentAt: sentAt.toISOString(),
+          flaky: subscriptionId === flakyId,
+        }))
+        .toSorted((x, y) => x.attempt - y.attempt || Number(x.flaky) - Number(y.flaky)),
+    ).toEqual([
+      {
+        platform: 'ios',
+        event: 'started',
+        attempt: 1,
+        statusCode: 201,
+        accepted: true,
+        sentAt: '2026-12-03T10:00:03.000Z',
+        flaky: false,
+      },
+      {
+        platform: 'android',
+        event: 'started',
+        attempt: 1,
+        statusCode: 503,
+        accepted: false,
+        sentAt: '2026-12-03T10:00:03.000Z',
+        flaky: true,
+      },
+      {
+        platform: 'android',
+        event: 'started',
+        attempt: 2,
+        statusCode: 201,
+        accepted: true,
+        sentAt: '2026-12-03T10:00:08.000Z',
+        flaky: true,
+      },
+    ])
+  })
+
+  it('records a gone send before deleting the subscription, which then leaves it null', async () => {
+    const { store, state, faultId } = await setup(['gone1'])
+    const { send } = scriptedSender({ gone1: ['gone'] })
+    const push = createPushDispatcher({ store, send, now: () => new Date(), log: silentLog })
+    await push.dispatch([{ kind: 'cleared', fault: { ...fault, id: faultId } }])
+    expect(state.pushSends).toHaveLength(1)
+    expect(state.pushSends[0]).toMatchObject({
+      event: 'cleared',
+      statusCode: 410,
+      subscriptionId: null,
+    })
+  })
+
+  it('still sends when writing the record fails', async () => {
+    const { store, faultId } = await setup(['a'])
+    const broken = { ...store, recordPushSend: () => Promise.reject(new Error('db down')) }
+    const { send, calls } = scriptedSender({})
+    const push = createPushDispatcher({
+      store: broken,
+      send,
+      now: () => new Date(),
+      log: silentLog,
+    })
+    await push.dispatch([{ kind: 'started', fault: { ...fault, id: faultId } }])
+    expect(calls).toHaveLength(1)
   })
 })

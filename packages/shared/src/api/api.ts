@@ -153,6 +153,9 @@ export const PushPayloadSchema = z.object({
   url: z.string().regex(FAULT_URL_PATTERN),
   lang: LocaleSchema,
   dir: z.enum(['rtl', 'ltr']),
+  /** The fault and event this push is for, so the service worker can send a receipt (spec 0012, AC-10). */
+  faultId: id.optional(),
+  event: z.enum(['started', 'cleared']).optional(),
 })
 export type PushPayload = z.infer<typeof PushPayloadSchema>
 
@@ -162,7 +165,17 @@ export const LOCALE_DIR: Readonly<Record<Locale, PushPayload['dir']>> = { ar: 'r
 export type ApiError = {
   readonly ok: false
   readonly error:
-    'unauthorized' | 'too_large' | 'invalid_reading' | 'invalid_body' | 'not_found' | 'internal'
+    | 'unauthorized'
+    | 'too_large'
+    | 'invalid_reading'
+    | 'invalid_body'
+    | 'not_found'
+    | 'conflict'
+    | 'internal'
+  /** Why a 409 `conflict` was refused (spec 0012). */
+  readonly reason?: string
+  /** The open faults behind a `fault_open` conflict. */
+  readonly faultIds?: readonly number[]
   readonly issues?: readonly {
     readonly path: readonly (string | number)[]
     readonly message: string

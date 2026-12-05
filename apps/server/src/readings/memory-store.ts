@@ -8,7 +8,7 @@ import {
   type FaultType,
   type Limits,
 } from '@solar/shared'
-import type { FaultRow, ReadingRow } from '../db/schema.ts'
+import type { FaultRow, PushSendRow, ReadingRow } from '../db/schema.ts'
 import type { Subscription } from '../push/types.ts'
 import { toFaultPage } from '../faults/page.ts'
 import { toBoardStatus } from '../live/board.ts'
@@ -17,12 +17,13 @@ import { toFaultDto, toReadingDto } from './dto.ts'
 import { SUBSCRIPTION_CAP, type Store } from './store.ts'
 import { planTransitions } from './transitions.ts'
 
-type StoredSubscription = Subscription & { readonly id: number; readonly lastSeenAt: Date }
+type StoredSubscription = Subscription & { readonly lastSeenAt: Date }
 
 export type MemoryState = {
   readings: readonly ReadingRow[]
   faults: readonly FaultRow[]
   subscriptions: readonly StoredSubscription[]
+  pushSends: readonly PushSendRow[]
   board: {
     lastSeenAt: Date | null
     lastDemo: boolean
@@ -42,6 +43,7 @@ export const createMemoryStore = (): { readonly store: Store; readonly state: Me
     readings: [],
     faults: [],
     subscriptions: [],
+    pushSends: [],
     board: { lastSeenAt: null, lastDemo: false, limits: null, limitsUpdatedAt: null },
     nextId: 1,
     offlineAfterS: 30,
@@ -187,10 +189,11 @@ export const createMemoryStore = (): { readonly store: Store; readonly state: Me
         limit,
       ),
 
-    upsertSubscription: async (body, now) => {
+    upsertSubscription: async (body, now, platform) => {
       const existing = state.subscriptions.find((sub) => sub.endpoint === body.endpoint)
       const row: StoredSubscription = {
         id: existing?.id ?? takeId(),
+        platform,
         endpoint: body.endpoint,
         p256dh: body.keys.p256dh,
         auth: body.keys.auth,
@@ -204,11 +207,20 @@ export const createMemoryStore = (): { readonly store: Store; readonly state: Me
     },
 
     deleteSubscription: async (endpoint) => {
+      const gone = state.subscriptions.find((sub) => sub.endpoint === endpoint)
       state.subscriptions = state.subscriptions.filter((sub) => sub.endpoint !== endpoint)
+      // on delete set null, like push_sends.subscription_id
+      state.pushSends = state.pushSends.map((row) =>
+        gone !== undefined && row.subscriptionId === gone.id
+          ? { ...row, subscriptionId: null }
+          : row,
+      )
     },
 
     listSubscriptions: async () =>
-      state.subscriptions.map(({ endpoint, p256dh, auth, locale }) => ({
+      state.subscriptions.map(({ id, platform, endpoint, p256dh, auth, locale }) => ({
+        id,
+        platform,
         endpoint,
         p256dh,
         auth,
@@ -219,6 +231,27 @@ export const createMemoryStore = (): { readonly store: Store; readonly state: Me
       state.faults = state.faults.map((row) =>
         row.id === faultId && row.pushSentAt === null ? { ...row, pushSentAt: at } : row,
       )
+    },
+
+    recordPushSend: async (row) => {
+      // Like the foreign key: a deleted subscription leaves null.
+      const subscriptionId = state.subscriptions.some((s) => s.id === row.subscriptionId)
+        ? (row.subscriptionId ?? null)
+        : null
+      state.pushSends = [
+        ...state.pushSends,
+        {
+          id: takeId(),
+          faultId: row.faultId,
+          subscriptionId,
+          platform: row.platform,
+          event: row.event,
+          attempt: row.attempt,
+          sentAt: row.sentAt,
+          statusCode: row.statusCode ?? null,
+          accepted: row.accepted,
+        },
+      ]
     },
 
     isFaultCleared: async (faultId) =>

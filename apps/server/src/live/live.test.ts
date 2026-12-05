@@ -10,6 +10,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { createApp } from '../app.ts'
 import { runOfflineTick, seenFrom } from '../offline/timer.ts'
 import { createMemoryStore } from '../readings/memory-store.ts'
+import { createMemoryEvalStore } from '../eval/memory-store.ts'
 import { manualClock, recordingPush, silentLog } from '../testing.ts'
 import { createLiveHub, LIVE_CLIENT_CAP, sameBoard } from './hub.ts'
 import { PING_MS } from './routes.ts'
@@ -40,6 +41,8 @@ const setup = () => {
   const clock = manualClock('2026-12-03T10:00:00.000Z')
   const app = createApp({
     deviceKey: DEVICE_KEY,
+    evalStore: createMemoryEvalStore(state).store,
+    bootedAt: new Date('2026-12-03T09:00:00.000Z'),
     store,
     push,
     live,

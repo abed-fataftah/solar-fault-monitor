@@ -30,15 +30,16 @@ export const createWebPushSender =
           timeout: PUSH_TIMEOUT_MS,
         },
       )
-      return res.statusCode >= 200 && res.statusCode <= 299 ? 'accepted' : 'failed'
+      const outcome = res.statusCode >= 200 && res.statusCode <= 299 ? 'accepted' : 'failed'
+      return { outcome, statusCode: res.statusCode }
     } catch (error) {
       const status = error instanceof WebPushError ? error.statusCode : undefined
-      if (status === 404 || status === 410) return 'gone'
+      if (status === 404 || status === 410) return { outcome: 'gone', statusCode: status }
       log.warn('push send failed', {
         host: new URL(subscription.endpoint).host,
         status,
         error: error instanceof Error ? error.message : String(error),
       })
-      return 'failed'
+      return { outcome: 'failed', statusCode: status ?? null }
     }
   }

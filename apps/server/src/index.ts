@@ -1,6 +1,7 @@
 import { serve } from '@hono/node-server'
 import { createApp } from './app.ts'
 import { createDb } from './db/client.ts'
+import { createDbEvalStore } from './eval/store.ts'
 import { parseEnv } from './env.ts'
 import { log } from './log.ts'
 import { createLiveHub } from './live/hub.ts'
@@ -24,6 +25,7 @@ const {
   APP_ORIGIN,
   DATABASE_URL,
   DEVICE_KEY,
+  EVAL_KEY,
   VAPID_PUBLIC_KEY,
   VAPID_PRIVATE_KEY,
   VAPID_SUBJECT,
@@ -42,7 +44,18 @@ const push = createPushDispatcher({
   log,
 })
 const live = createLiveHub()
-const app = createApp({ appOrigin: APP_ORIGIN, deviceKey: DEVICE_KEY, store, push, live, now, log })
+const app = createApp({
+  appOrigin: APP_ORIGIN,
+  deviceKey: DEVICE_KEY,
+  ...(EVAL_KEY === undefined ? {} : { evalKey: EVAL_KEY }),
+  evalStore: createDbEvalStore(db),
+  bootedAt: bootAt,
+  store,
+  push,
+  live,
+  now,
+  log,
+})
 const stopPrune = startPruneTimer(db, log)
 const offlineAfterS = await store.offlineAfterS()
 const { board: bootBoard } = await store.snapshot()

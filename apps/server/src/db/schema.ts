@@ -1,8 +1,17 @@
 // Database schema, spec 0002 ("Data model"). Every invariant the database can
 // hold is a constraint here, not only an app check.
-import { FAULT_TYPES, LOCALES, type Limits } from '@solar/shared'
+import {
+  EVAL_RUN_KINDS,
+  FAULT_TYPES,
+  LOCALES,
+  PUSH_EVENTS,
+  PUSH_PLATFORMS,
+  QUIET_SCENARIOS,
+  type Limits,
+} from '@solar/shared'
 import { sql } from 'drizzle-orm'
 import {
+  type AnyPgColumn,
   bigint,
   boolean,
   check,
@@ -26,6 +35,10 @@ const rawCount = (name: string) => smallint(name).notNull()
 
 export const faultType = pgEnum('fault_type', FAULT_TYPES)
 export const locale = pgEnum('locale', LOCALES)
+export const pushPlatform = pgEnum('push_platform', PUSH_PLATFORMS)
+export const pushEvent = pgEnum('push_event', PUSH_EVENTS)
+export const evalRunKind = pgEnum('eval_run_kind', EVAL_RUN_KINDS)
+export const evalQuietScenario = pgEnum('eval_quiet_scenario', QUIET_SCENARIOS)
 
 export const readings = pgTable(
   'readings',
@@ -95,6 +108,8 @@ export const pushSubscriptions = pgTable('push_subscriptions', {
   p256dh: text('p256dh').notNull(),
   auth: text('auth').notNull(),
   locale: locale('locale').notNull(),
+  /** From the subscribe request's User-Agent, never the User-Agent itself (spec 0012, AC-9). */
+  platform: pushPlatform('platform').notNull().default('other'),
   createdAt: utc('created_at').notNull().defaultNow(),
   lastSeenAt: utc('last_seen_at').notNull().defaultNow(),
 })
@@ -126,6 +141,128 @@ export const settings = pgTable(
   ],
 )
 
+// ---- Fault detection evaluation (spec 0012). Raw facts only; outcomes are
+// computed on read by eval/score.ts and never stored.
+
+export const pushSends = pgTable(
+  'push_sends',
+  {
+    id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+    faultId: bigint('fault_id', { mode: 'number' })
+      .notNull()
+      .references(() => faults.id, { onDelete: 'restrict' }),
+    subscriptionId: bigint('subscription_id', { mode: 'number' }).references(
+      () => pushSubscriptions.id,
+      { onDelete: 'set null' },
+    ),
+    platform: pushPlatform('platform').notNull(),
+    event: pushEvent('event').notNull(),
+    attempt: smallint('attempt').notNull(),
+    /** When the push service answered (or the send failed). */
+    sentAt: utc('sent_at').notNull(),
+    /** Null on a network error. */
+    statusCode: smallint('status_code'),
+    accepted: boolean('accepted').notNull(),
+  },
+  (t) => [
+    index('push_sends_fault_id_idx').on(t.faultId),
+    check('push_sends_attempt_check', sql`${t.attempt} in (1, 2)`),
+  ],
+)
+
+export const pushReceipts = pgTable(
+  'push_receipts',
+  {
+    id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+    faultId: bigint('fault_id', { mode: 'number' })
+      .notNull()
+      .references(() => faults.id, { onDelete: 'restrict' }),
+    subscriptionId: bigint('subscription_id', { mode: 'number' }).references(
+      () => pushSubscriptions.id,
+      { onDelete: 'set null' },
+    ),
+    event: pushEvent('event').notNull(),
+    platform: pushPlatform('platform').notNull(),
+    receivedAt: utc('received_at').notNull(),
+  },
+  (t) => [
+    unique('push_receipts_once').on(t.faultId, t.subscriptionId, t.event),
+    index('push_receipts_received_at_idx').on(t.receivedAt),
+  ],
+)
+
+export const evalSessions = pgTable(
+  'eval_sessions',
+  {
+    id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+    label: text('label').notNull(),
+    note: text('note'),
+    startedAt: utc('started_at').notNull(),
+    endedAt: utc('ended_at'),
+    limits: jsonb('limits').$type<Limits>(),
+    offlineAfterS: integer('offline_after_s').notNull(),
+    excluded: boolean('excluded').notNull().default(false),
+    excludeReason: text('exclude_reason'),
+  },
+  (t) => [
+    uniqueIndex('eval_sessions_one_open')
+      .on(sql`(true)`)
+      .where(sql`${t.endedAt} is null`),
+    check('eval_sessions_label_length', sql`char_length(${t.label}) between 1 and 80`),
+    check('eval_sessions_ended_after_started', sql`${t.endedAt} >= ${t.startedAt}`),
+    check('eval_sessions_exclude_reason', sql`${t.excluded} = (${t.excludeReason} is not null)`),
+  ],
+)
+
+export const evalRuns = pgTable(
+  'eval_runs',
+  {
+    id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+    sessionId: bigint('session_id', { mode: 'number' })
+      .notNull()
+      .references(() => evalSessions.id, { onDelete: 'restrict' }),
+    kind: evalRunKind('kind').notNull(),
+    expectedType: faultType('expected_type'),
+    demo: boolean('demo'),
+    method: text('method'),
+    chainFrom: bigint('chain_from', { mode: 'number' }).references((): AnyPgColumn => evalRuns.id, {
+      onDelete: 'restrict',
+    }),
+    quietScenario: evalQuietScenario('quiet_scenario'),
+    windowS: integer('window_s'),
+    clearWindowS: integer('clear_window_s'),
+    startedAt: utc('started_at').notNull(),
+    restoredAt: utc('restored_at'),
+    endedAt: utc('ended_at'),
+    aborted: boolean('aborted').notNull().default(false),
+    invalid: boolean('invalid').notNull().default(false),
+    invalidReason: text('invalid_reason'),
+    note: text('note'),
+  },
+  (t) => [
+    index('eval_runs_session_id_idx').on(t.sessionId),
+    uniqueIndex('eval_runs_one_open')
+      .on(sql`(true)`)
+      .where(sql`${t.endedAt} is null`),
+    check(
+      'eval_runs_kind_fields',
+      sql`(${t.kind} = 'trial' and ${t.expectedType} is not null and ${t.demo} is not null and ${t.method} is not null and ${t.windowS} is not null and ${t.clearWindowS} is not null and ${t.quietScenario} is null)
+        or (${t.kind} = 'quiet' and ${t.quietScenario} is not null and ${t.expectedType} is null and ${t.demo} is null and ${t.method} is null and ${t.chainFrom} is null and ${t.windowS} is null and ${t.clearWindowS} is null and ${t.restoredAt} is null)`,
+    ),
+    check('eval_runs_chain_only_demo', sql`${t.chainFrom} is null or ${t.demo}`),
+    check('eval_runs_offline_not_demo', sql`${t.expectedType} <> 'offline' or not ${t.demo}`),
+    check(
+      'eval_runs_method_length',
+      sql`${t.method} is null or char_length(${t.method}) between 1 and 80`,
+    ),
+    check('eval_runs_windows_positive', sql`${t.windowS} > 0 and ${t.clearWindowS} > 0`),
+    check('eval_runs_restored_after_started', sql`${t.restoredAt} >= ${t.startedAt}`),
+    check('eval_runs_ended_after_started', sql`${t.endedAt} >= ${t.startedAt}`),
+    check('eval_runs_invalid_reason', sql`${t.invalid} = (${t.invalidReason} is not null)`),
+    check('eval_runs_invalid_only_ended', sql`not ${t.invalid} or ${t.endedAt} is not null`),
+  ],
+)
+
 export type ReadingRow = typeof readings.$inferSelect
 export type NewReadingRow = typeof readings.$inferInsert
 export type FaultRow = typeof faults.$inferSelect
@@ -133,3 +270,9 @@ export type NewFaultRow = typeof faults.$inferInsert
 export type PushSubscriptionRow = typeof pushSubscriptions.$inferSelect
 export type BoardStateRow = typeof boardState.$inferSelect
 export type SettingsRow = typeof settings.$inferSelect
+export type PushSendRow = typeof pushSends.$inferSelect
+export type NewPushSendRow = typeof pushSends.$inferInsert
+export type PushReceiptRow = typeof pushReceipts.$inferSelect
+export type EvalSessionRow = typeof evalSessions.$inferSelect
+export type EvalRunRow = typeof evalRuns.$inferSelect
+export type NewEvalRunRow = typeof evalRuns.$inferInsert

@@ -11,13 +11,22 @@ import {
   type FaultPage,
   type FaultsQuery,
   type LiveSnapshot,
+  type PushPlatform,
   type PushSubscribeBody,
   type ReadingDto,
   type ReadingPost,
 } from '@solar/shared'
 import { and, desc, eq, gte, inArray, isNull, lt, notInArray, sql } from 'drizzle-orm'
 import type { Db } from '../db/client.ts'
-import { boardState, faults, pushSubscriptions, readings, settings } from '../db/schema.ts'
+import {
+  boardState,
+  faults,
+  pushSends,
+  pushSubscriptions,
+  readings,
+  settings,
+  type NewPushSendRow,
+} from '../db/schema.ts'
 import { toFaultPage } from '../faults/page.ts'
 import { toBoardStatus } from '../live/board.ts'
 import { planOffline } from '../offline/offline.ts'
@@ -53,11 +62,18 @@ export type Store = {
   readonly faultDetail: (id: number) => Promise<FaultDetail | null>
   /** `GET /api/faults`: newest first by id, ids below `cursor`, filtered by `demo` when set. */
   readonly listFaults: (query: FaultsQuery) => Promise<FaultPage>
-  readonly upsertSubscription: (body: PushSubscribeBody, now: Date) => Promise<void>
+  /** Upserts on `endpoint`; `platform` is updated on every resubscribe (spec 0012, AC-9). */
+  readonly upsertSubscription: (
+    body: PushSubscribeBody,
+    now: Date,
+    platform: PushPlatform,
+  ) => Promise<void>
   readonly deleteSubscription: (endpoint: string) => Promise<void>
   readonly listSubscriptions: () => Promise<readonly Subscription[]>
   /** Sets `push_sent_at` only while it is null. */
   readonly markPushSent: (faultId: number, at: Date) => Promise<void>
+  /** One `push_sends` row per send attempt (spec 0012, AC-9). */
+  readonly recordPushSend: (row: NewPushSendRow) => Promise<void>
   readonly isFaultCleared: (faultId: number) => Promise<boolean>
   /** Open faults opened at or after `since` with a null `push_sent_at` (boot push, AC-8). */
   readonly faultsAwaitingPush: (since: Date) => Promise<readonly FaultDto[]>
@@ -240,7 +256,7 @@ export const createDbStore = (db: Db): Store => {
       return toFaultPage(rows.map(toFaultDto), limit)
     },
 
-    upsertSubscription: (body, now) =>
+    upsertSubscription: (body, now, platform) =>
       db.transaction(async (tx) => {
         await tx
           .insert(pushSubscriptions)
@@ -249,6 +265,7 @@ export const createDbStore = (db: Db): Store => {
             p256dh: body.keys.p256dh,
             auth: body.keys.auth,
             locale: body.locale,
+            platform,
             createdAt: now,
             lastSeenAt: now,
           })
@@ -258,6 +275,7 @@ export const createDbStore = (db: Db): Store => {
               p256dh: body.keys.p256dh,
               auth: body.keys.auth,
               locale: body.locale,
+              platform,
               lastSeenAt: now,
             },
           })
@@ -277,6 +295,8 @@ export const createDbStore = (db: Db): Store => {
     listSubscriptions: () =>
       db
         .select({
+          id: pushSubscriptions.id,
+          platform: pushSubscriptions.platform,
           endpoint: pushSubscriptions.endpoint,
           p256dh: pushSubscriptions.p256dh,
           auth: pushSubscriptions.auth,
@@ -289,6 +309,10 @@ export const createDbStore = (db: Db): Store => {
         .update(faults)
         .set({ pushSentAt: at })
         .where(and(eq(faults.id, faultId), isNull(faults.pushSentAt)))
+    },
+
+    recordPushSend: async (row) => {
+      await db.insert(pushSends).values(row)
     },
 
     isFaultCleared: async (faultId) => {

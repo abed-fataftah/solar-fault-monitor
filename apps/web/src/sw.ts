@@ -3,6 +3,8 @@ import { PushPayloadSchema } from '@solar/shared'
 import { clientsClaim } from 'workbox-core'
 import { cleanupOutdatedCaches, precacheAndRoute } from 'workbox-precaching'
 import { isAppUrl, type NavigateMessage } from './alerts/sw-message'
+import { sendReceipt } from './alerts/sw-receipt'
+import { API_URL } from './api'
 
 declare const self: ServiceWorkerGlobalScope
 
@@ -53,7 +55,15 @@ self.addEventListener('push', (event) => {
           renotify: true,
           data,
         }
-  event.waitUntil(self.registration.showNotification(payload?.title ?? FALLBACK_TITLE, options))
+  // The receipt goes after the notification shows, inside the same waitUntil (spec 0012, AC-10).
+  event.waitUntil(
+    self.registration.showNotification(payload?.title ?? FALLBACK_TITLE, options).then(() =>
+      sendReceipt(API_URL, payload, async () => {
+        const subscription = await self.registration.pushManager.getSubscription()
+        return subscription?.endpoint
+      }),
+    ),
+  )
 })
 
 self.addEventListener('notificationclick', (event) => {
