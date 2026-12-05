@@ -209,29 +209,29 @@ Relationships: session 1:N runs; run 0..1:1 chained next run; fault 1:N sends an
 Tracer Bullet: one overheat trial scored end to end on the fake board first, then the phone leg, then the rest of the run kinds, then the report, then the real evaluation.
 
 **Milestone 1. Thin thread: one trial scored** (fake board, local server)
-1. Migration for `eval_sessions`, `eval_runs`, `push_sends`, `push_receipts`, `push_subscriptions.platform` and their enums, checks and indexes (the whole target model in one migration, since every slice needs it), applied to the Neon dev branch, satisfies **AC-2**, **AC-3**, **AC-9**, **AC-10**
-2. `packages/shared/src/eval/`: request schemas, `EvalSessionDto`, `ScoredRunDto`, `EvalReportDto`, the `conflict` error shape; `EVAL_KEY` in the env schema and `.env.example`, satisfies **AC-1**, **AC-2**, **AC-3**
-3. `apps/server/src/eval/`: key middleware, store (DB and memory), state, session and run routes with the server marks and window constants, satisfies **AC-1**, **AC-2**, **AC-3**
-4. `score.ts`: detection outcomes, clearing and the board side stages, with Vitest over hand built fault timelines, satisfies **AC-6**, **AC-7**, **AC-11**
-5. Bare runner: resume through `state`, one overheat trial with Enter, poll, restore, end, outcome line, checked with `corepack pnpm fake-board`, satisfies **AC-12**
+1. [x] Migration for `eval_sessions`, `eval_runs`, `push_sends`, `push_receipts`, `push_subscriptions.platform` and their enums, checks and indexes (the whole target model in one migration, since every slice needs it), applied to the Neon dev branch, satisfies **AC-2**, **AC-3**, **AC-9**, **AC-10**
+2. [x] `packages/shared/src/eval/`: request schemas, `EvalSessionDto`, `ScoredRunDto`, `EvalReportDto`, the `conflict` error shape; `EVAL_KEY` in the env schema and `.env.example`, satisfies **AC-1**, **AC-2**, **AC-3**
+3. [x] `apps/server/src/eval/`: key middleware, store (DB and memory), state, session and run routes with the server marks and window constants, satisfies **AC-1**, **AC-2**, **AC-3**
+4. [x] `score.ts`: detection outcomes, clearing and the board side stages, with Vitest over hand built fault timelines, satisfies **AC-6**, **AC-7**, **AC-11**
+5. [x] Bare runner: resume through `state`, one overheat trial with Enter, poll, restore, end, outcome line, checked with `corepack pnpm fake-board`, satisfies **AC-12**
 
 **Milestone 2. Per phone sends and receipts**
-6. Subscribe sets `platform`; the dispatcher writes `push_sends` for every attempt; tests updated, satisfies **AC-9**
-7. `PushPayload` gains optional `faultId` and `event`; `POST /api/push/receipts` with the gate and the once rule, plus route tests, satisfies **AC-10**
-8. Service worker posts the receipt after `showNotification` with the 5 s timeout; the runner prints sends and receipts; the scorer adds per phone stages, back to normal time, retries and coverage, satisfies **AC-10**, **AC-11**, **AC-12**
+6. [x] Subscribe sets `platform`; the dispatcher writes `push_sends` for every attempt; tests updated, satisfies **AC-9**
+7. [x] `PushPayload` gains optional `faultId` and `event`; `POST /api/push/receipts` with the gate and the once rule, plus route tests, satisfies **AC-10**
+8. [x] Service worker posts the receipt after `showNotification` with the 5 s timeout; the runner prints sends and receipts; the scorer adds per phone stages, back to normal time, retries and coverage, satisfies **AC-10**, **AC-11**, **AC-12**
 
 **Milestone 3. Every run kind**
-9. Start guards (`fault_open`, `demo_on`, `dark`, `limits_changed`), the chained demo start in one transaction, and invalidate, with route tests, satisfies **AC-3**, **AC-4**, **AC-5**
-10. Extra faults, reopened, quiet false alarms, late, wrong mode and misclassification, with Vitest cases from the scenarios above, satisfies **AC-6**, **AC-8**
-11. Runner: plan progress and suggestion, method defaults, plain word 409 reasons, quiet runs with countdown, demo cycle mode with the 12 s countdown, Ctrl+C abort, `bootedAt` watch, invalidate, end and exclude session, checked with the fake board `demo`, `shading`, `cut` and `offline` scenarios, satisfies **AC-4**, **AC-5**, **AC-12**
+9. [x] Start guards (`fault_open`, `demo_on`, `dark`, `limits_changed`), the chained demo start in one transaction, and invalidate, with route tests, satisfies **AC-3**, **AC-4**, **AC-5**
+10. [x] Extra faults, reopened, quiet false alarms, late, wrong mode and misclassification, with Vitest cases from the scenarios above, satisfies **AC-6**, **AC-8**
+11. [x] Runner: plan progress and suggestion, method defaults, plain word 409 reasons, quiet runs with countdown, demo cycle mode with the 12 s countdown, Ctrl+C abort, `bootedAt` watch, invalidate, end and exclude session, checked with the fake board `demo`, `shading`, `cut` and `offline` scenarios, satisfies **AC-4**, **AC-5**, **AC-12**
 
 **Milestone 4. Report**
-12. `GET /api/eval/report` with the aggregates (Wilson interval, zero bound, limits warning), and `eval-report.ts` writing `results.md`, `runs.csv` and `receipts.csv`, with a determinism test, satisfies **AC-11**, **AC-13**
-13. `EVAL_KEY` on Render, deploy, and a short dry run session against the deployed server with a real iPhone and Android receipt each, then exclude it, satisfies **AC-1**, **AC-10**
+12. [x] `GET /api/eval/report` with the aggregates (Wilson interval, zero bound, limits warning), and `eval-report.ts` writing `results.md`, `runs.csv` and `receipts.csv`, with a determinism test, satisfies **AC-11**, **AC-13**
+13. [ ] `EVAL_KEY` on Render, deploy, and a short dry run session against the deployed server with a real iPhone and Android receipt each, then exclude it, satisfies **AC-1**, **AC-10**
 
 **Milestone 5. Run the evaluation** (needs features 5, 6 and 9 proven on the real board)
-14. Sessions over several days and light conditions until the plan is met, excluding a broken session or invalidating a botched run with a reason, satisfies **AC-14**
-15. Generate and commit the report; write the methods paragraph (stimulus methods, windows, limits, the Enter mark bias, the early grace) beside it in `docs/evaluation/README.md`, satisfies **AC-13**, **AC-14**
+14. [ ] Sessions over several days and light conditions until the plan is met, excluding a broken session or invalidating a botched run with a reason, satisfies **AC-14**
+15. [ ] Generate and commit the report; write the methods paragraph (stimulus methods, windows, limits, the Enter mark bias, the early grace) beside it in `docs/evaluation/README.md`, satisfies **AC-13**, **AC-14**
 
 ## Consequences
 
