@@ -18,7 +18,14 @@ const CLOSED = 2
 /** Wait before reopening a stream the server answered with an error. */
 export const STREAM_RETRY_MS = 5000
 
-export const STREAM_EVENT_NAMES: readonly SseEventName[] = ['reading', 'fault', 'board', 'ping']
+export const STREAM_EVENT_NAMES: readonly SseEventName[] = [
+  'reading',
+  'fault',
+  'board',
+  // After a limits save, so every open phone updates (spec 0014, AC-13).
+  'limits',
+  'ping',
+]
 
 export type LiveStreamDeps = {
   readonly open: () => StreamSource

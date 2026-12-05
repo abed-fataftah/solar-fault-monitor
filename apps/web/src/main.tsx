@@ -8,6 +8,7 @@ import { ServiceWorkerNavigation } from './alerts/sw-navigation'
 import { ChartsPage } from './charts/charts-page'
 import { HistoryPage } from './history/history-page'
 import { initI18n } from './i18n'
+import { LimitsPage } from './limits/limits-page'
 import { LivePage } from './live/live-page'
 import { LiveLayout } from './live/live-provider'
 import { PanelPage } from './panel3d/panel-page'
@@ -48,6 +49,8 @@ if (import.meta.env.DEV && window.location.pathname === '/ui') {
               <Route path="/panel" element={<PanelPage />} />
               <Route path="/history" element={<HistoryPage />} />
               <Route path="/charts" element={<ChartsPage />} />
+              {/* Inside the layout, so `board` stays live for the badges (spec 0014, AC-10). */}
+              <Route path="/limits" element={<LimitsPage />} />
             </Route>
             <Route path="/faults/:id" element={<FaultPage />} />
           </Routes>

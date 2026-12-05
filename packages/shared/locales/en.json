@@ -186,5 +186,70 @@
     "bandOngoing": "started {{started}}, ongoing",
     "bandCleared": "started {{started}}, cleared {{cleared}}",
     "readoutValue": "<bdi>{{avg}}</bdi> (<bdi>{{min}}</bdi> to <bdi>{{max}}</bdi>)"
+  },
+  "limits": {
+    "open": "Fault limits",
+    "title": "Fault limits",
+    "intro": "The board checks every reading against these limits. A change reaches it with its next reading, and the board confirms it here.",
+    "back": "Back",
+    "boardOwn": "Using the board's own limits. Nothing has been set from the app yet.",
+    "boardSection": "Board limits",
+    "boardSectionHint": "The Uno decides these faults itself, so the LED, LCD and buzzer keep working without WiFi.",
+    "serverSection": "Offline alert",
+    "serverSectionHint": "The server opens an offline fault when no reading arrives for this long.",
+    "fields": {
+      "ot": "Overheat",
+      "lo": "Low output",
+      "sh": "Shading",
+      "offlineAfterS": "Offline time"
+    },
+    "units": {
+      "ot": "°C",
+      "lo": "W",
+      "sh": "%",
+      "offlineAfterS": "s"
+    },
+    "range": "<bdi>{{min}}</bdi> to <bdi>{{max}} {{unit}}</bdi>",
+    "clears": {
+      "ot": "Clears below <bdi>{{value}} {{unit}}</bdi>",
+      "lo": "Clears above <bdi>{{value}} {{unit}}</bdi>",
+      "sh": "Clears above <bdi>{{value}} {{unit}}</bdi>"
+    },
+    "clearsUnknown": "Clear point shows once the value is valid",
+    "decrease": "Lower {{field}}",
+    "increase": "Raise {{field}}",
+    "status": {
+      "applied": "Applied",
+      "waiting": "Waiting for the board",
+      "offline": "Will apply when the board reconnects",
+      "not_taken": "Not taken yet"
+    },
+    "notTakenHint": "The board hasn't taken this yet. Check the ESP32 to Uno wire (pin 9).",
+    "announce": "{{field}}: {{status}}",
+    "errors": {
+      "required": "Enter a value",
+      "notNumber": "Enter a number",
+      "range": "Use a value from {{min}} to {{max}}",
+      "step": "Use steps of {{step}}",
+      "server": "The server didn't accept this value"
+    },
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Limits saved",
+    "saveFailed": "Couldn't save. Try again.",
+    "defaults": "Use board defaults",
+    "key": {
+      "label": "Admin key",
+      "hint": "Needed once on this phone to change limits. You'll find it in the Render dashboard.",
+      "continue": "Continue",
+      "cancel": "Cancel",
+      "wrong": "Wrong admin key",
+      "required": "Enter the admin key",
+      "forget": "Forget key",
+      "forgotten": "Admin key forgotten"
+    },
+    "loading": "Loading the limits…",
+    "error": "Couldn't load the limits",
+    "retry": "Retry"
   }
 }

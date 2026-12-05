@@ -17,6 +17,8 @@ export type AppShellProps = {
   readonly header?: ReactNode
   /** The active tab; by default the one whose link matches the current path. */
   readonly activeTab?: TabKey | null
+  /** False on a screen you leave with its back button (`/limits`, spec 0014, AC-10). */
+  readonly tabBar?: boolean
 }
 
 /**
@@ -25,7 +27,7 @@ export type AppShellProps = {
  * bottom clearance so focus never hides under the bar, the one polite live
  * region, and the toast viewport.
  */
-export function AppShell({ children, header, activeTab }: AppShellProps) {
+export function AppShell({ children, header, activeTab, tabBar = true }: AppShellProps) {
   const { t } = useTranslation()
   const { pathname } = useLocation()
   const active = activeTab === undefined ? tabForPath(pathname) : activeTab
@@ -44,15 +46,18 @@ export function AppShell({ children, header, activeTab }: AppShellProps) {
             </span>
             <span className="text-wordmark font-semibold">{t('app.name')}</span>
           </div>
-          <TabBar activeKey={active} placement="inline" className="hidden lg:block" />
+          {tabBar && <TabBar activeKey={active} placement="inline" className="hidden lg:block" />}
           {header !== undefined && <div className="flex items-center gap-2.5">{header}</div>}
         </header>
 
-        <main id="main" className={cn(width, 'px-4 pb-(--tabbar-clearance) lg:pb-8')}>
+        <main
+          id="main"
+          className={cn(width, 'px-4 lg:pb-8', tabBar ? 'pb-(--tabbar-clearance)' : 'pb-8')}
+        >
           {children}
         </main>
 
-        <TabBar activeKey={active} placement="floating" className="lg:hidden" />
+        {tabBar && <TabBar activeKey={active} placement="floating" className="lg:hidden" />}
 
         <div id={LIVE_REGION_ID} aria-live="polite" aria-atomic="true" className="sr-only" />
         <ToastViewport />

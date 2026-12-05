@@ -2,6 +2,7 @@
 // always rendered with aria-hidden: a word sits next to each one.
 import {
   Activity,
+  ArrowLeft,
   ArrowRight,
   Box,
   ChartLine,
@@ -9,13 +10,17 @@ import {
   FlaskConical,
   History,
   LocateFixed,
+  KeyRound,
   LoaderCircle,
+  Minus,
   Moon,
   OctagonAlert,
   PlugZap,
+  Plus,
   RefreshCw,
   RotateCcw,
   RotateCw,
+  Settings,
   Sun,
   SunDim,
   Thermometer,
@@ -47,6 +52,15 @@ export const icons = {
   rotateLeft: RotateCcw,
   rotateRight: RotateCw,
   resetView: LocateFixed,
+  back: ArrowLeft,
+  limits: Settings,
+  decrease: Minus,
+  increase: Plus,
+  adminKey: KeyRound,
+  limitApplied: CircleCheck,
+  limitWaiting: LoaderCircle,
+  limitOffline: WifiOff,
+  limitNotTaken: TriangleAlert,
 } as const
 
 /** One icon per live number, for the labels pinned on the 3D panel (spec 0007, AC-4). */

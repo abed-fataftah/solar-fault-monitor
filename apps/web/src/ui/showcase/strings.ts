@@ -78,6 +78,14 @@ const en = {
   chartEmpty: 'empty range, board offline (bands and limits still draw)',
   chartLoading: 'loading',
   chartError: 'error',
+  limits: 'Fault limits (spec 0014)',
+  limitApplied: 'applied',
+  limitWaiting: 'waiting for the board',
+  limitOffline: 'board offline',
+  limitNotTaken: 'not taken after 2 min',
+  limitInvalid: 'invalid value',
+  limitServer: 'server field, no badge',
+  limitGear: 'gear on Live',
 } as const
 
 type ShowcaseStrings = { readonly [K in keyof typeof en]: string }
@@ -152,6 +160,14 @@ const ar: ShowcaseStrings = {
   chartEmpty: 'مدة فارغة، الجهاز غير متصل (الأشرطة والحدود ما زالت ظاهرة)',
   chartLoading: 'تحميل',
   chartError: 'خطأ',
+  limits: 'حدود الأعطال (المواصفة 0014)',
+  limitApplied: 'مُطبّق',
+  limitWaiting: 'بانتظار اللوحة',
+  limitOffline: 'اللوحة غير متصلة',
+  limitNotTaken: 'لم يُطبّق بعد دقيقتين',
+  limitInvalid: 'قيمة غير صحيحة',
+  limitServer: 'حقل الخادم، دون شارة',
+  limitGear: 'زر الترس في الشاشة الحية',
 }
 
 export const showcaseStrings: Readonly<Record<Locale, ShowcaseStrings>> = { en, ar }

@@ -15,6 +15,7 @@ import { WAKE_TIMEOUT_MS } from '@/alerts/fault-poll'
 import { foldReading, type CachedSeries } from '@/charts/series-model'
 import { SERIES_QUERY_ROOT, seriesQueryKey } from '@/charts/use-series'
 import { FAULTS_QUERY_ROOT } from '@/history/history-query'
+import { LIMITS_QUERY_KEY } from '@/limits/use-limits'
 import { applyLiveEvent, type LinkState } from './live-model'
 import { startLiveStream } from './live-stream'
 
@@ -37,6 +38,11 @@ export const handleLiveEvent = (
 ): void => {
   // A ping only feeds the watchdog; it never touches the cache.
   if (event.event === 'ping') return
+  // A save on any phone: the limits screen takes it (spec 0014, AC-13).
+  if (event.event === 'limits') {
+    queryClient.setQueryData(LIMITS_QUERY_KEY, event.data)
+    return
+  }
   if (event.event === 'fault') {
     void queryClient.invalidateQueries({ queryKey: FAULTS_QUERY_ROOT })
     // Every cached chart range refetches its fault bands when shown (spec 0013, AC-9).
@@ -54,6 +60,10 @@ export const handleLiveEvent = (
   queryClient.setQueryData<LiveSnapshot>(LIVE_QUERY_KEY, applyLiveEvent(before, event))
   if (event.event === 'fault' && newlyOpened(before, event.data)) onFaultOpened(event.data)
 }
+
+/** A `board` event that turns `online` from false to true (an unknown before is the page load). */
+export const cameOnline = (before: LiveSnapshot | undefined, event: SseEvent): boolean =>
+  event.event === 'board' && event.data.online && before !== undefined && !before.board.online
 
 export const useLive = (onFaultOpened: (fault: FaultDto) => void) => {
   const queryClient = useQueryClient()
@@ -77,6 +87,10 @@ export const useLive = (onFaultOpened: (fault: FaultDto) => void) => {
 
   const [link, setLink] = useState<LinkState>('connecting')
 
+  // When the app last saw the board come online; the page load counts (spec
+  // 0014, AC-11), so a board that just reconnected gets its full 2 minutes.
+  const [onlineSince, setOnlineSince] = useState(() => Date.now())
+
   useEffect(() => {
     const refetch = () => {
       void queryClient.invalidateQueries({ queryKey: LIVE_QUERY_KEY })
@@ -84,11 +98,18 @@ export const useLive = (onFaultOpened: (fault: FaultDto) => void) => {
       void queryClient.invalidateQueries({ queryKey: FAULTS_QUERY_ROOT })
       // The 1 h fold missed readings too, so every chart range reloads (spec 0013, AC-9).
       void queryClient.invalidateQueries({ queryKey: SERIES_QUERY_ROOT })
+      // A save may have been missed too (spec 0014, AC-13).
+      void queryClient.invalidateQueries({ queryKey: LIMITS_QUERY_KEY })
     }
     const stream = startLiveStream({
       open: () => new EventSource(`${API_URL}${API_ROUTES.stream}`),
       now: Date.now,
-      onEvent: (event) => handleLiveEvent(queryClient, event, opened),
+      onEvent: (event) => {
+        if (cameOnline(queryClient.getQueryData<LiveSnapshot>(LIVE_QUERY_KEY), event)) {
+          setOnlineSince(Date.now())
+        }
+        handleLiveEvent(queryClient, event, opened)
+      },
       onLink: setLink,
       onReconnected: refetch,
     })
@@ -106,7 +127,7 @@ export const useLive = (onFaultOpened: (fault: FaultDto) => void) => {
     }
   }, [queryClient])
 
-  return { query, link } as const
+  return { query, link, onlineSince } as const
 }
 
 /**

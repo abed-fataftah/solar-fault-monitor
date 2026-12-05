@@ -1,6 +1,12 @@
-import { CHART_RANGES, type ChartRange, type FaultDto } from '@solar/shared'
+import {
+  CHART_RANGES,
+  type ChartRange,
+  type FaultDto,
+  type BoardLimitKey,
+  type LimitStatus,
+} from '@solar/shared'
 import { useState, type ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { currentLocale } from '@/i18n'
 import { AppShell } from '../app-shell'
 import { Button } from '../button'
@@ -15,6 +21,7 @@ import { FaultChips } from '../fault-chip'
 import { icons } from '../icons'
 import { HistoryRow } from '../history-row'
 import { LanguageButton } from '../language-button'
+import { LimitField } from '../limit-field'
 import { announce } from '../live-region'
 import { PanelThumb } from '../panel-thumb'
 import type { PanelPart } from '../fault-part'
@@ -23,6 +30,7 @@ import { StatusBadge } from '../status-badge'
 import { Switch } from '../switch'
 import { TabBar } from '../tab-bar'
 import { Toast } from '../toast'
+import { bidiComponents } from '../trans-components'
 import { ValueTile } from '../value-tile'
 import { isFramed } from './params'
 import * as sample from './samples'
@@ -114,6 +122,73 @@ function State({ label, children }: { readonly label: string; readonly children:
 }
 
 const FORCED_FOCUS = 'outline-2 outline-offset-2 outline-ring'
+
+const LIMIT_SAMPLE_RANGES = {
+  ot: ['30', '80'],
+  lo: ['0.5', '20'],
+  sh: ['15', '54'],
+  offlineAfterS: ['10', '600'],
+} as const
+
+function ShowcaseClears({
+  field,
+  value,
+}: {
+  readonly field: BoardLimitKey
+  readonly value: string | undefined
+}) {
+  const { t } = useTranslation()
+  if (value === undefined) return t('limits.clearsUnknown')
+  return (
+    <Trans
+      i18nKey={`limits.clears.${field}`}
+      values={{ value, unit: t(`limits.units.${field}`) }}
+      components={bidiComponents}
+    />
+  )
+}
+
+/** One limit field in a fixed state, with the real strings (spec 0014, AC-15). */
+function ShowcaseLimit({
+  field,
+  value,
+  clears,
+  status,
+  error,
+}: {
+  readonly field: keyof typeof LIMIT_SAMPLE_RANGES
+  readonly value: string
+  readonly clears?: string
+  readonly status?: LimitStatus
+  readonly error?: string
+}) {
+  const { t } = useTranslation()
+  const unit = t(`limits.units.${field}`)
+  const [min, max] = LIMIT_SAMPLE_RANGES[field]
+  return (
+    <div className="w-full rounded-card bg-card p-5">
+      <LimitField
+        id={`showcase-limit-${field}-${status ?? 'server'}`}
+        label={t(`limits.fields.${field}`)}
+        unit={unit}
+        value={value}
+        inputMode={field === 'sh' || field === 'offlineAfterS' ? 'numeric' : 'decimal'}
+        onChange={() => undefined}
+        onStep={() => undefined}
+        canDecrease
+        canIncrease={error === undefined}
+        range={
+          <Trans i18nKey="limits.range" values={{ min, max, unit }} components={bidiComponents} />
+        }
+        {...(field === 'offlineAfterS'
+          ? {}
+          : { clears: <ShowcaseClears field={field} value={clears} /> })}
+        {...(status === undefined ? {} : { status })}
+        error={error ?? null}
+      />
+    </div>
+  )
+}
 
 function Sections() {
   const { t } = useTranslation()
@@ -399,6 +474,39 @@ function Sections() {
             <ChartsError onRetry={() => showToast(s.chartError)} />
           </State>
         </div>
+      </Section>
+
+      <Section title={s.limits}>
+        <div className="grid w-full gap-6 md:grid-cols-2">
+          <State label={s.limitApplied}>
+            <ShowcaseLimit field="ot" value="45.0" clears="41.0" status="applied" />
+          </State>
+          <State label={s.limitWaiting}>
+            <ShowcaseLimit field="lo" value="2.55" clears="3.06" status="waiting" />
+          </State>
+          <State label={s.limitOffline}>
+            <ShowcaseLimit field="sh" value="32" clears="37" status="offline" />
+          </State>
+          <State label={s.limitNotTaken}>
+            <ShowcaseLimit field="ot" value="35.0" clears="31.0" status="not_taken" />
+          </State>
+          <State label={s.limitInvalid}>
+            <ShowcaseLimit
+              field="sh"
+              value="56"
+              status="applied"
+              error={t('limits.errors.range', { min: 15, max: 54 })}
+            />
+          </State>
+          <State label={s.limitServer}>
+            <ShowcaseLimit field="offlineAfterS" value="30" />
+          </State>
+        </div>
+        <State label={s.limitGear}>
+          <Button variant="secondary" className="size-11 px-0" aria-label={t('limits.open')}>
+            <icons.limits aria-hidden="true" />
+          </Button>
+        </State>
       </Section>
 
       <Section title={s.thumbs}>

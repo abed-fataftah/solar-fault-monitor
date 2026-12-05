@@ -35,6 +35,8 @@ export const applyLiveEvent = (snapshot: LiveSnapshot, event: SseEvent): LiveSna
     case 'board':
       return { ...snapshot, board: event.data }
     case 'ping':
+    // The limits you set live in their own `['limits']` query, not the snapshot (spec 0014).
+    case 'limits':
       return snapshot
     default:
       return event satisfies never

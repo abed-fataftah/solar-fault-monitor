@@ -1,12 +1,14 @@
 import type { FaultDto } from '@solar/shared'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { AlertsControl } from '@/alerts/alerts-control'
 import { PanelView } from '@/panel3d/panel-view'
 import { LAPTOP_QUERY, useMediaQuery } from '@/panel3d/use-media-query'
 import { usePanelFocus } from '@/panel3d/use-panel-focus'
 import { AppShell } from '@/ui/app-shell'
+import { Button } from '@/ui/button'
 import { FaultCard } from '@/ui/fault-card'
+import { icons } from '@/ui/icons'
 import { ValueTile } from '@/ui/value-tile'
 import { LiveHeader } from './live-header'
 import { liveView, type LiveView } from './live-model'
@@ -32,7 +34,14 @@ export function LivePage() {
   }
 
   return (
-    <AppShell header={<LiveHeader view={view} />}>
+    <AppShell
+      header={
+        <>
+          <LiveHeader view={view} />
+          <LimitsLink />
+        </>
+      }
+    >
       <h1 className="sr-only">{t('app.name')}</h1>
       <div className="lg:grid lg:grid-cols-(--layout-split) lg:items-start lg:gap-6">
         {laptop && (
@@ -83,4 +92,16 @@ function StatusText({ status }: { readonly status: LiveView['status'] }) {
     default:
       return status satisfies never
   }
+}
+
+/** The gear that opens the fault limits (spec 0014, AC-10). */
+function LimitsLink() {
+  const { t } = useTranslation()
+  return (
+    <Button asChild variant="secondary" className="size-11 px-0">
+      <Link to="/limits" aria-label={t('limits.open')}>
+        <icons.limits aria-hidden="true" className="size-5" />
+      </Link>
+    </Button>
+  )
 }
