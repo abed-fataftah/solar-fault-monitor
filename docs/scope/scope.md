@@ -28,7 +28,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 9 | Low output, shading and offline faults | Slice 4 | in-progress |
 | 10 | Demo fault button | Slice 5 | in-progress |
 | 11 | Fault history log | Slice 6 | in-progress |
-| 14 | Arabic and English | Slice 7 | planned |
+| 14 | Arabic and English | Slice 7 | in-progress |
 | 15 | Fault detection evaluation | Evaluation | planned |
 | 16 | Defense demo run | Evaluation | planned |
 | 12 | Reading charts | Stretch | planned |
@@ -179,7 +179,14 @@ spec [0010](../specs/0010-fault-history-log/index.md) · code in `apps/web/src/h
 ### 14. Arabic and English
 A language switch for every screen and notification, with Arabic shown right to left.
 **Done when:** every label, fault cause and push text exists in both languages, the choice is remembered, and Arabic lays out right to left with no broken spacing.
+spec [0011](../specs/0011-remembered-language-arabic-review/index.md) · code in `apps/web/src/i18n/`, `packages/shared/locales/`
+- [x] Design it (spec): `/architect arabic and english`
 - [ ] Build it: `/develop arabic and english`
+  - [x] Remembered choice: `solar.lang` in `localStorage`, saved on tap only, read before first render, push follows it (AC-1 to AC-4)
+  - [x] Leftover English and the guard: `app.title` tab title, bilingual service worker fallback, wider right to left source scan (AC-5, AC-6, AC-10)
+  - [ ] Arabic review: you approve the table in spec 0011's `rationale.md`, then apply it, drop `_draft`, add `ar.reviewed.json` and its test (AC-7 to AC-9)
+  - [ ] Right to left pass on every screen at 390 px and the projector, `verify.md` steps (AC-11)
+- [ ] Verify it: `/check verify arabic and english`
 
 ## Evaluation (for the report and defense)
 
