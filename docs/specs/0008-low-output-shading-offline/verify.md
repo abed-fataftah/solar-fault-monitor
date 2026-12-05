@@ -4,19 +4,19 @@ _Steps derived from spec 0008 acceptance criteria. `/check verify` runs these; `
 These are recommendations: run the ones that fit where you are. The commands work today with no hardware. The real board steps need the panel, load and LDR mounted side by side under the demo lamp, and the desk calibration (build plan task 5) done first.
 
 ## Commands
-- [ ] `pio test -e native` in `firmware/uno` (needs gcc; CI runs it, or use a Linux container) → 55 tests pass across `test_faults`, `test_light_faults`, `test_board_outputs`, and the spec 0005 overheat tests still pass → AC-1 to AC-10
+- [x] `pio test -e native` in `firmware/uno` (needs gcc; CI runs it, or use a Linux container) → 55 tests pass across `test_faults`, `test_light_faults`, `test_board_outputs`, and the spec 0005 overheat tests still pass → AC-1 to AC-10
 - [ ] `pio run -e uno` and `pio run -e uno_selftest` in `firmware/uno` → both build; the `limits.h` compile time checks hold → AC-11 (order checks)
-- [ ] `corepack pnpm --filter @solar/server exec vitest run scripts` → 38 tests pass: every frame of every scenario is a valid body, each story matches its timeline, and played through the app each one opens and clears the expected faults → AC-12
-- [ ] `corepack pnpm fake-board --scenario bogus` → prints the scenario list and exits 1 → AC-12
+- [x] `corepack pnpm --filter @solar/server exec vitest run scripts` → 38 tests pass: every frame of every scenario is a valid body, each story matches its timeline, and played through the app each one opens and clears the expected faults → AC-12
+- [x] `corepack pnpm fake-board --scenario bogus` → prints the scenario list and exits 1 → AC-12
 
 ## Fake board against the local server (`corepack pnpm dev` running, app open on your phone or browser)
-- [ ] `corepack pnpm fake-board --scenario shading` → about 17 s in, a shading push; the 3D cells glow with the shading cause; it clears with a "back to normal" push when light returns to 80 % → AC-12
-- [ ] `--scenario night` → the Night badge shows about 12 s in and goes away about 3 s after the light comes back; no push at all → AC-1, AC-12
-- [ ] `--scenario low` → a low output push, the 3D part lights, then clears → AC-12
-- [ ] `--scenario cut` → a panel cut push, the wiring glows, then clears → AC-12
-- [ ] `--scenario mixed` → overheat and shading together (two pushes, two parts lit), both clear; then low output; then the cut opens and low output clears on the same reading, so only one cause stays → AC-6, AC-8, AC-12
-- [ ] `--scenario offline` → posts stop for 40 s; offline opens on the server at about 30 s with a push; it clears when posts come back → AC-12
-- [ ] Any scenario with a wrong `DEVICE_KEY` in `apps/server/.env` → every post logs 401 and nothing opens → AC-12
+- [x] `corepack pnpm fake-board --scenario shading` → about 17 s in, a shading push; the 3D cells glow with the shading cause; it clears with a "back to normal" push when light returns to 80 % → AC-12
+- [x] `--scenario night` → the Night badge shows about 12 s in and goes away about 3 s after the light comes back; no push at all → AC-1, AC-12
+- [x] `--scenario low` → a low output push, the 3D part lights, then clears → AC-12
+- [x] `--scenario cut` → a panel cut push, the wiring glows, then clears → AC-12
+- [x] `--scenario mixed` → overheat and shading together (two pushes, two parts lit), both clear; then low output; then the cut opens and low output clears on the same reading, so only one cause stays → AC-6, AC-8, AC-12
+- [x] `--scenario offline` → posts stop for 40 s; offline opens on the server at about 30 s with a push; it clears when posts come back → AC-12
+- [x] Any scenario with a wrong `DEVICE_KEY` in `apps/server/.env` → every post logs 401 and nothing opens → AC-12
 
 ## Real board (after the desk calibration)
 - [ ] Desk calibration per the spec's table; write the measured `pc`, `lo`, `sh`, `dk`, `BRIGHT_PCT` into `firmware/uno/include/limits.h` with the readings in a comment; the `C` line on `pio device monitor` shows the new `pc`, `lo`, `sh`, `dk` → AC-11
@@ -37,9 +37,9 @@ These are recommendations: run the ones that fit where you are. The commands wor
 - [ ] Each fault bit and its age → the `R` line's age for a fault starts about 2000 ms when its bit first appears
 - [ ] Clear thresholds → light at `sh + 1` to `sh + 4` keeps shading open; `sh + 5` clears it after 10 s
 - [ ] `C` line → the values match `limits.h` after the calibration
-- [ ] Server fault row, push, card, 3D, Night badge → unchanged paths; the fault detail shows the trigger value and limit for each new fault type
+- [x] Server fault row, push, card, 3D, Night badge → unchanged paths; the fault detail shows the trigger value and limit for each new fault type
 - [ ] LCD line 2 turn → with two faults open, each shows for 2 s in the order panel cut, overheat, low output, shading
-- [ ] Fake board values → each scenario's log line shows values that match its fault (light 22 for shading, 0 V for cut, 1.2 W for low)
+- [x] Fake board values → each scenario's log line shows values that match its fault (light 22 for shading, 0 V for cut, 1.2 W for low)
 
 ## Acceptance criteria coverage
 - AC-1 dark flag: Unity, `night` scenario, cup on the real board
