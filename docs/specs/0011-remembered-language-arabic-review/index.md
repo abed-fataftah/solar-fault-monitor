@@ -105,7 +105,7 @@ Tracer Bullet: first the remembered choice end to end (storage, boot, button, pu
 3. [x] **Extend the right to left guard.** Add the float, clear, origin and bg patterns and the `translate-x` pairing check to `ui/source-scan.test.ts`. Satisfies **AC-10**
 4. [x] **Review the Arabic (needs you).** Fill the *Your call* column of the review table in `rationale.md`. Feature 11's (fault history) keys are already in it, so apply this after feature 11's strings are final. Satisfies **AC-9**
 5. [x] **Apply the review.** Write the approved Arabic into `ar.json`. Remove `_draft` (from `ar.json`, `resources.ts` and the `locales.test.ts` draft case). Create `ar.reviewed.json` with every key, export it from `@solar/shared`, and add the reviewed list test. Run `corepack pnpm typecheck` and the tests. Satisfies **AC-7**, **AC-8**, **AC-9**
-6. [ ] **Right to left pass.** Walk every screen in Arabic at 390 px and 1024 px, fix any spacing or wrapping that the longer approved strings cause, and write the `verify.md` steps. Satisfies **AC-11**
+6. [x] **Right to left pass.** Walk every screen in Arabic at 390 px and 1024 px, fix any spacing or wrapping that the longer approved strings cause, and write the `verify.md` steps. Satisfies **AC-11**
 
 ## Consequences
 
