@@ -31,7 +31,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 14 | Arabic and English | Slice 7 | in-progress |
 | 15 | Fault detection evaluation | Evaluation | in-progress |
 | 16 | Defense demo run | Evaluation | planned |
-| 12 | Reading charts | Stretch | planned |
+| 12 | Reading charts | Stretch | in-progress |
 | 13 | Adjustable limits | Stretch | planned |
 
 ## Foundations
@@ -212,10 +212,18 @@ A rehearsed demo that shows every fault through the full chain (LCD, LED, push, 
 
 ## Stretch (only if time allows)
 
-### 12. Reading charts · needs a decision
+### 12. Reading charts
 Charts of voltage, wattage, temperature and light over recent hours, with fault moments marked. Stretch: build only after the evaluation phase is done.
 **Done when:** you can pick a time range, the charts load on a phone without lag, and faults show as marks on the lines.
-- [ ] Design it (spec): `/architect reading charts`
+spec [0013](../specs/0013-reading-charts/index.md) · code in `apps/server/src/charts/`, `apps/web/src/charts/`, `packages/shared/src/api/series.ts`
+- [x] Design it (spec): `/architect reading charts`
+- [ ] Build it: `/develop reading charts`
+  - [x] Thin thread: shared series types, `GET /api/readings/series` with Vitest route tests, Charts tab with one live temperature chart on 1 h (AC-1, AC-3)
+  - [x] Four charts: all four metrics, min to max area, gaps, y domains and ticks, range picker with the remembered range (AC-3, AC-4, AC-5)
+  - [x] Faults, limits and night: tappable fault bands, "Back to charts", limit lines, night shading (AC-2, AC-6, AC-7, AC-8)
+  - [x] Live and crosshair: 1 h fold with exact sums, 15 s tick, refetch rules, crosshair readout with touch and keyboard (AC-9, AC-10)
+  - [ ] States and polish: loading, empty, error, both locales, `/ui` showcase, payload and timing measured on a real phone (AC-11, AC-12, AC-13)
+- [ ] Verify it: `/check verify reading charts`
 
 ### 13. Adjustable limits · needs a decision
 Change the fault limits (overheat temperature, low output level, shading light level, offline time) from the app instead of in code. Stretch: if skipped, limits stay in the Uno sketch (spec 0001 already plans for that), which is fine to explain in your report. The open decision is where the check runs: on the board (so the LCD and LED stay right) or on the server, and how new limits reach the board.
