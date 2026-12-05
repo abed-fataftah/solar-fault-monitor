@@ -38,6 +38,23 @@ const PHYSICAL = new RegExp(
   'g',
 )
 
+// Spec 0011, AC-10: the physical classes still able to slip past PHYSICAL.
+const PHYSICAL_MORE = new RegExp(
+  `${START}(?:float|clear)-(?:left|right)\\b|${START}origin-(?:top-|bottom-)?(?:left|right)\\b|${START}bg-(?:left|right)(?:-top|-bottom)?\\b`,
+  'g',
+)
+
+const TRANSLATE_X = /translate-x-/
+const RTL_TRANSLATE_X = /rtl:[^\s"'`]*translate-x-/
+
+const sample = (text: string): Source => ({ file: 'sample.tsx', text })
+
+/** Files using `translate-x` with no `rtl:` `translate-x` partner. */
+const unpairedTranslate = (files: readonly Source[]): readonly string[] =>
+  files
+    .filter(({ text }) => TRANSLATE_X.test(text) && !RTL_TRANSLATE_X.test(text))
+    .map(({ file }) => file)
+
 const SHADOW = new RegExp(`${START}shadow-(?!glow-critical\\b|glow-warning\\b)[\\w[(-]+`, 'g')
 
 const MOTION_FILES = new Set(['ui/theme.css', 'ui/motion.ts'])
@@ -50,6 +67,28 @@ describe('source scan', () => {
 
   it('uses no physical left or right layout class (AC-6)', () => {
     expect(hits(code, PHYSICAL)).toEqual([])
+  })
+
+  it('uses no physical float, clear, origin or bg position class (spec 0011, AC-10)', () => {
+    expect(hits(code, PHYSICAL_MORE)).toEqual([])
+  })
+
+  it('pairs every translate-x with an rtl: translate-x in the same file (spec 0011, AC-10)', () => {
+    expect(unpairedTranslate(code)).toEqual([])
+  })
+
+  it('catches the spec 0011 patterns it guards against', () => {
+    const bad = sample(
+      "'float-left clear-right origin-left origin-top-right bg-left bg-right-bottom md:float-right'",
+    )
+    expect(hits([bad], PHYSICAL_MORE)).toHaveLength(7)
+    expect(
+      hits([sample("'origin-center bg-center float-start clear-end'")], PHYSICAL_MORE),
+    ).toEqual([])
+    expect(unpairedTranslate([sample("'translate-x-2'")])).toEqual(['sample.tsx'])
+    expect(
+      unpairedTranslate([sample("'data-[on]:translate-x-2 rtl:data-[on]:-translate-x-2'")]),
+    ).toEqual([])
   })
 
   it('uses no shadow other than the two glows (AC-3, AC-6)', () => {

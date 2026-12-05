@@ -1,7 +1,8 @@
 {
   "_draft": true,
   "app": {
-    "name": "Solar"
+    "name": "Solar",
+    "title": "مراقب أعطال اللوح الشمسي"
   },
   "status": {
     "online": "متصل",

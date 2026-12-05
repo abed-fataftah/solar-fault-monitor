@@ -1,6 +1,7 @@
 {
   "app": {
-    "name": "Solar"
+    "name": "Solar",
+    "title": "Solar Fault Monitor"
   },
   "status": {
     "online": "Online",

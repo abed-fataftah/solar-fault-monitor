@@ -15,9 +15,14 @@ precacheAndRoute(self.__WB_MANIFEST)
 
 // Shown when a push cannot be read. iOS revokes permission after a push that
 // shows nothing, so every push shows a notification (spec 0005, AC-12).
-// English on purpose: the worker reads no locale file.
+// Both languages at once: the worker reads no locale file and cannot see the
+// saved choice, so the body carries the English and the Arabic line and the
+// notification uses `dir: 'auto'` with no `lang` (spec 0011, AC-6).
 const FALLBACK_TITLE = 'Solar'
-const FALLBACK_BODY = 'Something changed on your panel. Open the app to see it.'
+const FALLBACK_BODY = [
+  'Something changed on your panel. Open the app to see it.',
+  'حدث تغيير في لوحك. افتح التطبيق لمعرفة التفاصيل.',
+].join('\n')
 const FALLBACK_URL = '/'
 const ICON = '/pwa-192.png'
 
@@ -37,7 +42,7 @@ self.addEventListener('push', (event) => {
   const data: NotificationData = { url: payload?.url ?? FALLBACK_URL }
   const options: NotificationOptions & { renotify?: boolean } =
     payload === null
-      ? { body: FALLBACK_BODY, icon: ICON, lang: 'en', dir: 'ltr', data }
+      ? { body: FALLBACK_BODY, icon: ICON, dir: 'auto', data }
       : {
           body: payload.body,
           tag: payload.tag,

@@ -1,7 +1,7 @@
 import ar from '@solar/shared/locales/ar.json'
 import en from '@solar/shared/locales/en.json'
 import { describe, expect, it } from 'vitest'
-import { firstLocale } from './index'
+import { startLocale } from './index'
 
 // Spec 0004, AC-8: both locale files hold the same keys.
 
@@ -35,14 +35,16 @@ describe('locale files', () => {
   })
 })
 
-describe('firstLocale', () => {
+describe('startLocale', () => {
   it.each([
-    ['ar', 'ar'],
-    ['ar-JO', 'ar'],
-    ['AR-sa', 'ar'],
-    ['en-US', 'en'],
-    ['fr', 'en'],
-  ] as const)('%s starts in %s', (device, locale) => {
-    expect(firstLocale(device)).toBe(locale)
+    [null, 'ar', 'ar'],
+    [null, 'ar-JO', 'ar'],
+    [null, 'AR-sa', 'ar'],
+    [null, 'en-US', 'en'],
+    [null, 'fr', 'en'],
+    ['ar', 'en-US', 'ar'],
+    ['en', 'ar-JO', 'en'],
+  ] as const)('stored %s with device %s starts in %s', (stored, device, locale) => {
+    expect(startLocale(stored, device)).toBe(locale)
   })
 })
