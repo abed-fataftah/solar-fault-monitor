@@ -17,6 +17,15 @@ export const httpStatus = (error: unknown): number | undefined =>
     ? error.status
     : undefined
 
+export const MAX_RETRIES = 3
+
+/** Up to 3 retries, never for a 4xx answer (History and Charts). */
+export const shouldRetry = (failures: number, error: unknown): boolean => {
+  const status = httpStatus(error)
+  const clientError = status !== undefined && status >= 400 && status < 500
+  return !clientError && failures < MAX_RETRIES
+}
+
 export const isNotFound = (error: unknown): boolean => httpStatus(error) === 404
 
 export const getJson = async <T>(

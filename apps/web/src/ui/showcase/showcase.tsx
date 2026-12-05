@@ -1,4 +1,4 @@
-import type { FaultDto } from '@solar/shared'
+import { CHART_RANGES, type ChartRange, type FaultDto } from '@solar/shared'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { currentLocale } from '@/i18n'
@@ -8,6 +8,7 @@ import { CauseSheet } from '../cause-sheet'
 import { cn } from '../cn'
 import { PanelFallback } from '@/panel3d/panel-fallback'
 import { FaultDetails } from '@/alerts/fault-details'
+import { ChartsBody, ChartsError, ChartsLoading } from '@/charts/charts-page'
 import { HistoryEmpty, HistoryError, HistoryList, HistoryLoading } from '@/history/history-page'
 import { FaultCard } from '../fault-card'
 import { FaultChips } from '../fault-chip'
@@ -17,6 +18,7 @@ import { LanguageButton } from '../language-button'
 import { announce } from '../live-region'
 import { PanelThumb } from '../panel-thumb'
 import type { PanelPart } from '../fault-part'
+import { SegmentedControl } from '../segmented-control'
 import { StatusBadge } from '../status-badge'
 import { Switch } from '../switch'
 import { TabBar } from '../tab-bar'
@@ -127,6 +129,7 @@ function Sections() {
   const [chip, setChip] = useState<number | null>(sample.overheatOpen.id)
   const [demoChip, setDemoChip] = useState<number | null>(sample.panelCutDemo.id)
   const [arrived, setArrived] = useState<FaultDto | null>(null)
+  const [range, setRange] = useState<ChartRange>('1h')
 
   const showToast = (text: string) => {
     setToast(null)
@@ -349,6 +352,51 @@ function Sections() {
           </State>
           <State label={s.historyError}>
             <HistoryError onRetry={() => showToast(s.historyError)} />
+          </State>
+        </div>
+      </Section>
+
+      <Section title={s.charts}>
+        <State label={s.segmented}>
+          <SegmentedControl
+            label={t('charts.range')}
+            value={range}
+            onChange={setRange}
+            options={CHART_RANGES.map((value) => ({ value, label: t(`charts.ranges.${value}`) }))}
+            className="w-[358px] max-w-full"
+          />
+        </State>
+        <div className="grid gap-6 md:grid-cols-2">
+          <State label={s.chartFull}>
+            <div className="w-[358px] max-w-full">
+              <ChartsBody
+                series={sample.chartSeries}
+                reading={null}
+                limits={sample.chartLimits}
+                online
+                nowMs={sample.chartNow}
+                initialCrosshair={sample.chartCrosshair}
+              />
+            </div>
+          </State>
+          <State label={s.chartEmpty}>
+            <div className="w-[358px] max-w-full">
+              <ChartsBody
+                series={sample.emptyChartSeries}
+                reading={null}
+                limits={sample.chartLimits}
+                online={false}
+                nowMs={sample.chartNow}
+              />
+            </div>
+          </State>
+          <State label={s.chartLoading}>
+            <div className="w-[358px] max-w-full">
+              <ChartsLoading />
+            </div>
+          </State>
+          <State label={s.chartError}>
+            <ChartsError onRetry={() => showToast(s.chartError)} />
           </State>
         </div>
       </Section>

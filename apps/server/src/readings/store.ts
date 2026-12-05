@@ -13,6 +13,8 @@ import {
   type LiveSnapshot,
   type PushPlatform,
   type PushSubscribeBody,
+  type ChartRange,
+  type ReadingSeries,
   type ReadingDto,
   type ReadingPost,
 } from '@solar/shared'
@@ -27,6 +29,8 @@ import {
   settings,
   type NewPushSendRow,
 } from '../db/schema.ts'
+import { seriesBucketsQuery, seriesFaultsQuery } from '../charts/series-query.ts'
+import { seriesWindow, toReadingSeries, type BucketRow } from '../charts/series.ts'
 import { toFaultPage } from '../faults/page.ts'
 import { toBoardStatus } from '../live/board.ts'
 import { planOffline } from '../offline/offline.ts'
@@ -77,6 +81,8 @@ export type Store = {
   readonly isFaultCleared: (faultId: number) => Promise<boolean>
   /** Open faults opened at or after `since` with a null `push_sent_at` (boot push, AC-8). */
   readonly faultsAwaitingPush: (since: Date) => Promise<readonly FaultDto[]>
+  /** `GET /api/readings/series` (spec 0013): bucketed readings and the faults in the window. */
+  readonly readingSeries: (range: ChartRange, now: Date) => Promise<ReadingSeries>
   /** `GET /api/readings/latest`: board, latest reading and open faults. */
   readonly snapshot: () => Promise<LiveSnapshot>
   /** `settings.offline_after_s`, read once at boot (spec 0002). */
@@ -331,6 +337,21 @@ export const createDbStore = (db: Db): Store => {
           and(isNull(faults.clearedAt), isNull(faults.pushSentAt), gte(faults.openedAt, since)),
         )
       return rows.map(toFaultDto)
+    },
+
+    readingSeries: async (range, now) => {
+      const window = seriesWindow(range, now)
+      const [rows, faultRows] = await Promise.all([
+        seriesBucketsQuery(db, window),
+        seriesFaultsQuery(db, window),
+      ])
+      const typed: readonly BucketRow[] = rows
+      return toReadingSeries({
+        range,
+        window,
+        rows: typed,
+        orderedFaults: faultRows.map(toFaultDto),
+      })
     },
 
     snapshot: async () => {

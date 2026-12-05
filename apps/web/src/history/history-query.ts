@@ -1,7 +1,7 @@
 // The History query's plain parts (spec 0010, AC-5, AC-6, AC-9): the saved
-// demo switch, the query key, the request path and the retry rule.
+// demo switch, the query key and the request path. The retry rule lives in
+// `@/api` (spec 0013 moved it there, so Charts shares it).
 import { API_ROUTES } from '@solar/shared'
-import { httpStatus } from '@/api'
 
 export const SHOW_DEMO_KEY = 'solar.history.showDemo'
 
@@ -39,13 +39,4 @@ export const faultsPath = (showDemo: boolean, cursor: number | undefined): strin
   ])
   const query = params.toString()
   return query === '' ? API_ROUTES.faults : `${API_ROUTES.faults}?${query}`
-}
-
-export const MAX_RETRIES = 3
-
-/** Up to 3 retries, never for a 4xx answer. */
-export const shouldRetry = (failures: number, error: unknown): boolean => {
-  const status = httpStatus(error)
-  const clientError = status !== undefined && status >= 400 && status < 500
-  return !clientError && failures < MAX_RETRIES
 }

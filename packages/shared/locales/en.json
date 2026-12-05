@@ -19,7 +19,8 @@
   "tabs": {
     "live": "Live",
     "panel": "3D panel",
-    "history": "History"
+    "history": "History",
+    "charts": "Charts"
   },
   "panel": {
     "sceneLabel": "3D model of the solar panel",
@@ -67,7 +68,8 @@
     "allFaults": "All faults",
     "turnOnAlerts": "Turn on alerts",
     "backToLive": "Back to live",
-    "backToHistory": "Back to history"
+    "backToHistory": "Back to history",
+    "backToCharts": "Back to charts"
   },
   "alerts": {
     "label": "Alerts",
@@ -155,5 +157,34 @@
       "causeDemo": "Started from the demo button",
       "cleared": "Board is back online"
     }
+  },
+  "charts": {
+    "range": "Time range",
+    "ranges": {
+      "1h": "1 h",
+      "6h": "6 h",
+      "24h": "24 h",
+      "7d": "7 d"
+    },
+    "rangeLong": {
+      "1h": "last 1 hour",
+      "6h": "last 6 hours",
+      "24h": "last 24 hours",
+      "7d": "last 7 days"
+    },
+    "updated": "Updated <bdi>{{time}}</bdi>",
+    "loading": "Loading the charts…",
+    "empty": "No readings in this range yet",
+    "error": "Couldn't load the charts",
+    "retry": "Retry",
+    "truncated": "Showing the latest 200 faults",
+    "night": "Night",
+    "limit": "Limit {{value}}",
+    "groupLabel": "Charts. Use the left and right arrow keys to read values.",
+    "summary": "{{metric}}, {{range}}, {{lo}} to {{hi}}",
+    "summaryEmpty": "{{metric}}, {{range}}, no readings",
+    "bandOngoing": "started {{started}}, ongoing",
+    "bandCleared": "started {{started}}, cleared {{cleared}}",
+    "readoutValue": "<bdi>{{avg}}</bdi> (<bdi>{{min}}</bdi> to <bdi>{{max}}</bdi>)"
   }
 }

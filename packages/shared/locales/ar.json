@@ -19,7 +19,8 @@
   "tabs": {
     "live": "مباشر",
     "panel": "اللوح",
-    "history": "السجل"
+    "history": "السجل",
+    "charts": "الرسوم"
   },
   "panel": {
     "sceneLabel": "نموذج ثلاثي الأبعاد للوح الشمسي",
@@ -67,7 +68,8 @@
     "allFaults": "كل الأعطال",
     "turnOnAlerts": "فعّل التنبيهات",
     "backToLive": "العودة إلى المباشر",
-    "backToHistory": "العودة إلى السجل"
+    "backToHistory": "العودة إلى السجل",
+    "backToCharts": "العودة إلى الرسوم"
   },
   "alerts": {
     "label": "التنبيهات",
@@ -155,5 +157,34 @@
       "causeDemo": "بدأ من زر التجربة",
       "cleared": "عاد الجهاز إلى الاتصال"
     }
+  },
+  "charts": {
+    "range": "المدة الزمنية",
+    "ranges": {
+      "1h": "1 س",
+      "6h": "6 س",
+      "24h": "24 س",
+      "7d": "7 أيام"
+    },
+    "rangeLong": {
+      "1h": "آخر ساعة",
+      "6h": "آخر 6 ساعات",
+      "24h": "آخر 24 ساعة",
+      "7d": "آخر 7 أيام"
+    },
+    "updated": "آخر تحديث <bdi>{{time}}</bdi>",
+    "loading": "جارٍ تحميل الرسوم…",
+    "empty": "لا توجد قراءات في هذه المدة بعد",
+    "error": "تعذّر تحميل الرسوم",
+    "retry": "إعادة المحاولة",
+    "truncated": "تُعرض آخر 200 عطل",
+    "night": "ليل",
+    "limit": "الحد {{value}}",
+    "groupLabel": "الرسوم. استخدم مفتاحي السهم الأيمن والأيسر لقراءة القيم.",
+    "summary": "{{metric}}، {{range}}، من {{lo}} إلى {{hi}}",
+    "summaryEmpty": "{{metric}}، {{range}}، لا توجد قراءات",
+    "bandOngoing": "بدأ {{started}}، مستمر",
+    "bandCleared": "بدأ {{started}}، انتهى {{cleared}}",
+    "readoutValue": "<bdi>{{avg}}</bdi> (من <bdi>{{min}}</bdi> إلى <bdi>{{max}}</bdi>)"
   }
 }

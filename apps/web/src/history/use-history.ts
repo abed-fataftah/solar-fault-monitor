@@ -4,16 +4,10 @@
 import { FaultPageSchema } from '@solar/shared'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { getJson } from '@/api'
+import { getJson, shouldRetry } from '@/api'
 import { WAKE_TIMEOUT_MS } from '@/alerts/fault-poll'
 import { flattenPages } from './history-model'
-import {
-  faultsPath,
-  faultsQueryKey,
-  readShowDemo,
-  shouldRetry,
-  writeShowDemo,
-} from './history-query'
+import { faultsPath, faultsQueryKey, readShowDemo, writeShowDemo } from './history-query'
 
 const storage = (): Storage | null => {
   try {

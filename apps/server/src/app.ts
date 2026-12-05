@@ -1,6 +1,7 @@
 import { API_ROUTES, type HealthResponse } from '@solar/shared'
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
+import { chartRoutes } from './charts/routes.ts'
 import { evalRoutes } from './eval/routes.ts'
 import type { EvalStore } from './eval/store.ts'
 import { faultRoutes } from './faults/routes.ts'
@@ -52,6 +53,7 @@ export function createApp(deps: AppDeps) {
   )
 
   app.route('/', liveRoutes(deps))
+  app.route(API_ROUTES.series, chartRoutes(deps))
   app.route(API_ROUTES.readings, readingRoutes(deps))
   app.route('/api/push', pushRoutes(deps))
   app.route(API_ROUTES.faults, faultRoutes(deps))

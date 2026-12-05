@@ -71,6 +71,13 @@ const en = {
   historyLoading: 'loading',
   historyError: 'error',
   details: 'Fault details (fault page)',
+  charts: 'Charts',
+  segmented: 'Segmented control (range picker)',
+  chartFull:
+    'lines, gap and dot, critical, warning, demo and offline bands, limits, night, crosshair',
+  chartEmpty: 'empty range, board offline (bands and limits still draw)',
+  chartLoading: 'loading',
+  chartError: 'error',
 } as const
 
 type ShowcaseStrings = { readonly [K in keyof typeof en]: string }
@@ -139,6 +146,12 @@ const ar: ShowcaseStrings = {
   historyLoading: 'تحميل',
   historyError: 'خطأ',
   details: 'تفاصيل العطل (صفحة العطل)',
+  charts: 'الرسوم',
+  segmented: 'أزرار مقسّمة (اختيار المدة)',
+  chartFull: 'خطوط، فجوة ونقطة، أشرطة حرجة وتحذير وتجربة وانقطاع، حدود، ليل، مؤشر',
+  chartEmpty: 'مدة فارغة، الجهاز غير متصل (الأشرطة والحدود ما زالت ظاهرة)',
+  chartLoading: 'تحميل',
+  chartError: 'خطأ',
 }
 
 export const showcaseStrings: Readonly<Record<Locale, ShowcaseStrings>> = { en, ar }

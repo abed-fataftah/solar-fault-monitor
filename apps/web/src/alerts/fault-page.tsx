@@ -11,9 +11,15 @@ import { StatusBadge } from '@/ui/status-badge'
 import { FaultDetails } from './fault-details'
 import { pollInterval, WAKE_TIMEOUT_MS } from './fault-poll'
 
-/** True when a History row opened this page (spec 0010, AC-10). */
-const cameFromHistory = (state: unknown): boolean =>
-  typeof state === 'object' && state !== null && 'from' in state && state.from === 'history'
+/** Which screen opened this page: a History row (spec 0010, AC-10) or a chart band (spec 0013, AC-6). */
+const cameFrom = (state: unknown): 'history' | 'charts' | null =>
+  typeof state === 'object' && state !== null && 'from' in state
+    ? state.from === 'history'
+      ? 'history'
+      : state.from === 'charts'
+        ? 'charts'
+        : null
+    : null
 
 /**
  * `/faults/:id`, the alert card a push opens (spec 0005, AC-13), with its
@@ -22,7 +28,7 @@ const cameFromHistory = (state: unknown): boolean =>
 export function FaultPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const fromHistory = cameFromHistory(useLocation().state)
+  const from = cameFrom(useLocation().state)
   const params = FaultIdParamSchema.safeParse(useParams())
   const id = params.success ? params.data.id : null
 
@@ -79,10 +85,10 @@ export function FaultPage() {
             <FaultDetails fault={detail.fault} />
           </>
         )}
-        {fromHistory ? (
-          // Back in history keeps the loaded pages and the scroll position.
+        {from !== null ? (
+          // Going back keeps History's loaded pages and the charts' range and scroll.
           <Button variant="secondary" className="self-start" onClick={() => void navigate(-1)}>
-            {t('actions.backToHistory')}
+            {from === 'history' ? t('actions.backToHistory') : t('actions.backToCharts')}
           </Button>
         ) : (
           <Button asChild variant="secondary" className="self-start">

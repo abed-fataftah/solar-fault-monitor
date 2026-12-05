@@ -3,6 +3,7 @@
 // by index.ts.
 import {
   BOARD_FAULT_BITS,
+  SERIES_FAULT_LIMIT,
   decodeFlags,
   type BoardFaultType,
   type FaultType,
@@ -10,6 +11,13 @@ import {
 } from '@solar/shared'
 import type { FaultRow, PushSendRow, ReadingRow } from '../db/schema.ts'
 import type { Subscription } from '../push/types.ts'
+import {
+  bucketRows,
+  faultInWindow,
+  seriesFaultOrder,
+  seriesWindow,
+  toReadingSeries,
+} from '../charts/series.ts'
 import { toFaultPage } from '../faults/page.ts'
 import { toBoardStatus } from '../live/board.ts'
 import { planOffline } from '../offline/offline.ts'
@@ -261,6 +269,21 @@ export const createMemoryStore = (): { readonly store: Store; readonly state: Me
       state.faults
         .filter((row) => row.clearedAt === null && row.pushSentAt === null && row.openedAt >= since)
         .map(toFaultDto),
+
+    readingSeries: async (range, now) => {
+      const window = seriesWindow(range, now)
+      const ordered = state.faults
+        .map(toFaultDto)
+        .filter((fault) => faultInWindow(fault, window))
+        .toSorted(seriesFaultOrder)
+        .slice(0, SERIES_FAULT_LIMIT + 1)
+      return toReadingSeries({
+        range,
+        window,
+        rows: bucketRows(state.readings, window),
+        orderedFaults: ordered,
+      })
+    },
 
     snapshot: async () => {
       const latest = latestReading()

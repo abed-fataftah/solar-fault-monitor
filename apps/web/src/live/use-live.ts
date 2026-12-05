@@ -12,6 +12,8 @@ import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-quer
 import { useEffect, useEffectEvent, useState } from 'react'
 import { API_URL, getJson } from '@/api'
 import { WAKE_TIMEOUT_MS } from '@/alerts/fault-poll'
+import { foldReading, type CachedSeries } from '@/charts/series-model'
+import { SERIES_QUERY_ROOT, seriesQueryKey } from '@/charts/use-series'
 import { FAULTS_QUERY_ROOT } from '@/history/history-query'
 import { applyLiveEvent, type LinkState } from './live-model'
 import { startLiveStream } from './live-stream'
@@ -24,8 +26,9 @@ const newlyOpened = (before: LiveSnapshot | undefined, fault: FaultDto): boolean
 
 /**
  * One stream event into the cache. A `fault` event first refetches History
- * (spec 0010, AC-7), ahead of the wait for the snapshot, so no event is lost
- * while the snapshot loads; History follows the server, never a patched cache.
+ * (spec 0010, AC-7) and the charts (spec 0013, AC-9), and a `reading` folds
+ * into the 1 h chart, all ahead of the wait for the snapshot, so no event is
+ * lost while the snapshot loads.
  */
 export const handleLiveEvent = (
   queryClient: QueryClient,
@@ -34,7 +37,18 @@ export const handleLiveEvent = (
 ): void => {
   // A ping only feeds the watchdog; it never touches the cache.
   if (event.event === 'ping') return
-  if (event.event === 'fault') void queryClient.invalidateQueries({ queryKey: FAULTS_QUERY_ROOT })
+  if (event.event === 'fault') {
+    void queryClient.invalidateQueries({ queryKey: FAULTS_QUERY_ROOT })
+    // Every cached chart range refetches its fault bands when shown (spec 0013, AC-9).
+    void queryClient.invalidateQueries({ queryKey: SERIES_QUERY_ROOT })
+  }
+  // The 1 h chart moves with the stream, also before the snapshot has loaded.
+  if (event.event === 'reading') {
+    const series = queryClient.getQueryData<CachedSeries>(seriesQueryKey('1h'))
+    if (series !== undefined) {
+      queryClient.setQueryData<CachedSeries>(seriesQueryKey('1h'), foldReading(series, event.data))
+    }
+  }
   const before = queryClient.getQueryData<LiveSnapshot>(LIVE_QUERY_KEY)
   if (before === undefined) return
   queryClient.setQueryData<LiveSnapshot>(LIVE_QUERY_KEY, applyLiveEvent(before, event))
@@ -68,6 +82,8 @@ export const useLive = (onFaultOpened: (fault: FaultDto) => void) => {
       void queryClient.invalidateQueries({ queryKey: LIVE_QUERY_KEY })
       // Events may have been missed, so History reloads too (spec 0010, AC-7).
       void queryClient.invalidateQueries({ queryKey: FAULTS_QUERY_ROOT })
+      // The 1 h fold missed readings too, so every chart range reloads (spec 0013, AC-9).
+      void queryClient.invalidateQueries({ queryKey: SERIES_QUERY_ROOT })
     }
     const stream = startLiveStream({
       open: () => new EventSource(`${API_URL}${API_ROUTES.stream}`),
@@ -93,13 +109,16 @@ export const useLive = (onFaultOpened: (fault: FaultDto) => void) => {
   return { query, link } as const
 }
 
-/** The current time, ticking each second only while `active` (the offline count). */
-export const useNow = (active: boolean): number => {
+/**
+ * The current time, ticking every `intervalMs` only while `active`: each
+ * second for the offline count, every 15 s for the 1 h chart (spec 0013, AC-9).
+ */
+export const useNow = (active: boolean, intervalMs = 1000): number => {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     if (!active) return
-    const timer = setInterval(() => setNow(Date.now()), 1000)
+    const timer = setInterval(() => setNow(Date.now()), intervalMs)
     return () => clearInterval(timer)
-  }, [active])
+  }, [active, intervalMs])
   return now
 }

@@ -6,6 +6,7 @@ export * from './readings/readings'
 export * from './serial/serial'
 export * from './serial/fixtures'
 export * from './api/api'
+export * from './api/series'
 export * from './text/text'
 export * from './eval/eval'
 
@@ -13,6 +14,7 @@ export const API_ROUTES = {
   health: '/api/health',
   readings: '/api/readings',
   latest: '/api/readings/latest',
+  series: '/api/readings/series',
   stream: '/api/stream',
   faults: '/api/faults',
   fault: (id: number) => `/api/faults/${id}`,
