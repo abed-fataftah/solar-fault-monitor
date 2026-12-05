@@ -53,6 +53,8 @@ First time on the ESP32: copy `include/secrets.example.h` to `include/secrets.h`
 
 ## Related specs
 
+- [Hardware architecture](../docs/hardware/README.md) (full parts list with have / to-buy status, every connection, build steps; part photos in `docs/hardware/photos/`)
+
 - [0001 Stack and architecture](../docs/specs/0001-stack-architecture/index.md) (board to server, board TLS, ESP32 posting rules)
 
 _Drafted by /audit from the repo, worth a quick human pass. Edit freely: once a line stops matching this draft, later runs treat it as curated and will flag rather than overwrite it._
