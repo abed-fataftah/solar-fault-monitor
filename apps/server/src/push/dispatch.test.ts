@@ -194,6 +194,62 @@ describe('push dispatcher (AC-7)', () => {
     expect(JSON.parse(calls[0]?.payload ?? '{}')).toMatchObject({ title: 'Overheating cleared' })
   })
 
+  it('does not resend an accepted push when setting push_sent_at fails', async () => {
+    const { store, faultId } = await setup(['a'])
+    const broken = { ...store, markPushSent: () => Promise.reject(new Error('neon waking')) }
+    const { send, calls } = scriptedSender({})
+    const timers = manualTimers()
+    const push = createPushDispatcher({
+      store: broken,
+      send,
+      now: () => new Date(),
+      log: silentLog,
+      schedule: timers.schedule,
+    })
+
+    await push.dispatch([{ kind: 'started', fault: { ...fault, id: faultId } }])
+    await timers.runAll()
+
+    expect(calls).toHaveLength(1)
+    expect(timers.pending).toEqual([])
+  })
+
+  it('sets push_sent_at on a later accepted send when the first write failed', async () => {
+    const { store, state, faultId } = await setup(['a', 'b'])
+    const tries = { count: 0 }
+    const flaky = {
+      ...store,
+      markPushSent: (id: number, at: Date) =>
+        tries.count++ === 0 ? Promise.reject(new Error('neon waking')) : store.markPushSent(id, at),
+    }
+    const { send } = scriptedSender({})
+    const at = new Date('2026-12-03T10:00:03.000Z')
+    const push = createPushDispatcher({ store: flaky, send, now: () => at, log: silentLog })
+
+    await push.dispatch([{ kind: 'started', fault: { ...fault, id: faultId } }])
+
+    expect(state.faults[0]?.pushSentAt).toEqual(at)
+  })
+
+  it('does not retry a gone subscriber when deleting it fails', async () => {
+    const { store, faultId } = await setup(['gone1'])
+    const broken = { ...store, deleteSubscription: () => Promise.reject(new Error('db down')) }
+    const { send, calls } = scriptedSender({ gone1: ['gone', 'gone'] })
+    const timers = manualTimers()
+    const push = createPushDispatcher({
+      store: broken,
+      send,
+      now: () => new Date(),
+      log: silentLog,
+      schedule: timers.schedule,
+    })
+
+    await push.dispatch([{ kind: 'cleared', fault: { ...fault, id: faultId } }])
+
+    expect(calls).toHaveLength(1)
+    expect(timers.pending).toEqual([])
+  })
+
   it('never throws, even when the store fails', async () => {
     const { store } = await setup([])
     const broken = { ...store, listSubscriptions: () => Promise.reject(new Error('db down')) }

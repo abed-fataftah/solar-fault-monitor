@@ -7,12 +7,22 @@ import {
   type OkResponse,
 } from '@solar/shared'
 import { Hono } from 'hono'
+import { bodyLimit } from 'hono/body-limit'
 import type { AppDeps } from '../app.ts'
 import { apiError, readBody } from '../http.ts'
 import { platformFromUserAgent } from './platform.ts'
 
+/** Every push body is a few hundred bytes; the routes are public, so cap what they buffer. */
+export const PUSH_BODY_LIMIT = 4 * 1024
+
 export const pushRoutes = (deps: AppDeps) =>
   new Hono()
+    .use(
+      bodyLimit({
+        maxSize: PUSH_BODY_LIMIT,
+        onError: (c) => c.json(apiError('too_large'), 413),
+      }),
+    )
     .post('/subscribe', async (c) => {
       const body = await readBody(c, PushSubscribeBodySchema)
       if (!body.ok) return c.json(apiError('invalid_body', body.error), 422)

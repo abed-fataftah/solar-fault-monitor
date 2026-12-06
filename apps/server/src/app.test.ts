@@ -254,6 +254,30 @@ describe('push subscriptions (AC-9)', () => {
     expect(await unknown.json()).toEqual({ ok: true })
     expect((await postJson(app, API_ROUTES.pushUnsubscribe, {})).status).toBe(422)
   })
+
+  it('answers 413 for a push body over 4 KB, on every push route', async () => {
+    const { app, state } = setup()
+    const pad = 'x'.repeat(5000)
+    for (const path of [
+      API_ROUTES.pushSubscribe,
+      API_ROUTES.pushUnsubscribe,
+      API_ROUTES.pushReceipts,
+    ]) {
+      const res = await postJson(app, path, { ...subscription('a'), pad })
+      expect(res.status).toBe(413)
+      expect(await res.json()).toEqual({ ok: false, error: 'too_large' })
+    }
+    expect(state.subscriptions).toEqual([])
+  })
+
+  it('refuses keys or an endpoint longer than any real one with 422', async () => {
+    const { app, state } = setup()
+    const longKey = { ...subscription('a'), keys: { p256dh: 'k'.repeat(300), auth: 'a' } }
+    const longEndpoint = { ...subscription('a'), endpoint: subscription('e'.repeat(2100)).endpoint }
+    expect((await postJson(app, API_ROUTES.pushSubscribe, longKey)).status).toBe(422)
+    expect((await postJson(app, API_ROUTES.pushSubscribe, longEndpoint)).status).toBe(422)
+    expect(state.subscriptions).toEqual([])
+  })
 })
 
 describe('GET /api/faults/:id (AC-10)', () => {
@@ -284,6 +308,12 @@ describe('GET /api/faults/:id (AC-10)', () => {
     expect(await missing.json()).toEqual({ ok: false, error: 'not_found' })
     expect((await app.request('/api/faults/abc')).status).toBe(422)
     expect((await app.request('/api/faults/0')).status).toBe(422)
+  })
+
+  it('answers 422, not 500, for an id past the largest safe integer', async () => {
+    const { app } = setup()
+    expect((await app.request('/api/faults/99999999999999999999')).status).toBe(422)
+    expect((await app.request('/api/faults/1e30')).status).toBe(422)
   })
 })
 

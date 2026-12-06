@@ -18,8 +18,10 @@ import { randomBytes } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
 import {
   API_ROUTES,
+  BOARD_DEFAULT_LIMITS,
   BOARD_FAULT_BITS,
   FLAG_BITS,
+  OVERHEAT_CLEAR_GAP_C,
   checksum,
   parseSerialLine,
   toReadingPost,
@@ -34,12 +36,14 @@ const EnvSchema = z.object({
   DEVICE_KEY: z.string().min(32, 'DEVICE_KEY must be at least 32 characters'),
 })
 
-/** Same numbers as firmware/uno/include/limits.h (placeholders until the desk calibration). */
-const OVERHEAT_C = 50
-const OVERHEAT_CLEAR_GAP_C = 4
+/**
+ * The board's defaults, from the shared limits that `limits-drift.test.ts`
+ * holds equal to firmware/uno/include/limits.h, so the fake board never drifts.
+ */
+const OVERHEAT_C = BOARD_DEFAULT_LIMITS.ot
 const FAULT_CONFIRM_READINGS = 3
 const FAULT_MIN_OPEN_MS = 10_000
-export const LIMITS: Limits = { ot: OVERHEAT_C, pc: 1, lo: 2.5, sh: 30, dk: 10 }
+export const LIMITS: Limits = { ...BOARD_DEFAULT_LIMITS, pc: 1, dk: 10 }
 
 const POST_EVERY_S = 5
 const TICK_MS = 1000

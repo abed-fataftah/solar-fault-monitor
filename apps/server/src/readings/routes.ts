@@ -21,6 +21,9 @@ export const readingRoutes = (deps: AppDeps) =>
       const body = await readBody(c, ReadingPostSchema)
       if (!body.ok) return c.json(apiError('invalid_reading', body.error), 422)
 
+      // Taken before the transaction waits for the board row lock, so two posts
+      // racing could commit out of time order. One board posts one at a time,
+      // and the ESP32 retry heals a refused clear, so this is accepted.
       const receivedAt = deps.now()
       const result = await deps.store.ingestReading({ post: body.value, receivedAt })
 

@@ -36,13 +36,26 @@ export const createPushDispatcher = (deps: DispatcherDeps): PushDispatcher => {
   const { store, send, now, log } = deps
   const schedule = deps.schedule ?? ((run, ms) => void setTimeout(run, ms))
 
-  /** `push_sent_at` once, on the first accepted "started" send of this fault. */
+  /**
+   * `push_sent_at` once, on the first accepted "started" send of this fault.
+   * Marked done only after the write succeeds, so a failed write is tried
+   * again by the next accepted send.
+   */
   const markOnce = (event: PushEvent): (() => Promise<void>) => {
     const done = { marked: event.kind !== 'started' }
     return async () => {
       if (done.marked) return
-      done.marked = true
       await store.markPushSent(event.fault.id, now())
+      done.marked = true
+    }
+  }
+
+  /** Bookkeeping after a send; a failure is logged and never changes the send outcome. */
+  const guarded = async (what: string, event: PushEvent, write: () => Promise<void>) => {
+    try {
+      await write()
+    } catch (error) {
+      log.error(`push ${what} failed`, { faultId: event.fault.id, error: errorText(error) })
     }
   }
 
@@ -84,8 +97,10 @@ export const createPushDispatcher = (deps: DispatcherDeps): PushDispatcher => {
         const sentAt = now()
         // Before a delete, so the row still points at the subscription.
         await record(event, sub, attempt, result, sentAt)
-        if (result.outcome === 'accepted') await markSent()
-        if (result.outcome === 'gone') await store.deleteSubscription(sub.endpoint)
+        if (result.outcome === 'accepted') await guarded('mark sent', event, markSent)
+        if (result.outcome === 'gone') {
+          await guarded('subscription delete', event, () => store.deleteSubscription(sub.endpoint))
+        }
         return result.outcome
       }),
     )

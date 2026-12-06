@@ -6,7 +6,13 @@ import { useCallback, useEffect, useState } from 'react'
 import { postJson } from '@/api'
 import { env } from '@/env'
 import { currentLocale, i18n } from '@/i18n'
-import { alertsState, subscribeBody, vapidKeyBytes, type AlertsState } from './push-subscription'
+import {
+  alertsState,
+  checkOnOpen,
+  subscribeBody,
+  vapidKeyBytes,
+  type AlertsState,
+} from './push-subscription'
 
 const isStandalone = (): boolean =>
   window.matchMedia('(display-mode: standalone)').matches ||
@@ -54,20 +60,14 @@ export const useAlerts = (): Alerts => {
   useEffect(() => {
     if (!isStandalone() || !hasPush() || Notification.permission === 'denied') return
     const cancelled = { value: false }
-    currentSubscription()
-      .then(async (subscription) => {
-        const next = alertsState({
-          standalone: true,
-          pushSupported: true,
-          permission: Notification.permission,
-          subscribed: subscription !== null,
-        })
+    void checkOnOpen({
+      read: currentSubscription,
+      save: saveSubscription,
+      permission: () => Notification.permission,
+      show: (next) => {
         if (!cancelled.value) setState(next)
-        if (subscription !== null && next === 'on') await saveSubscription(subscription)
-      })
-      .catch(() => {
-        if (!cancelled.value) setState('off')
-      })
+      },
+    })
     return () => {
       cancelled.value = true
     }

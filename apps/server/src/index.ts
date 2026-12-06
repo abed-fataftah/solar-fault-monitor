@@ -7,13 +7,11 @@ import { log } from './log.ts'
 import { createLiveHub } from './live/hub.ts'
 import { createSettingsState } from './limits/settings-state.ts'
 import { startOfflineTimer } from './offline/timer.ts'
+import { bootPush } from './push/boot-push.ts'
 import { createPushDispatcher } from './push/dispatch.ts'
 import { createWebPushSender } from './push/web-push.ts'
 import { startPruneTimer } from './readings/prune.ts'
 import { createDbStore } from './readings/store.ts'
-
-/** A fault opened this recently with no accepted push gets one at boot (AC-8). */
-const BOOT_PUSH_WINDOW_MS = 5 * 60_000
 
 const env = parseEnv(process.env)
 if (!env.ok) {
@@ -69,21 +67,9 @@ const stopOffline = startOfflineTimer(
   bootBoard,
 )
 
-const bootPush = async (): Promise<void> => {
-  try {
-    const since = new Date(now().getTime() - BOOT_PUSH_WINDOW_MS)
-    const waiting = await store.faultsAwaitingPush(since)
-    if (waiting.length === 0) return
-    log.info('boot push', { faults: waiting.map((fault) => fault.id) })
-    await push.dispatch(waiting.map((fault) => ({ kind: 'started' as const, fault })))
-  } catch (error) {
-    log.error('boot push failed', { error: error instanceof Error ? error.message : String(error) })
-  }
-}
-
 const server = serve({ fetch: app.fetch, port }, (info) => {
   log.info('server started', { port: info.port })
-  void bootPush()
+  void bootPush({ store, push, now, log })
 })
 
 // Render sends SIGTERM before replacing the instance on a deploy.

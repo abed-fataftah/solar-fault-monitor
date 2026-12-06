@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseWebEnv } from '@/env'
 import { pollInterval, POLL_MS } from './fault-poll'
-import { alertsState, subscribeBody, vapidKeyBytes } from './push-subscription'
+import { alertsState, checkOnOpen, subscribeBody, vapidKeyBytes } from './push-subscription'
 import { isAppUrl, isNavigateMessage } from './sw-message'
 
 const facts = {
@@ -88,5 +88,48 @@ describe('parseWebEnv', () => {
       VITE_VAPID_PUBLIC_KEY: 'k',
     })
     expect(() => parseWebEnv({ VITE_API_URL: '' })).toThrow(/VITE_VAPID_PUBLIC_KEY/)
+  })
+})
+
+/** Runs the open check with a granted permission; returns what it showed and posted. */
+const runOpenCheck = async (deps: {
+  readonly read: () => Promise<string | null>
+  readonly save?: (s: string) => Promise<void>
+}) => {
+  const shown: string[] = []
+  const saved: string[] = []
+  await checkOnOpen({
+    read: deps.read,
+    save: deps.save ?? (async (s) => void saved.push(s)),
+    permission: () => 'granted',
+    show: (state) => void shown.push(state),
+  })
+  return { shown, saved }
+}
+
+describe('checkOnOpen (AC-11)', () => {
+  it('shows on and posts the subscription again', async () => {
+    const { shown, saved } = await runOpenCheck({ read: async () => 'sub' })
+    expect(shown).toEqual(['on'])
+    expect(saved).toEqual(['sub'])
+  })
+
+  it('stays on when the re-post fails (server asleep), since the subscription still exists', async () => {
+    const { shown } = await runOpenCheck({
+      read: async () => 'sub',
+      save: () => Promise.reject(new Error('503')),
+    })
+    expect(shown.at(-1)).toBe('on')
+  })
+
+  it('shows off with no subscription, and posts nothing', async () => {
+    const { shown, saved } = await runOpenCheck({ read: async () => null })
+    expect(shown).toEqual(['off'])
+    expect(saved).toEqual([])
+  })
+
+  it('falls back to off when the browser read fails', async () => {
+    const { shown } = await runOpenCheck({ read: () => Promise.reject(new Error('no sw')) })
+    expect(shown).toEqual(['off'])
   })
 })

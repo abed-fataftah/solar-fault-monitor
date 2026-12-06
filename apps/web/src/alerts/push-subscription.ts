@@ -54,3 +54,37 @@ export const subscribeBody = (
   })
   return parsed.success ? ok(parsed.data) : err(parsed.error.issues[0]?.message ?? 'invalid')
 }
+
+export type OpenCheck<S> = {
+  /** The browser's push subscription, or null. */
+  readonly read: () => Promise<S | null>
+  /** Posts the subscription to the server again. */
+  readonly save: (subscription: S) => Promise<void>
+  readonly permission: () => NotificationPermission
+  /** Shows a state; skipped by the caller once the page is gone. */
+  readonly show: (state: AlertsState) => void
+}
+
+/**
+ * On app open: show the real switch state, and post the subscription again
+ * while on. Only a failed browser read means "off". A failed re-post (the
+ * server asleep, a timeout) leaves the switch on, because the subscription
+ * still exists in the browser and on the server; the next open posts again.
+ */
+export const checkOnOpen = async <S>(deps: OpenCheck<S>): Promise<void> => {
+  const read = await deps.read().then(
+    (subscription) => ({ ok: true, subscription }) as const,
+    () => ({ ok: false }) as const,
+  )
+  if (!read.ok) return deps.show('off')
+  const next = alertsState({
+    standalone: true,
+    pushSupported: true,
+    permission: deps.permission(),
+    subscribed: read.subscription !== null,
+  })
+  deps.show(next)
+  if (read.subscription !== null && next === 'on') {
+    await deps.save(read.subscription).catch(() => undefined)
+  }
+}

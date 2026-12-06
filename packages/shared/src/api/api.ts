@@ -103,7 +103,10 @@ export const FaultPageSchema = z.object({
 })
 export type FaultPage = z.infer<typeof FaultPageSchema>
 
-export const FaultIdParamSchema = z.object({ id: z.coerce.number().int().positive() })
+/** Capped at the largest safe integer, so an id Postgres `bigint` cannot hold is a 404, not a 500 (AC-10). */
+export const FaultIdParamSchema = z.object({
+  id: z.coerce.number().int().positive().max(Number.MAX_SAFE_INTEGER),
+})
 
 /** `GET /api/faults/:id`. */
 export const FaultDetailSchema = z.object({
@@ -133,15 +136,25 @@ export const isPushEndpoint = (endpoint: string): boolean => {
 }
 
 /** `POST /api/push/subscribe`: upsert on `endpoint`, sent on every app open. */
+/** Real endpoints run a few hundred characters; the keys are 87 and 22 in base64url. */
+const PUSH_ENDPOINT_MAX = 2048
+const PUSH_KEY_MAX = 256
+
 export const PushSubscribeBodySchema = z.object({
-  endpoint: z.url().refine(isPushEndpoint, 'endpoint must be https on a known push service'),
-  keys: z.object({ p256dh: z.string().min(1), auth: z.string().min(1) }),
+  endpoint: z
+    .url()
+    .max(PUSH_ENDPOINT_MAX)
+    .refine(isPushEndpoint, 'endpoint must be https on a known push service'),
+  keys: z.object({
+    p256dh: z.string().min(1).max(PUSH_KEY_MAX),
+    auth: z.string().min(1).max(PUSH_KEY_MAX),
+  }),
   locale: LocaleSchema,
 })
 export type PushSubscribeBody = z.infer<typeof PushSubscribeBodySchema>
 
 /** `POST /api/push/unsubscribe`: answers ok also when the endpoint is unknown. */
-export const PushUnsubscribeBodySchema = z.object({ endpoint: z.url() })
+export const PushUnsubscribeBodySchema = z.object({ endpoint: z.url().max(PUSH_ENDPOINT_MAX) })
 export type PushUnsubscribeBody = z.infer<typeof PushUnsubscribeBodySchema>
 
 /** The URL a push opens: one alert card. */
