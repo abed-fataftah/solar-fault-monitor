@@ -62,28 +62,33 @@ describe.skipIf(!url)('createDbStore on Neon', () => {
   })
 
   afterAll(async () => {
-    const ours = await db
-      .select({ id: schema.readings.id })
-      .from(schema.readings)
-      .where(eq(schema.readings.sessionId, SESSION))
-    const readingIds = ours.map((row) => row.id)
-    if (state.faultIds.length > 0) {
-      await db.delete(schema.faults).where(inArray(schema.faults.id, state.faultIds))
+    // The pool always closes, even when a cleanup step fails (for example the
+    // reopen below hitting the one open fault per type index).
+    try {
+      const ours = await db
+        .select({ id: schema.readings.id })
+        .from(schema.readings)
+        .where(eq(schema.readings.sessionId, SESSION))
+      const readingIds = ours.map((row) => row.id)
+      if (state.faultIds.length > 0) {
+        await db.delete(schema.faults).where(inArray(schema.faults.id, state.faultIds))
+      }
+      if (readingIds.length > 0) {
+        await db.delete(schema.faults).where(inArray(schema.faults.openReadingId, readingIds))
+        // Not ours, only cleared by our reading (an `offline` the board left open): reopen it.
+        await db
+          .update(schema.faults)
+          .set({ clearedAt: null, clearReadingId: null })
+          .where(inArray(schema.faults.clearReadingId, readingIds))
+      }
+      await db.delete(schema.readings).where(eq(schema.readings.sessionId, SESSION))
+      if (state.board !== undefined) {
+        const { id: _id, ...board } = state.board
+        await db.update(schema.boardState).set(board).where(eq(schema.boardState.id, 1))
+      }
+    } finally {
+      await pool.end()
     }
-    if (readingIds.length > 0) {
-      await db.delete(schema.faults).where(inArray(schema.faults.openReadingId, readingIds))
-      // Not ours, only cleared by our reading (an `offline` the board left open): reopen it.
-      await db
-        .update(schema.faults)
-        .set({ clearedAt: null, clearReadingId: null })
-        .where(inArray(schema.faults.clearReadingId, readingIds))
-    }
-    await db.delete(schema.readings).where(eq(schema.readings.sessionId, SESSION))
-    if (state.board !== undefined) {
-      const { id: _id, ...board } = state.board
-      await db.update(schema.boardState).set(board).where(eq(schema.boardState.id, 1))
-    }
-    await pool.end()
   })
 
   it('AC-6: two concurrent posts that both open overheat end with one open row', async ({

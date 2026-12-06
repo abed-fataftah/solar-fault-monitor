@@ -119,7 +119,8 @@ describe('checkOnOpen (AC-11)', () => {
       read: async () => 'sub',
       save: () => Promise.reject(new Error('503')),
     })
-    expect(shown.at(-1)).toBe('on')
+    // The whole list, so even a brief flip to off and back is caught.
+    expect(shown).toEqual(['on'])
   })
 
   it('shows off with no subscription, and posts nothing', async () => {

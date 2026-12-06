@@ -103,7 +103,10 @@ export const FaultPageSchema = z.object({
 })
 export type FaultPage = z.infer<typeof FaultPageSchema>
 
-/** Capped at the largest safe integer, so an id Postgres `bigint` cannot hold is a 404, not a 500 (AC-10). */
+/**
+ * Capped at the largest safe integer, so an id too big to look up is refused
+ * as invalid (422 on the route, "not found" on the alert card), never a 500 (AC-10).
+ */
 export const FaultIdParamSchema = z.object({
   id: z.coerce.number().int().positive().max(Number.MAX_SAFE_INTEGER),
 })
@@ -135,11 +138,11 @@ export const isPushEndpoint = (endpoint: string): boolean => {
   )
 }
 
-/** `POST /api/push/subscribe`: upsert on `endpoint`, sent on every app open. */
 /** Real endpoints run a few hundred characters; the keys are 87 and 22 in base64url. */
 const PUSH_ENDPOINT_MAX = 2048
 const PUSH_KEY_MAX = 256
 
+/** `POST /api/push/subscribe`: upsert on `endpoint`, sent on every app open. */
 export const PushSubscribeBodySchema = z.object({
   endpoint: z
     .url()
