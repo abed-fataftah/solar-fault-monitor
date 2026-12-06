@@ -1,11 +1,14 @@
 // Runs `createDbStore` against the real Neon dev branch (spec 0005, AC-6, AC-8).
 // Skipped unless DATABASE_URL_DIRECT is set (apps/server/.env). Concurrency
 // needs real commits, so this suite writes rows under its own session id,
-// then deletes them and puts `board_state` back. It skips itself when a board
-// fault is already open, so it never touches a fault you are watching.
+// then deletes them and puts `board_state` back. A case that would collide
+// with a fault already open on the branch (the unique open fault per type)
+// is reported as skipped, never as passed. A fault the suite's readings clear
+// but did not open (usually `offline`) is reopened afterwards, so the branch
+// ends as it started.
 import { existsSync } from 'node:fs'
-import type { ReadingPost } from '@solar/shared'
-import { and, eq, inArray, isNull, or } from 'drizzle-orm'
+import type { FaultType, ReadingPost } from '@solar/shared'
+import { and, eq, inArray, isNull } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/node-postgres'
 import { Pool } from 'pg'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -37,20 +40,25 @@ describe.skipIf(!url)('createDbStore on Neon', () => {
   const pool = new Pool({ connectionString: url, max: 4 })
   const db: Db = drizzle(pool, { schema })
   const store: Store = createDbStore(db)
-  const state: { board?: schema.BoardStateRow; anyOpen: boolean; faultIds: number[] } = {
-    anyOpen: true,
-    faultIds: [],
+  const state: {
+    board?: schema.BoardStateRow
+    openTypes: ReadonlySet<FaultType>
+    faultIds: number[]
+  } = { openTypes: new Set(), faultIds: [] }
+  /** Why a case must skip: a fault of a type it opens is already open. */
+  const collides = (...types: readonly FaultType[]): string | undefined => {
+    const hit = types.filter((type) => state.openTypes.has(type))
+    return hit.length > 0 ? `open on the dev branch: ${hit.join(', ')}` : undefined
   }
 
   beforeAll(async () => {
     const [board] = await db.select().from(schema.boardState).where(eq(schema.boardState.id, 1))
     state.board = board
     const open = await db
-      .select({ id: schema.faults.id })
+      .select({ type: schema.faults.type })
       .from(schema.faults)
       .where(isNull(schema.faults.clearedAt))
-    state.anyOpen = open.length > 0
-    if (state.anyOpen) console.warn('store.db.test: a fault is open on the dev branch, skipping')
+    state.openTypes = new Set(open.map((row) => row.type))
   })
 
   afterAll(async () => {
@@ -59,18 +67,16 @@ describe.skipIf(!url)('createDbStore on Neon', () => {
       .from(schema.readings)
       .where(eq(schema.readings.sessionId, SESSION))
     const readingIds = ours.map((row) => row.id)
-    if (readingIds.length > 0) {
-      await db
-        .delete(schema.faults)
-        .where(
-          or(
-            inArray(schema.faults.openReadingId, readingIds),
-            inArray(schema.faults.clearReadingId, readingIds),
-          ),
-        )
-    }
     if (state.faultIds.length > 0) {
       await db.delete(schema.faults).where(inArray(schema.faults.id, state.faultIds))
+    }
+    if (readingIds.length > 0) {
+      await db.delete(schema.faults).where(inArray(schema.faults.openReadingId, readingIds))
+      // Not ours, only cleared by our reading (an `offline` the board left open): reopen it.
+      await db
+        .update(schema.faults)
+        .set({ clearedAt: null, clearReadingId: null })
+        .where(inArray(schema.faults.clearReadingId, readingIds))
     }
     await db.delete(schema.readings).where(eq(schema.readings.sessionId, SESSION))
     if (state.board !== undefined) {
@@ -80,8 +86,11 @@ describe.skipIf(!url)('createDbStore on Neon', () => {
     await pool.end()
   })
 
-  it('AC-6: two concurrent posts that both open overheat end with one open row', async () => {
-    if (state.anyOpen) return
+  it('AC-6: two concurrent posts that both open overheat end with one open row', async ({
+    skip,
+  }) => {
+    const reason = collides('overheat')
+    skip(reason !== undefined, reason)
     const receivedAt = new Date()
     const results = await Promise.all([
       store.ingestReading({ post: hot(1, 51), receivedAt }),
@@ -100,8 +109,9 @@ describe.skipIf(!url)('createDbStore on Neon', () => {
     expect(again).toMatchObject({ duplicate: true, events: [], reading: null })
   })
 
-  it('AC-7: markPushSent writes push_sent_at only once', async () => {
-    if (state.anyOpen) return
+  it('AC-7: markPushSent writes push_sent_at only once', async ({ skip }) => {
+    const reason = collides('overheat')
+    skip(reason !== undefined, reason)
     const [row] = await db
       .select({ id: schema.faults.id })
       .from(schema.faults)
@@ -117,8 +127,11 @@ describe.skipIf(!url)('createDbStore on Neon', () => {
     expect(after?.pushSentAt).toEqual(first)
   })
 
-  it('AC-8: the boot query finds a recent open fault with no push, not a cleared one', async () => {
-    if (state.anyOpen) return
+  it('AC-8: the boot query finds a recent open fault with no push, not a cleared one', async ({
+    skip,
+  }) => {
+    const reason = collides('shading')
+    skip(reason !== undefined, reason)
     const now = new Date('2026-12-03T12:00:00.000Z')
     const twoMinAgo = new Date(now.getTime() - 2 * 60_000)
     const base = {
@@ -143,8 +156,11 @@ describe.skipIf(!url)('createDbStore on Neon', () => {
     expect(types).toEqual(['shading'])
   })
 
-  it('spec 0006: a silent board opens offline once, the snapshot agrees, the next reading clears it', async () => {
-    if (state.anyOpen) return
+  it('spec 0006: a silent board opens offline once, the snapshot agrees, the next reading clears it', async ({
+    skip,
+  }) => {
+    const reason = collides('offline')
+    skip(reason !== undefined, reason)
     const now = new Date()
     await db
       .update(schema.boardState)
