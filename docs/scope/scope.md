@@ -94,7 +94,7 @@ The thinnest real thread through everything: the temperature goes over the limit
 spec [0005](../specs/0005-overheat-alert-end-to-end/index.md) · code in `firmware/uno/`, `apps/server/src/readings/`, `apps/server/src/push/`, `apps/server/src/faults/`, `apps/server/scripts/`, `apps/web/src/alerts/`, `apps/web/src/sw.ts`, `packages/shared/src/`
 - [x] Design it (spec): `/architect overheat alert, end to end`
 - [ ] Build it: `/develop overheat alert, end to end`
-  - [ ] Thin thread: fake board posts, readings route opens and clears faults, first push to one installed phone (AC-15, partly AC-4, AC-6, AC-7, AC-9, AC-11, AC-12)
+  - [x] Thin thread: fake board posts, readings route opens and clears faults, first push to one installed phone (AC-15, partly AC-4, AC-6, AC-7, AC-9, AC-11, AC-12)
   - [x] Real board: `stepFaults` overheat rule at 50 °C, LCD fault text, native Unity tests in CI (AC-1, AC-2, AC-3, AC-16)
   - [x] Server complete: duplicates, worst value, push to every subscriber with retry and cleanup, Arabic text, boot push, unsubscribe, fault detail route, Vitest and DB tests (AC-4 to AC-10)
   - [x] App complete: router and query, alert card page with polling, notification tap, every alerts switch state, locale keys (AC-11, AC-12, AC-13)
