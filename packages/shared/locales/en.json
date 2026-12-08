@@ -1,0 +1,255 @@
+{
+  "app": {
+    "name": "Solar",
+    "title": "Solar Fault Monitor"
+  },
+  "status": {
+    "online": "Online",
+    "connecting": "Connecting…",
+    "reconnecting": "Reconnecting…",
+    "offline": "Offline · <bdi>{{seconds}} s</bdi>",
+    "night": "Night",
+    "demo": "Demo"
+  },
+  "live": {
+    "allNormal": "All normal",
+    "waiting": "Waiting for the first reading",
+    "faults": "Faults: {{number}}"
+  },
+  "tabs": {
+    "live": "Live",
+    "panel": "3D panel",
+    "history": "History",
+    "charts": "Charts"
+  },
+  "panel": {
+    "sceneLabel": "3D model of the solar panel",
+    "rotateLeft": "Rotate left",
+    "rotateRight": "Rotate right",
+    "resetView": "Reset view",
+    "openFaults": "Open faults",
+    "viewControls": "View controls",
+    "lost": "3D view stopped",
+    "faultCleared": "That fault is back to normal",
+    "unavailable": "3D view isn't available on this phone",
+    "reload": "Reload 3D"
+  },
+  "lang": {
+    "switch": "عربي",
+    "switchLabel": "Switch language"
+  },
+  "severity": {
+    "critical": "Critical",
+    "warning": "Warning"
+  },
+  "fault": {
+    "backToNormal": "Back to normal",
+    "demoPrefix": "Demo",
+    "lasted": "Lasted <bdi>{{duration}}</bdi>",
+    "why": "Why?",
+    "notFound": "This alert was not found",
+    "details": {
+      "started": "Started",
+      "detectedBoard": "Detected by the board",
+      "detectedServer": "Detected by the server",
+      "cleared": "Cleared",
+      "ongoing": "Ongoing",
+      "lasted": "Lasted",
+      "worst": "Worst value",
+      "worstValue": "<bdi>{{worst}}</bdi> · limit <bdi>{{limit}}</bdi>",
+      "worstNoLimit": "<bdi>{{worst}}</bdi>",
+      "alert": "Alert",
+      "alertSent": "Sent <bdi>{{time}}</bdi>",
+      "alertNone": "Not delivered"
+    }
+  },
+  "actions": {
+    "showOn3d": "Show on 3D panel",
+    "allFaults": "All faults",
+    "turnOnAlerts": "Turn on alerts",
+    "backToLive": "Back to live",
+    "backToHistory": "Back to history",
+    "backToCharts": "Back to charts"
+  },
+  "alerts": {
+    "label": "Alerts",
+    "on": "Alerts are on",
+    "installHint": "Add Solar to your Home Screen to get alerts",
+    "blocked": "Alerts are blocked in your phone settings",
+    "unsupported": "Alerts are not supported on this browser",
+    "failed": "Could not change alerts. Try again."
+  },
+  "metrics": {
+    "voltage": "Voltage",
+    "current": "Current",
+    "wattage": "Power",
+    "temperature": "Temperature",
+    "light": "Light"
+  },
+  "tile": {
+    "at": "at <bdi>{{time}}</bdi>"
+  },
+  "history": {
+    "showDemo": "Show demo faults",
+    "started": "Started <bdi>{{time}}</bdi>",
+    "cleared": "cleared <bdi>{{time}}</bdi>",
+    "lasted": "lasted <bdi>{{duration}}</bdi>",
+    "ongoing": "ongoing",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "loadMore": "Load more",
+    "loading": "Loading…",
+    "tryAgain": "Try again",
+    "error": "Couldn't load the history",
+    "retry": "Retry",
+    "empty": {
+      "title": "No faults yet",
+      "body": "Every fault the board reports will appear here."
+    },
+    "emptyReal": {
+      "title": "No real faults",
+      "body": "Demo faults are hidden."
+    }
+  },
+  "time": {
+    "s": "{{count}} s",
+    "min": "{{count}} min",
+    "h": "{{count}} h",
+    "d": "{{count}} d"
+  },
+  "common": {
+    "close": "Close",
+    "loading": "Connecting…"
+  },
+  "faults": {
+    "overheat": {
+      "title": "Junction box is overheating",
+      "cause": "<bdi>{{trigger}}</bdi>, limit <bdi>{{limit}}</bdi>",
+      "causeNoLimit": "<bdi>{{trigger}}</bdi>",
+      "causeDemo": "Started from the demo button",
+      "cleared": "Overheating cleared"
+    },
+    "shading": {
+      "title": "Panel is shaded",
+      "cause": "<bdi>{{trigger}}</bdi>, limit <bdi>{{limit}}</bdi>",
+      "causeNoLimit": "<bdi>{{trigger}}</bdi>",
+      "causeDemo": "Started from the demo button",
+      "cleared": "Shading cleared"
+    },
+    "low_output": {
+      "title": "Output is low",
+      "cause": "<bdi>{{trigger}}</bdi>, limit <bdi>{{limit}}</bdi>",
+      "causeNoLimit": "<bdi>{{trigger}}</bdi>",
+      "causeDemo": "Started from the demo button",
+      "cleared": "Output back to normal"
+    },
+    "panel_cut": {
+      "title": "Wiring is cut",
+      "cause": "<bdi>{{trigger}}</bdi>, limit <bdi>{{limit}}</bdi>",
+      "causeNoLimit": "<bdi>{{trigger}}</bdi>",
+      "causeDemo": "Started from the demo button",
+      "cleared": "Wiring reconnected"
+    },
+    "offline": {
+      "title": "Board is offline",
+      "cause": "No reading for <bdi>{{trigger}}</bdi>",
+      "causeNoLimit": "<bdi>{{trigger}}</bdi>",
+      "causeDemo": "Started from the demo button",
+      "cleared": "Board is back online"
+    }
+  },
+  "charts": {
+    "range": "Time range",
+    "ranges": {
+      "1h": "1 h",
+      "6h": "6 h",
+      "24h": "24 h",
+      "7d": "7 d"
+    },
+    "rangeLong": {
+      "1h": "last 1 hour",
+      "6h": "last 6 hours",
+      "24h": "last 24 hours",
+      "7d": "last 7 days"
+    },
+    "updated": "Updated <bdi>{{time}}</bdi>",
+    "loading": "Loading the charts…",
+    "empty": "No readings in this range yet",
+    "error": "Couldn't load the charts",
+    "retry": "Retry",
+    "truncated": "Showing the latest 200 faults",
+    "night": "Night",
+    "limit": "Limit {{value}}",
+    "groupLabel": "Charts. Use the left and right arrow keys to read values.",
+    "summary": "{{metric}}, {{range}}, {{lo}} to {{hi}}",
+    "summaryEmpty": "{{metric}}, {{range}}, no readings",
+    "bandOngoing": "started {{started}}, ongoing",
+    "bandCleared": "started {{started}}, cleared {{cleared}}",
+    "readoutValue": "<bdi>{{avg}}</bdi> (<bdi>{{min}}</bdi> to <bdi>{{max}}</bdi>)"
+  },
+  "limits": {
+    "open": "Fault limits",
+    "title": "Fault limits",
+    "intro": "The board checks every reading against these limits. A change reaches it with its next reading, and the board confirms it here.",
+    "back": "Back",
+    "boardOwn": "Using the board's own limits. Nothing has been set from the app yet.",
+    "boardSection": "Board limits",
+    "boardSectionHint": "The Uno decides these faults itself, so the LED, LCD and buzzer keep working without WiFi.",
+    "serverSection": "Offline alert",
+    "serverSectionHint": "The server opens an offline fault when no reading arrives for this long.",
+    "fields": {
+      "ot": "Overheat",
+      "lo": "Low output",
+      "sh": "Shading",
+      "offlineAfterS": "Offline time"
+    },
+    "units": {
+      "ot": "°C",
+      "lo": "W",
+      "sh": "%",
+      "offlineAfterS": "s"
+    },
+    "range": "<bdi>{{min}}</bdi> to <bdi>{{max}} {{unit}}</bdi>",
+    "clears": {
+      "ot": "Clears below <bdi>{{value}} {{unit}}</bdi>",
+      "lo": "Clears above <bdi>{{value}} {{unit}}</bdi>",
+      "sh": "Clears above <bdi>{{value}} {{unit}}</bdi>"
+    },
+    "clearsUnknown": "Clear point shows once the value is valid",
+    "decrease": "Lower {{field}}",
+    "increase": "Raise {{field}}",
+    "status": {
+      "applied": "Applied",
+      "waiting": "Waiting for the board",
+      "offline": "Will apply when the board reconnects",
+      "not_taken": "Not taken yet"
+    },
+    "notTakenHint": "The board hasn't taken this yet. Check the ESP32 to Uno wire (pin 9).",
+    "announce": "{{field}}: {{status}}",
+    "errors": {
+      "required": "Enter a value",
+      "notNumber": "Enter a number",
+      "range": "Use a value from {{min}} to {{max}}",
+      "step": "Use steps of {{step}}",
+      "server": "The server didn't accept this value"
+    },
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Limits saved",
+    "saveFailed": "Couldn't save. Try again.",
+    "defaults": "Use board defaults",
+    "key": {
+      "label": "Admin key",
+      "hint": "Needed once on this phone to change limits. You'll find it in the Render dashboard.",
+      "continue": "Continue",
+      "cancel": "Cancel",
+      "wrong": "Wrong admin key",
+      "required": "Enter the admin key",
+      "forget": "Forget key",
+      "forgotten": "Admin key forgotten"
+    },
+    "loading": "Loading the limits…",
+    "error": "Couldn't load the limits",
+    "retry": "Retry"
+  }
+}

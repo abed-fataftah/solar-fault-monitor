@@ -2,12 +2,12 @@
 _Spec 0001 has no numbered acceptance criteria, so these steps come from the scope's "Done when" (DW) and the spec's runtime rules (RR). `/check verify` runs these; `/test` locks the durable ones._
 
 ## Commands
-- [ ] `corepack pnpm install --frozen-lockfile` at the repo root → installs with no lockfile changes → DW-1
-- [ ] `corepack pnpm typecheck` → `packages/shared`, `apps/server` and `apps/web` all pass → DW-1
-- [ ] `corepack pnpm build` → `apps/server/dist/index.js` and `apps/web/dist/` (with `sw.js` and `manifest.webmanifest`) are produced → DW-1
-- [ ] `corepack pnpm dev`, then `curl localhost:5173/api/health` → `{"status":"ok","service":"solar-server",...}` through the Vite proxy (server on port 8787) → DW-1
-- [ ] `curl -i -H "Origin: <APP_ORIGIN>" <server URL>/api/health` → `access-control-allow-origin` equals `APP_ORIGIN`; any other origin gets no such header → RR CORS
-- [ ] `/api/health` answers while Neon is idle and never opens a DB connection (no DB code exists yet; recheck after feature 3) → RR Health
+- [x] `corepack pnpm install --frozen-lockfile` at the repo root → installs with no lockfile changes → DW-1
+- [x] `corepack pnpm typecheck` → `packages/shared`, `apps/server` and `apps/web` all pass → DW-1
+- [x] `corepack pnpm build` → `apps/server/dist/index.js` and `apps/web/dist/` (with `sw.js` and `manifest.webmanifest`) are produced → DW-1
+- [x] `corepack pnpm dev`, then `curl localhost:5173/api/health` → `{"status":"ok","service":"solar-server",...}` through the Vite proxy (server on port 8787) → DW-1
+- [x] `curl -i -H "Origin: <APP_ORIGIN>" <server URL>/api/health` → `access-control-allow-origin` equals `APP_ORIGIN`; any other origin gets no such header → RR CORS
+- [x] `/api/health` answers while Neon is idle and never opens a DB connection (no DB code exists yet; recheck after feature 3) → RR Health
 
 ## Deploy (Render)
 - [ ] Blueprint `render.yaml` syncs and creates `solar-server` and `solar-web` with no errors → DW-2

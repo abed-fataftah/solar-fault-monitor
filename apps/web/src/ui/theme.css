@@ -1,0 +1,371 @@
+/*
+ * Solar design system: the one source of every visual value (spec 0004).
+ * Direction B, "Night tiles", dark only. Art direction lives in apps/web/design.md;
+ * the values live here and are mirrored for code in tokens.ts and motion.ts
+ * (a Vitest test fails if a hex here differs from tokens.ts).
+ */
+@import 'tailwindcss';
+@import './fonts.css';
+
+/* ── Colour roles (AC-1) ─────────────────────────────────────────────── */
+:root {
+  color-scheme: dark;
+
+  --background: #0b1026;
+  --card: #151c3b;
+  --surface-raised: #1c2550;
+  --border: #232b55;
+  --input: #5a66a8;
+  --foreground: #eef0ff;
+  --muted-foreground: #a7aed6;
+  --text-subtle: #8c93c2;
+  --primary: #eef0ff;
+  --primary-foreground: #0b1026;
+  --brand: #3d5bf0;
+  --brand-foreground: #ffffff;
+  --ring: #8fa6ff;
+  --ok: #13203a;
+  --ok-foreground: #9fe8c6;
+  --warning: #2a2213;
+  --warning-foreground: #ffc46b;
+  --critical: #2a1530;
+  --critical-foreground: #ffa3a3;
+  --glow-critical: #ff6b6b;
+  --glow-warning: #ffb547;
+  --demo: #221a48;
+  --demo-foreground: #cdbeff;
+  --cell: #24357f;
+
+  /* Component level values */
+  --primary-hover: #ffffff;
+  --primary-pressed: #d9dcf5;
+  --secondary-hover: #26306a;
+  --cause-text: #d9dcf5;
+  --critical-value: #ffb1b1;
+  --online-dot: #7ce3b5;
+  --cell-line: #3d55b8;
+  --border-critical: #57284f;
+  --border-warning: #5a4417;
+  --border-ok: #1f3a4a;
+  --demo-dashed: #6b5bc4;
+
+  /* Not hex, so outside the drift test */
+  --overlay: rgba(11, 16, 38, 0.7);
+  --part-warning: rgba(255, 181, 71, 0.55);
+
+  /* shadcn role aliases, so generated components resolve */
+  --secondary: var(--surface-raised);
+  --secondary-foreground: var(--foreground);
+  --popover: var(--surface-raised);
+  --popover-foreground: var(--foreground);
+  --accent: var(--surface-raised);
+  --accent-foreground: var(--foreground);
+  --muted: var(--card);
+  --destructive: var(--critical);
+  --destructive-foreground: var(--critical-foreground);
+  --card-foreground: var(--foreground);
+
+  /* Glow: the only shadows, and only on a fault (AC-3) */
+  --glow-critical-shadow: 0 0 0 1px var(--glow-critical), 0 0 18px rgba(255, 107, 107, 0.35);
+  --glow-warning-shadow: 0 0 0 1px var(--glow-warning), 0 0 18px rgba(255, 181, 71, 0.3);
+  --glow-part-critical: 0 0 12px 3px rgba(255, 107, 107, 0.65);
+  --glow-part-warning: 0 0 12px 3px rgba(255, 181, 71, 0.55);
+}
+
+/* Colours are fixed values, so they map through @theme inline. Tailwind's
+   default palette, shadows, radii, type scale, easings and animations are
+   switched off so only our tokens exist. */
+@theme inline {
+  --color-*: initial;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-surface-raised: var(--surface-raised);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle: var(--text-subtle);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-pressed: var(--primary-pressed);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-ring: var(--ring);
+  --color-ok: var(--ok);
+  --color-ok-foreground: var(--ok-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-critical: var(--critical);
+  --color-critical-foreground: var(--critical-foreground);
+  --color-critical-value: var(--critical-value);
+  --color-glow-critical: var(--glow-critical);
+  --color-glow-warning: var(--glow-warning);
+  --color-demo: var(--demo);
+  --color-demo-foreground: var(--demo-foreground);
+  --color-demo-dashed: var(--demo-dashed);
+  --color-cell: var(--cell);
+  --color-cell-line: var(--cell-line);
+  --color-cause: var(--cause-text);
+  --color-online-dot: var(--online-dot);
+  --color-border-critical: var(--border-critical);
+  --color-border-warning: var(--border-warning);
+  --color-border-ok: var(--border-ok);
+  --color-part-warning: var(--part-warning);
+  --color-overlay: var(--overlay);
+}
+
+@theme {
+  --font-*: initial;
+  --font-sans: 'Rubik Variable', system-ui, sans-serif;
+
+  --text-*: initial;
+
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
+  --shadow-glow-critical: var(--glow-critical-shadow);
+  --shadow-glow-warning: var(--glow-warning-shadow);
+
+  /* Radii (AC-3); pills use rounded-full */
+  --radius-*: initial;
+  --radius-part: 3px;
+  --radius-bar-sm: 6px;
+  --radius-bar: 8px;
+  --radius-chip: 10px;
+  --radius-tile: 20px;
+  --radius-tab: 22px;
+  --radius-card: 24px;
+  --radius-sheet: 28px;
+
+  /* Motion: no default easings or looping animations */
+  --ease-*: initial;
+  --animate-*: initial;
+  --default-transition-duration: var(--dur-fast-2);
+  --default-transition-timing-function: var(--ease-standard);
+  --animate-fade-in: fade-in var(--dur-mod-2) var(--ease-enter) both;
+  --animate-glow-on: glow-on var(--dur-slow-1) var(--ease-enter) both;
+  --animate-sheet-in: sheet-in var(--dur-mod-2) var(--ease-enter) both;
+  --animate-sheet-out: sheet-out var(--dur-mod-1) var(--ease-exit) both;
+  --animate-toast-in: toast-in var(--dur-mod-2) var(--ease-enter) both;
+  --animate-toast-out: toast-out var(--dur-mod-1) var(--ease-exit) both;
+  --animate-overlay-in: fade-in var(--dur-mod-2) var(--ease-enter) both;
+  --animate-overlay-out: fade-out var(--dur-mod-1) var(--ease-exit) both;
+}
+
+/* ── Type, layout, motion: plain variables so :lang(ar) and 1024 px apply ── */
+:root {
+  /* Type (AC-2): English, phone and tablet */
+  --text-display-size: 36px;
+  --text-display-line: 44px;
+  --text-title-size: 22px;
+  --text-title-line: 30px;
+  --text-value-size: 26px;
+  --text-value-line: 32px;
+  --text-card-size: 17px;
+  --text-card-line: 22px;
+  --text-body-size: 15px;
+  --text-body-line: 22px;
+  --text-label-size: 14px;
+  --text-label-line: 20px;
+  --text-small-size: 13px;
+  --text-small-line: 18px;
+  --text-micro-size: 12px;
+  --text-micro-line: 16px;
+  --text-wordmark-size: 18px;
+  --text-wordmark-line: 24px;
+
+  /* Layout (AC-3) */
+  --layout-max-phone: 480px;
+  --layout-max-tablet: 720px;
+  --layout-max-laptop: 1440px;
+  --layout-split: 3fr 2fr;
+  --tabbar-clearance: 96px;
+
+  /* Motion (AC-4): IBM Carbon productive values */
+  --dur-fast-2: 110ms;
+  --dur-mod-1: 150ms;
+  --dur-mod-2: 240ms;
+  --dur-slow-1: 400ms;
+  --dur-slow-2: 700ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0.38, 0.9);
+  --ease-enter: cubic-bezier(0, 0, 0.38, 0.9);
+  --ease-exit: cubic-bezier(0.2, 0, 1, 0.9);
+
+  /* Moments that change under reduced motion */
+  --motion-thumb: var(--dur-fast-2);
+  --motion-clear: var(--dur-slow-1);
+}
+
+/* Arabic: taller lines, same sizes */
+:root:lang(ar) {
+  --text-display-line: 52px;
+  --text-title-line: 34px;
+  --text-value-line: 36px;
+  --text-card-line: 26px;
+  --text-body-line: 26px;
+  --text-label-line: 22px;
+  --text-small-line: 21px;
+  --text-micro-line: 18px;
+  --text-wordmark-line: 28px;
+}
+
+/* Projector scale, 1024 px and up */
+@media (min-width: 1024px) {
+  :root {
+    --text-display-size: 64px;
+    --text-display-line: 72px;
+    --text-title-size: 32px;
+    --text-title-line: 40px;
+    --text-value-size: 40px;
+    --text-value-line: 48px;
+    --text-card-size: 22px;
+    --text-card-line: 30px;
+    --text-body-size: 18px;
+    --text-body-line: 28px;
+    --text-label-size: 16px;
+    --text-label-line: 22px;
+  }
+  :root:lang(ar) {
+    --text-display-line: 80px;
+    --text-title-line: 44px;
+    --text-value-line: 52px;
+    --text-card-line: 34px;
+    --text-body-line: 32px;
+    --text-label-line: 26px;
+  }
+}
+
+@utility text-display {
+  font-size: var(--text-display-size);
+  line-height: var(--text-display-line);
+}
+@utility text-title {
+  font-size: var(--text-title-size);
+  line-height: var(--text-title-line);
+}
+@utility text-value {
+  font-size: var(--text-value-size);
+  line-height: var(--text-value-line);
+}
+@utility text-card-title {
+  font-size: var(--text-card-size);
+  line-height: var(--text-card-line);
+}
+@utility text-body {
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-line);
+}
+@utility text-label {
+  font-size: var(--text-label-size);
+  line-height: var(--text-label-line);
+}
+@utility text-small {
+  font-size: var(--text-small-size);
+  line-height: var(--text-small-line);
+}
+@utility text-micro {
+  font-size: var(--text-micro-size);
+  line-height: var(--text-micro-line);
+}
+@utility text-wordmark {
+  font-size: var(--text-wordmark-size);
+  line-height: var(--text-wordmark-line);
+}
+
+/* ── Keyframes: mount and unmount moments (motion plan) ───────────────── */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes glow-on {
+  from {
+    box-shadow: none;
+  }
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@keyframes sheet-out {
+  to {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes toast-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Reduced motion: the table's last column */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-thumb: 0s;
+    --motion-clear: 0s;
+    --animate-fade-in: none;
+    --animate-glow-on: none;
+    --animate-sheet-in: fade-in var(--dur-mod-1) var(--ease-enter) both;
+    --animate-sheet-out: fade-out var(--dur-mod-1) var(--ease-exit) both;
+    --animate-toast-in: fade-in var(--dur-mod-2) var(--ease-enter) both;
+    --animate-toast-out: fade-out var(--dur-mod-1) var(--ease-exit) both;
+  }
+}
+
+/* ── Base ─────────────────────────────────────────────────────────────── */
+@layer base {
+  html {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+  }
+  :lang(ar) {
+    letter-spacing: 0;
+    text-transform: none;
+    font-style: normal;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  bdi,
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+  /* A number stays with its unit, a date and a time stay whole (AC-6). */
+  bdi {
+    white-space: nowrap;
+  }
+}

@@ -9,7 +9,9 @@ services:
     region: frankfurt
     branch: main
     autoDeployTrigger: commit
-    buildCommand: corepack pnpm install --frozen-lockfile && corepack pnpm --filter @solar/server build
+    # Migrations run at the end of the build: pre deploy commands need a paid plan.
+    # A failed migration fails the build, so the old version keeps serving.
+    buildCommand: corepack pnpm install --frozen-lockfile && corepack pnpm --filter @solar/server build && corepack pnpm --filter @solar/server db:migrate
     startCommand: node apps/server/dist/index.js
     healthCheckPath: /api/health
     buildFilter:
@@ -22,10 +24,35 @@ services:
         - .nvmrc
     envVars:
       - key: COREPACK_ENABLE_DOWNLOAD_PROMPT
-        value: "0"
+        value: '0'
       # The static site's URL, the only origin CORS allows.
       # Set it after the first deploy, once the site URL is known.
       - key: APP_ORIGIN
+        sync: false
+      # Neon production branch, pooled URL (runtime). The server refuses to boot without it.
+      - key: DATABASE_URL
+        sync: false
+      # Neon production branch, direct URL (migrations: pnpm --filter @solar/server db:migrate).
+      - key: DATABASE_URL_DIRECT
+        sync: false
+      # The board secret (32+ characters), the same as DEVICE_KEY in the ESP32 secrets.h.
+      - key: DEVICE_KEY
+        sync: false
+      # Allows changing the fault limits from the app (spec 0014). Render
+      # generates it; read it once from the dashboard and type it on your phone.
+      - key: ADMIN_KEY
+        generateValue: true
+      # From `npx web-push generate-vapid-keys`, once; never rotate (spec 0001).
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      # A mailto: or https: URL the push services can contact.
+      - key: VAPID_SUBJECT
+        sync: false
+      # Optional (spec 0012): turns on /api/eval for the evaluation runner and
+      # report, 32+ characters. Leave it unset outside the evaluation days.
+      - key: EVAL_KEY
         sync: false
 
   # React PWA, served as a static site (CDN, never sleeps).
@@ -68,7 +95,10 @@ services:
         value: nosniff
     envVars:
       - key: COREPACK_ENABLE_DOWNLOAD_PROMPT
-        value: "0"
+        value: '0'
       # The server's public URL. Set it after the first deploy.
       - key: VITE_API_URL
+        sync: false
+      # The server's VAPID_PUBLIC_KEY, baked in at build time. The app refuses to start without it.
+      - key: VITE_VAPID_PUBLIC_KEY
         sync: false
