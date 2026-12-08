@@ -31,7 +31,7 @@ Interactive wiring diagram (tap a part to see only its wires): https://claude.ai
 
 ## Parts list
 
-Status as of 2026-12-03. ✅ have, 🛒 to buy now, ⏳ only if needed. The parts under *Later* are bought now but wired after the core works.
+Status as of 2026-12-06. ✅ have, 🛒 to buy now, ⏳ only if needed. The parts under *Later* are bought now but wired after the core works.
 
 ### Boards and tools
 
@@ -39,12 +39,13 @@ Status as of 2026-12-03. ✅ have, 🛒 to buy now, ⏳ only if needed. The part
 |---|---|---|---|---|
 | 1 | Arduino Uno R3 + USB-B cable | 1 | ✅ | [photo](photos/arduino-uno.jpg) |
 | 2 | ESP32 DevKit, 38 pin, WROOM, CH340C, USB-C | 1 | ✅ | [photo](photos/esp32-devkit.jpg). Serial2 RX is labelled `G16` |
-| 3 | USB-C cable that carries **data** | 1 | 🛒 | Charge-only cables are common; if the laptop does not see the ESP32, swap the cable |
+| 3 | USB-C cable that carries **data**, at least 1 m | 1 | ✅ | Charge-only cables are common; if the laptop does not see the ESP32, swap the cable |
 | 4 | Breadboard, full size, 2 rail pairs | 1 | ✅ | [photo](photos/breadboard-current.jpg) |
-| 5 | Jumper wires, male to male | ~30 | ✅ 8, 🛒 more | [photo](photos/jumpers-male-male.jpg) |
+| 5 | Jumper wires, male to male | ~30 | ✅ | [photo](photos/jumpers-male-male.jpg) |
 | 6 | Jumper wires, female to male | ~12 | ✅ 10 | [photo](photos/jumpers-female-male.jpg). The 3 sensor modules use 9 |
-| 7 | Mixed jumper pack, 120 wires, 20 cm (40 of each type) | 1 | 🛒 | Covers items 5 and 6 |
-| 8 | Digital multimeter (DT-830 or similar) | 1 | 🛒 | Resistor values, the 3.3V check, sensor calibration |
+| 7 | Mixed jumper pack, 120 wires, 20 cm: 40 male-male, 40 female-male, 40 female-female | 1 | ✅ | Covers items 5 and 6 |
+| 8 | Digital multimeter (DT-830 or similar), with test leads and a battery | 1 | 🛒 | Resistor values, the 3.3V check, sensor calibration. Needed before step 1 of the build |
+| 37 | Small flat screwdriver, crimping tool, wire stripper | 1 each | ✅ | Screw terminals, spade connectors, power wire |
 
 ### Uno to ESP32 link
 
@@ -52,7 +53,7 @@ Status as of 2026-12-03. ✅ have, 🛒 to buy now, ⏳ only if needed. The part
 |---|---|---|---|---|
 | 9 | Resistor 1kΩ | 1 | ✅ | [photo](photos/resistors-divider-2.jpg). Measure before use |
 | 10 | Resistor 2.2kΩ (or 2kΩ, or two 1kΩ in series) | 1 | ✅ | Read from the photo; measure before use |
-| 11 | Resistor kit, mixed values (220Ω, 1kΩ, 2.2kΩ, 10kΩ at least) | 1 | 🛒 | Spare values in case a measured resistor is wrong |
+| 11 | Spare resistors, mixed values | ~10 | ✅ | [photo](photos/resistors-assorted.jpg). Loose, not a labelled kit: values unread, measure each before use |
 
 ### Sensors
 
@@ -62,14 +63,14 @@ Status as of 2026-12-03. ✅ have, 🛒 to buy now, ⏳ only if needed. The part
 | 13 | Voltage sensor module, 0 to 25V | 1 | ✅ | [photo](photos/voltage-sensor-module.jpg). Pins `S + −`, screws `GND VCC` |
 | 14 | LDR light module, LM393 | 1 | ✅ | [photo](photos/ldr-module.jpg). Pins `VCC GND DO AO` |
 | 15 | ACS712 current module | 1 | ✅ | [photo](photos/acs712-module.jpg). Pins `GND OUT VCC` |
-| 16 | 10kΩ potentiometer, the dust knob | 1 | 🛒 | Stands in for dust on purpose (decided 2026-12-03) |
+| 16 | 10kΩ potentiometer (B10K), the dust knob | 1 | ✅ | [photo](photos/potentiometer-b10k.jpg). Stands in for dust on purpose (decided 2026-12-03) |
 
 ### Outputs
 
 | # | Part | Qty | Status | Notes |
 |---|---|---|---|---|
 | 17 | 16x2 LCD, HD44780, blue | 1 | ✅ | [photo](photos/lcd-16x2.jpg). Pins `GND VDD VO RS RW E D0–D7 BLA BLK` |
-| 18 | 10kΩ potentiometer, LCD contrast | 1 | 🛒 | Or a ~1kΩ resistor from VO to GND |
+| 18 | 10kΩ potentiometer, LCD contrast | 1 | ⏳ | Only 1 pot was bought (item 16). Use a ~1kΩ resistor from VO to GND; buy a pot if the text is too faint or too dark |
 | 19 | Red LED + 220Ω resistor | 1 | ✅ | On the breadboard |
 | 20 | Buzzer, red and black leads | 1 | ✅ | [photo](photos/buzzer.jpg) |
 
@@ -77,9 +78,9 @@ Status as of 2026-12-03. ✅ have, 🛒 to buy now, ⏳ only if needed. The part
 
 | # | Part | Qty | Status | Notes |
 |---|---|---|---|---|
-| 21 | Push button, 6×6 mm, 4 legs | 2 | 🛒 | Demo fault button, feature 10, on pin 6 ([spec 0009](../specs/0009-demo-fault-button/index.md)) |
-| 24 | 2N2222 transistor + 1kΩ | 1 | ⏳ | Only if the buzzer draws more than about 30 mA |
-| 25 | Spare 10kΩ potentiometer | 1 | 🛒 | Included in the order of 3 |
+| 21 | Push button, 6×6 mm tactile, 4 legs | 4 | ✅ | [photo](photos/buttons-transistors.jpg). Demo fault button, feature 10, on pin 6 ([spec 0009](../specs/0009-demo-fault-button/index.md)). 1 in use, 3 spare |
+| 24 | 2N2222 transistor (TO-92) + 1kΩ | 2 | ✅ | [photo](photos/buttons-transistors.jpg). Check the marking reads 2N2222, PN2222 or 2N2222A. Bought now, wired only if the buzzer draws more than about 30 mA. 1 spare |
+| 25 | Spare 10kΩ potentiometer | 1 | ⏳ | Not bought |
 
 ### Power side (panel, controller, battery)
 
@@ -91,14 +92,24 @@ Status as of 2026-12-05. This replaces the earlier plan of a small 6 to 12V pane
 | 26 | PWM solar charge controller, LCD, 2 USB | 1 | ✅ | [photo](photos/charge-controller.jpg). Screws: panel `+ −`, battery `+ −`, load `+ −` |
 | 27 | Ultracell UL5-12 battery, 12V 5Ah sealed lead-acid | 1 | ✅ | [photo](photos/battery-label.jpg), [tabs](photos/battery-terminals.jpg). 4.8 mm flat tabs |
 | 28 | Hager SBB216 2-pole switch, 16A | 1 | ✅ | [photo](photos/disconnect-switch.jpg). Panel disconnect; switching it to `O` triggers the panel cut fault on cue. Its indicator lamp does not light at 12V |
-| 29 | Inline blade fuse holder + 5A fuse | 1 | 🛒 | On battery `+`, close to the battery. A lead-acid battery can push hundreds of amps into a short |
-| 30 | Insulated 4.8 mm female spade connectors | 4 | 🛒 | For the battery tabs. A wire twisted around a tab can slip off and short |
-| 31 | Red and black wire, 1 to 1.5 mm² (16 to 18 AWG), about 2 m each | 1 | 🛒 | For panel, controller and battery. The thin jumper wires are for signals only |
-| 23 | 12V LED lamp on the controller's load screws | 1 | 🛒 | Or a phone on the controller's USB port. Keeps the battery from sitting full (see Open points) |
+| 29 | Inline blade fuse holder, car type, with wire leads | 1 | 🛒 | On battery `+`, close to the battery. A lead-acid battery can push hundreds of amps into a short |
+| 35 | Blade fuse 5A, standard size | 3 | 🛒 | 1 in the holder, 2 spare |
+| 30 | Insulated 4.8 mm female spade connectors, crimp type, red or blue | 10 | ✅ | For the battery tabs (4 needed, the rest spare). A wire twisted around a tab can slip off and short |
+| 31 | Red and black wire, 1 to 1.5 mm² (16 to 18 AWG), stranded, 3 m each | 1 | ✅ | For panel, controller and battery. The thin jumper wires are for signals only |
+| 23 | 12V LED lamp, MR16, 4.2W, 4500K, GU5.3 base | 1 | ✅ | [photo](photos/led-lamp-mr16.jpg). About 0.35A. Pins, not leads: it needs item 36. Most 12V MR16 LEDs run either way round; if it stays dark, swap the wires. Do not solder to the pins. On the controller's load screws, or a phone on the controller's USB port. Keeps the battery from sitting full (see Open points) |
+| 36 | GU5.3 (MR16) lamp socket with wire leads | 1 | 🛒 | Holds item 23. Fallback: a 2-way screw terminal block |
 
 ### Shopping order
 
-Jumper pack (7), USB-C data cable (3), multimeter (8), 3 × 10kΩ potentiometers (16, 18, 25), resistor kit (11), 2 push buttons (21), fuse holder + 5A fuse (29), 4.8 mm spade connectors (30), red and black wire (31), 12V LED lamp (23).
+**Shopping list: solar monitor project**
+
+| # | Item | Qty | Exact spec |
+|---|---|---|---|
+| 1 | Digital multimeter | 1 | DT-830 or similar, with test leads and a battery |
+| 2 | Inline blade fuse holder | 1 | Car type for standard blade fuses, with wire leads |
+| 3 | Blade fuse 5A | 3 | Standard size (1 in use, 2 spare) |
+| 4 | GU5.3 (MR16) lamp socket | 1 | With wire leads, for a 12V MR16 bulb |
+| 5 | Potentiometer 10kΩ (optional) | 1 | Only if the 1kΩ LCD contrast resistor gives poor text |
 
 ## Connections
 
@@ -121,7 +132,7 @@ Rails: the breadboard's bottom `+` rail is Uno 5V, the bottom `−` rail is Uno 
 | Dust knob | outer / middle / outer | `+` / A4 / `−` | |
 | LED | long leg / short leg | 220Ω → pin 8 / `−` | |
 | Buzzer | red / black | pin 7 / `−` | |
-| LCD | `GND` `VDD` `VO` | `−` / `+` / contrast pot middle leg | Contrast pot outer legs to `+` and `−` |
+| LCD | `GND` `VDD` `VO` | `−` / `+` / ~1kΩ → `−` | Or a contrast pot: middle leg to `VO`, outer legs to `+` and `−` |
 | LCD | `RS` `RW` `E` | pin 12 / `−` / pin 11 | |
 | LCD | `D4` `D5` `D6` `D7` | pins 5 / 4 / 3 / 2 | `D0`–`D3` stay empty |
 | LCD | `BLA` / `BLK` | `+` (220Ω if too bright) / `−` | Backlight |
@@ -129,7 +140,7 @@ Rails: the breadboard's bottom `+` rail is Uno 5V, the bottom `−` rail is Uno 
 | Panel | `−` lead | Hager switch `3` | Switch `4` → controller panel `−` and voltage module `GND` screw |
 | ACS712 | screw 2 | controller panel `+` and voltage module `VCC` screw | If the current reads negative, swap the two ACS712 screws |
 | Controller | battery `+` / `−` | 5A fuse → battery red tab / battery black tab | 4.8 mm spade connectors |
-| Controller | load `+` / `−` | 12V LED lamp | |
+| Controller | load `+` / `−` | 12V MR16 lamp, in its GU5.3 socket | |
 | Demo button | one leg / the diagonal leg | pin 6 / `−` | Across the breadboard gap. No resistor (`INPUT_PULLUP`). Until it arrives, a jumper from pin 6 touched to `−` does the same |
 
 Free Uno pins after all of this: 10, 13 (and 0, the USB receive line). Pin 10 stays free but is claimed by the limits reader, so keep it unconnected.
@@ -140,7 +151,7 @@ Do one step at a time, check it, then move on. Wire with both USB cables unplugg
 
 1. **Measure the resistors.** Multimeter on Ω. Mark the ~1.0k and ~2.2k ones.
 2. **Power rails.** Uno 5V and GND to the bottom rails, two jumpers to the top rails. Plug in the Uno; measure about 5V between `+` and `−`.
-3. **LCD.** Wire the LCD and the contrast pot. Upload the Uno sketch and turn the pot until text appears.
+3. **LCD.** Wire the LCD with a ~1kΩ resistor from `VO` to `−`. Upload the Uno sketch; if the text is too faint or too dark, try a different resistor value from the spares, or a contrast pot.
 4. **LED and buzzer.** Wire them; the `uno_selftest` build blinks and beeps them.
 5. **Sensors, one at a time.** LM35, then LDR, then the dust knob, then the voltage module, then the ACS712. After each one, open `pio device monitor` (9600) and check that its value changes when you warm it, cover it or turn it.
 6. **The link.** Wire the divider, plug in only the Uno, measure 3.0 to 3.5V on the middle row. Then connect ESP32 `G16` and GND.

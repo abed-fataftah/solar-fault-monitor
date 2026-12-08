@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solar monitor build guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/*
+VOICE: a patient bench instructor; plain words, one action per line, nothing assumed.
+IDEA: an assembly sheet that sits next to the real breadboard, like a kit's printed instructions.
+PICTURE: a top-down drawing of the real parts; this step's wires glow, done ones fade, future ones are hidden.
+COLOUR and TYPE: breadboard white on a deep PCB-blue band; red is +5V, black is ground, as on the wires. Atkinson Hyperlegible.
+LAYOUT: step strip, then the drawing (close-up by default), then "Do this", "Check", "If it fails".
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6f8,#0d1620);--panel:light-dark(#ffffff,#15212d);--ink:light-dark(#14202b,#e8eef4);--soft:light-dark(#5a6874,#9fb0bf);
+--line:light-dark(#d9e0e6,#2a3a49);--band:light-dark(#0b4f8a,#0a3a66);--accent:#0b63b5;--plus:#d22a3a;--minus:#1f5fd6;
+--ok:light-dark(#0f7a43,#4cc38a);--warn:light-dark(#9a5a00,#f0b45a);--danger:light-dark(#b3192a,#ff7b86);
+--board:light-dark(#fbfbf8,#e9e9e4);--hole:#4b4b4b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+header.top{background:var(--band);color:#fff;padding:18px max(4vw,14px) 14px}
+header.top h1{font-size:clamp(24px,4vw,36px);line-height:1.1;margin:0 0 4px;text-wrap:balance}
+header.top p{margin:0;opacity:.9;font-size:15px}
+nav.steps{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,14px);background:var(--band);scrollbar-width:thin}
+nav.steps a{flex:none;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 12px;font-size:14px;white-space:nowrap;min-height:36px;display:flex;align-items:center;gap:6px}
+nav.steps a[aria-current=step]{background:#fff;color:var(--band);font-weight:700}
+nav.steps a.done::before{content:"✓";font-weight:700}
+nav.steps a.later{border-style:dashed;opacity:.8}
+main{max-width:1240px;margin:0 auto;padding:16px max(3vw,12px) 60px}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin:6px 0 10px}
+.head h2{font-size:clamp(24px,3.4vw,34px);line-height:1.1;margin:0;text-wrap:balance}
+.head .n{color:var(--soft);font-size:15px}
+.intro{margin:0 0 12px;max-width:75ch}
+.fig{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.pan{overflow-x:auto;overscroll-behavior-x:contain}
+.fig svg{display:block;width:100%;height:auto;max-height:82vh}
+.swipe{display:none}@media(max-width:700px){.swipe{display:inline}}
+.figbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px;border-top:1px solid var(--line);font-size:14px;color:var(--soft)}
+button,.btn{font:inherit;font-size:16px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-top:16px}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+section.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+section.box h3{margin:0 0 8px;font-size:19px}
+ol.acts{list-style:none;margin:0;padding:0;counter-reset:a}
+ol.acts li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;padding:10px 6px;border-bottom:1px solid var(--line);border-radius:8px;cursor:pointer}
+ol.acts li:last-child{border-bottom:0}
+ol.acts li:hover,ol.acts li.on{background:light-dark(#eaf3fc,#1b2e42)}
+ol.acts input{width:26px;height:26px;margin:2px 0 0;accent-color:var(--ok);cursor:pointer}
+ol.acts li.ticked .txt{color:var(--soft);text-decoration:line-through;text-decoration-color:var(--line)}
+.num{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;border-radius:12px;background:var(--ink);color:var(--panel);font-size:13px;font-weight:700;margin-inline-end:6px;padding:0 6px}
+.h{display:inline-block;font-weight:700;background:light-dark(#fff4c2,#4a3d00);color:light-dark(#3d2f00,#ffe58a);border-radius:5px;padding:0 6px;white-space:nowrap}
+.p{display:inline-block;font-weight:700;border-radius:5px;padding:0 6px;white-space:nowrap;background:light-dark(#e6f0fb,#14304d);color:light-dark(#0b4f8a,#9fd0ff)}
+.rp{color:var(--plus);font-weight:700;white-space:nowrap}.rm{color:var(--minus);font-weight:700;white-space:nowrap}
+:root[data-theme=dark] .rm{color:#7aa7ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .rm{color:#7aa7ff}}
+ul.chk,ul.fix{margin:0;padding-inline-start:20px}ul.chk li,ul.fix li{margin:6px 0}
+ul.chk li::marker{content:"✓  ";color:var(--ok);font-weight:700}
+.callout{border-radius:10px;padding:10px 14px;margin:12px 0;border:1px solid}
+.callout.stop{border-color:var(--danger);background:light-dark(#fdeced,#3a1418)}
+.callout.stop strong{color:var(--danger)}
+.callout.note{border-color:var(--line);background:light-dark(#f3f6f9,#1a2734)}
+.callout.wait{border-color:var(--warn);background:light-dark(#fff6e6,#3a2a0e)}
+.callout.wait strong{color:var(--warn)}
+.needs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.needs span{font-size:14px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:3px 10px}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:start;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--soft);font-weight:700}
+.scroll{overflow-x:auto}
+pre{background:light-dark(#eef2f5,#0a1219);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;font-size:14px;margin:8px 0}
+code{overflow-wrap:anywhere;font-size:.92em}
+.rescards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.rescards figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.rescards figcaption{font-size:15px}
+.rescards svg{width:100%;height:auto}
+.small{font-size:14px;color:var(--soft)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.glow{animation:pulse 1.6s ease-in-out infinite}@keyframes pulse{50%{opacity:.55}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+<h1>Build the solar monitor, one wire at a time</h1>
+<p>Follow the steps in order. In each drawing, only this step's wires are bright, and every hole has a name like <b>D54</b>: the letter printed across the top end of your board, then the number printed down its right-hand side. The drawing shows the board standing upright, exactly like your photo. Tick each action as you do it.</p>
+</header>
+<nav class="steps" id="nav" aria-label="Steps"></nav>
+<main id="app"><p>Loading the steps…</p></main>
+
+<script>
+{
+/* ---------- geometry: the board stands upright, exactly as in your photo ---------- */
+const P=14, Y0=90;                        // hole pitch, y of number 0 (top)
+const ry=n=>Y0+n*P;                       // numbers down the right-hand side: 0 at the top, 60 at the bottom
+const COLX={j:140,i:154,h:168,g:182,f:196,e:238,d:252,c:266,b:280,a:294};
+const RAILP=342, RAILM=328, FARP=98, FARM=84;   // right-hand strips (− inside, + outside); left-hand strips (not used)
+// strip holes come in groups of 5; position 30 is the break in the middle
+const railOK=p=>p!==30&&p%6!==0;
+const railY=n=>{let best=null;for(let p=0;p<=60;p++)if(railOK(p)&&(p<30)===(n<30)&&(best===null||Math.abs(p-n)<Math.abs(best-n)))best=p;return ry(best);};
+const UNO={x:90,y:1010,w:250,h:180};
+const dig1=['SCL','SDA','AREF','GND','13','12','11','10','9','8'], dig2=['7','6','5','4','3','2','1','0'];
+const pwr=['','IOREF','RESET','3.3V','5V','GND','GND','VIN'], ana=['A0','A1','A2','A3','A4','A5'];
+const uX={d1:i=>UNO.x+54+i*11,d2:i=>UNO.x+166+i*11,pw:i=>UNO.x+66+i*11,an:i=>UNO.x+170+i*11};
+const LCD={x:450,y:60,w:380,h:110}, lcdPins=['GND','VDD','VO','RS','RW','E','D0','D1','D2','D3','D4','D5','D6','D7','BLA','BLK'];
+const ESP={x:900,y:330,w:200,h:290};
+const espR=['GND','G23','G22','TXD','RXD','G21','GND','G19','G18','G5','G17','G16','G4','G0','G2','G15','SD1','SD0','CLK'];
+const espL=['3V3','EN','SP','SN','G34','G35','G32','G33','G25','G26','G27','G14','G12','GND','G13','SD2','SD3','CMD','V5'];
+const MODS={
+ ldr:{x:470,y:450,w:120,h:80,name:'Light sensor (LDR)',pins:['VCC','GND','DO','AO']},
+ volt:{x:620,y:450,w:110,h:96,name:'Voltage sensor',pins:['S','+','−'],screw:['GND','VCC']},
+ acs:{x:760,y:450,w:110,h:96,name:'ACS712 current',pins:['GND','OUT','VCC'],screw:['1','2']}
+};
+const BUZ={x:420,y:ry(37)};
+
+function pt(s){
+ let m;
+ if((m=/^([a-j])(\d+)$/.exec(s)))return[COLX[m[1]],ry(+m[2])];
+ if((m=/^\+(\d+)$/.exec(s)))return[RAILP,railY(+m[1])];
+ if((m=/^-(\d+)$/.exec(s)))return[RAILM,railY(+m[1])];
+ if((m=/^U:(.+)$/.exec(s))){const n=m[1];
+  let i=dig1.indexOf(n);if(i>=0)return[uX.d1(i),UNO.y+12];
+  i=dig2.indexOf(n);if(i>=0)return[uX.d2(i),UNO.y+12];
+  if(n==='GNDP')return[uX.pw(5),UNO.y+UNO.h-12];
+  i=pwr.indexOf(n);if(i>=0)return[uX.pw(i),UNO.y+UNO.h-12];
+  i=ana.indexOf(n);if(i>=0)return[uX.an(i),UNO.y+UNO.h-12];}
+ if((m=/^L:(.+)$/.exec(s))){const i=lcdPins.indexOf(m[1]);return[LCD.x+24+i*14,LCD.y+10];}
+ if((m=/^E:(.+)$/.exec(s))){const n=m[1];
+  if(n==='GND2')return[ESP.x+ESP.w-12,ESP.y+40+6*13];
+  let i=espR.indexOf(n);if(i>=0)return[ESP.x+ESP.w-12,ESP.y+40+i*13];
+  i=espL.indexOf(n);if(i>=0)return[ESP.x+12,ESP.y+40+i*13];}
+ if((m=/^M:(\w+):(.+)$/.exec(s))){const md=MODS[m[1]],i=md.pins.indexOf(m[2]);const gap=md.w/(md.pins.length+1);return[md.x+gap*(i+1),md.y+8];}
+ if((m=/^MS:(\w+):(\d)$/.exec(s))){const md=MODS[m[1]];return[md.x+md.w*(m[2]==='0'?0.3:0.7),md.y+md.h-14];}
+ if(s==='BZ')return[BUZ.x,BUZ.y];
+ throw new Error('bad point '+s);
+}
+function exitDir(s,other){
+ if(/^U:/.test(s)){const p=pt(s);return[0,p[1]<UNO.y+UNO.h/2?-1:1];}
+ if(/^L:/.test(s))return[0,-1];
+ if(/^E:/.test(s))return[pt(s)[0]>ESP.x+ESP.w/2?1:-1,0];
+ if(/^M:/.test(s))return[0,-1];
+ if(/^MS:/.test(s))return[0,1];
+ const a=pt(s),b=pt(other);return[Math.sign(b[0]-a[0])||1,0];
+}
+const COL={red:'#d22a3a',black:'#1d1d1f',yellow:'#e7c321',green:'#1f9d55',blue:'#2563eb',orange:'#f07a1a',white:'#f2f2f2',purple:'#8b5cf6',gray:'#8a949e',brown:'#7a4a24'};
+const BAND={black:'#1d1d1f',brown:'#7a4a24',red:'#d22a3a',orange:'#f07a1a',yellow:'#f2cf2a',green:'#1f9d55',blue:'#2563eb',gold:'#c8a24a'};
+const RES={'220':['red','red','brown','gold'],'330':['orange','orange','brown','gold'],'1k':['brown','black','red','gold'],'2.2k':['red','red','red','gold'],'100':['brown','black','brown','gold']};
+
+/* ---------- step data ----------
+ item kinds: w (wire from,to,c), r (resistor a,b,v), led (a long, b short), lm35 (a,b,c), pot (a,b,c), btn (4 holes), bz (red,black)
+ each action lists the item ids it highlights */
+const UP=t=>t.replace(/\b([a-j])(\d+)\b/g,(m,l,d)=>l.toUpperCase()+d);
+const H=s=>`<span class="h">${UP(s)}</span>`, PN=s=>`<span class="p">${s}</span>`;
+const PLUS='<span class="rp">+ strip (right side, red line)</span>', MINUS='<span class="rm">− strip (right side, blue line)</span>';
+const STEPS=[
+{id:'start',title:'Before you start',view:'board',
+ intro:'Read this once. It explains how the breadboard works and the few rules that keep every part safe.',
+ needs:['Breadboard','Arduino Uno','USB-B cable'],
+ items:[{id:'row7',k:'hl',holes:['a54','e54']},{id:'row7t',k:'hl',holes:['f54','j54']},{id:'rail',k:'hlr',rail:'+'}],
+ acts:[
+  ['row7',`Each <b>number</b> marks a line of holes across the board, split in two by the middle gap. Holes ${H('a54 b54 c54 d54 e54')} are joined inside the board, so anything pushed into them is connected. ${H('f54 … j54')} on the other side of the middle gap are a separate group.`],
+  ['rail',`The long strips along the edge are joined end to end. On this build we only use the two strips on the <b>right-hand side</b>: the ${PLUS} for +5V and the ${MINUS} for ground. Leave the two strips on the left-hand side empty.`],
+  [null,`<b>Rule 1:</b> unplug the USB cable before you add, move or remove any wire. Plug it back only when a step says so.`],
+  [null,`<b>Rule 2:</b> wire colours: <span class="rp">red</span> for +5V, <b>black</b> for ground, any other colour for signals. The colour does not change how it works, but it lets you check your work at a glance.`],
+  [null,`<b>Rule 3:</b> push each leg or wire straight down until it stops, about 5 mm. A wire that sits loose is the most common reason something does not work.`],
+  [null,`<b>Rule 4:</b> if anything gets hot, smells or smokes, pull the USB cable out first, then look.`]],
+ check:['You can find hole D54 on your board: letter D (read along the top end), number 54 (read down the right-hand side).'],
+ fix:['Your board prints letters at both ends, and they do not match: the bottom end reads A B C D E F G H I J. Always read the letters along the <b>top</b> end: J I H G F, then E D C B A (shaded blue in the drawing).','It also prints numbers down both long sides, counting opposite ways. Always use the numbers down the <b>right-hand</b> side (shaded blue): 0 at the top, 60 at the bottom.']},
+
+{id:'resistors',title:'Find your resistors',view:'none',
+ intro:'Resistors look alike, so sort them now. Read the coloured bands, then confirm each one with the multimeter. Stick a small piece of tape with the value on each one you keep.',
+ needs:['Your loose resistors','Multimeter (borrowed)'],
+ resCards:true,items:[],
+ acts:[
+  [null,`Set the multimeter dial to <b>Ω</b> (the 2k or 20k range). Touch one probe to each leg of the resistor. Do not hold both legs with your fingers, or the meter also measures your skin.`],
+  [null,`Find these and label them: <b>220Ω ×2</b>, <b>1kΩ ×2</b>, <b>2.2kΩ ×1</b>. From your photos, your loose set has two 1kΩ (brown black red), a 220Ω (red red brown), a 330Ω (orange orange brown) and some 100Ω (blue body, brown black brown). The 2.2kΩ is one of the two resistors in your earlier divider photo.`],
+  [null,`If you have only one 220Ω, use the 330Ω for the second one (the LCD backlight). It will be a little dimmer, which is fine.`],
+  [null,`If you cannot find a 2.2kΩ, use your two 1kΩ joined end to end in its place. Step 15 shows how. Then use a third 1kΩ for the LCD in step 4 (the one from your earlier divider photo).`]],
+ check:['Each resistor you will use has a tape label: 220, 220 (or 330), 1k, 1k, 2.2k.'],
+ fix:['A reading of 1 or OL means the range is too low or a probe is not touching. Turn the dial up one range.']},
+
+{id:'layout',title:'Clear the board and place the Uno',view:'board',
+ intro:'Start from an empty breadboard, so nothing old is in the way of the new layout.',
+ needs:['Breadboard','Arduino Uno'],
+ items:[{id:'uno',k:'unohl'}],
+ acts:[
+  [null,`Take every part and wire off the breadboard. Keep the LM35 (the small black part with three legs), the red LED and the resistors: you will use them again.`],
+  [null,`Lay the breadboard <b>upright, the long way pointing away from you</b>, exactly as in your photo: the top end reads <b>J I H G F &nbsp; E D C B A</b> from left to right, and the numbers down the right-hand side go <b>0 at the top</b> to <b>60 at the bottom</b>.`],
+  [null,`Check the strips: on the <b>right-hand</b> side the <span class="rm">blue line</span> is on the inside, next to the numbers, and the <span class="rp">red line</span> is on the outside edge. On the left-hand side it is the other way round. Only the right-hand strips are used.`],
+  ['uno',`Put the Uno on the table <b>below the breadboard</b> (nearest you), with its USB socket pointing left. The long black header with pins 0 to 13 is then along the top, facing the board, and the header with 5V, GND and A0 to A5 is along the bottom.`]],
+ check:['Top end, left to right: J I H G F, E D C B A. Right-hand side: 0 at the top, 60 at the bottom.','Right-hand strips: blue line inside, red line outside.','The Uno sits below the board with the USB socket pointing left.'],
+ fix:[]},
+
+{id:'power',title:'Power strips',view:'zoom',
+ intro:'These four wires bring 5V and ground from the Uno to the two strips on the right-hand side. Every later part gets its power from these strips.',
+ needs:['2 red and 2 black male-male jumpers'],
+ items:[{id:'w5v',k:'w',from:'U:5V',to:'+58',c:'red'},{id:'wgnd',k:'w',from:'U:GNDP',to:'-57',c:'black'},
+        {id:'bp',k:'w',from:'+32',to:'+26',c:'red'},{id:'bm',k:'w',from:'-32',to:'-26',c:'black'}],
+ acts:[
+  ['w5v',`Red wire: Uno pin ${PN('5V')} (bottom header) → ${PLUS}, a hole near the bottom (shown near number 58).`],
+  ['wgnd',`Black wire: Uno pin ${PN('GND')} (the one right next to 5V) → ${MINUS}, a hole near the bottom.`],
+  ['bp',`Red wire: from the ${PLUS} below the middle (near number 32) → the same red-line strip above the middle (near number 26). Your board's strips are cut in two in the middle (the red and blue lines stop there), so the top half gets no power without this jump.`],
+  ['bm',`Black wire: the same jump on the ${MINUS}, near number 32 → near number 26.`],
+  [null,`Plug the USB cable into the Uno and your laptop.`]],
+ check:['The small green ON light on the Uno is lit.','Nothing feels warm.','With the multimeter on DC volts (20V range): red probe in the + strip, black probe in the − strip reads 4.8 to 5.2V. Try both ends of the strip: the same reading on both means the jump wires work.'],
+ fix:['ON light off: the USB cable is loose or charge-only. Try another cable or port.','0V on the top half only: a jump wire is not in the strip on one side.','Then unplug the USB cable before the next step.']},
+
+{id:'lcdres',title:'Two small resistors for the screen',view:'zoom',
+ intro:'The screen needs one resistor to set how dark the letters are (contrast), and one to limit its backlight.',
+ needs:['1kΩ resistor','220Ω resistor (or 330Ω)','1 red and 1 black jumper'],
+ items:[{id:'r1',k:'r',a:'d60',b:'d55',v:'1k'},{id:'w6',k:'w',from:'a55',to:'-55',c:'black'},
+        {id:'r2',k:'r',a:'d53',b:'d48',v:'220'},{id:'w13',k:'w',from:'a48',to:'+48',c:'red'}],
+ acts:[
+  ['r1',`<b>1kΩ</b> resistor: one leg in ${H('d60')}, the other in ${H('d55')}. Bend the legs down so it lies flat. Either direction is fine.`],
+  ['w6',`Black wire: ${H('a55')} → ${MINUS} (any hole near number 55).`],
+  ['r2',`<b>220Ω</b> resistor: ${H('d53')} → ${H('d48')}.`],
+  ['w13',`Red wire: ${H('a48')} → ${PLUS} (any hole near number 48).`]],
+ check:['The 1kΩ spans D60 to D55 and the 220Ω spans D53 to D48. Numbers 54 and 47 are still empty.'],
+ fix:[]},
+
+{id:'lcd',title:'Connect the screen (LCD)',view:'zoom',
+ intro:'The screen lies flat on the table to the right of the breadboard, letters facing you, its row of 16 pins along the top edge. Each wire has a female end (a socket) for the screen pin and a male end (a pin) for the other side. Read the label printed next to each pin on the screen.',
+ needs:['16x2 LCD','12 female-male jumpers'],
+ items:[
+  {id:'lg',k:'w',from:'L:GND',to:'-52',c:'black'},{id:'lv',k:'w',from:'L:VDD',to:'+51',c:'red'},{id:'lo',k:'w',from:'L:VO',to:'e60',c:'white'},
+  {id:'lrs',k:'w',from:'L:RS',to:'U:12',c:'yellow'},{id:'lrw',k:'w',from:'L:RW',to:'-50',c:'black'},{id:'le',k:'w',from:'L:E',to:'U:11',c:'green'},
+  {id:'l4',k:'w',from:'L:D4',to:'U:5',c:'blue'},{id:'l5',k:'w',from:'L:D5',to:'U:4',c:'purple'},{id:'l6',k:'w',from:'L:D6',to:'U:3',c:'gray'},{id:'l7',k:'w',from:'L:D7',to:'U:2',c:'orange'},
+  {id:'la',k:'w',from:'L:BLA',to:'e53',c:'red'},{id:'lk',k:'w',from:'L:BLK',to:'-49',c:'black'}],
+ acts:[
+  ['lg',`Screen ${PN('GND')} → ${MINUS}.`],
+  ['lv',`Screen ${PN('VDD')} → ${PLUS}.`],
+  ['lo',`Screen ${PN('VO')} → ${H('e60')} (the row with the 1kΩ resistor).`],
+  ['lrs',`Screen ${PN('RS')} → Uno pin ${PN('12')}.`],
+  ['lrw',`Screen ${PN('RW')} → ${MINUS}.`],
+  ['le',`Screen ${PN('E')} → Uno pin ${PN('11')}.`],
+  [null,`Screen pins ${PN('D0')} ${PN('D1')} ${PN('D2')} ${PN('D3')}: <b>leave empty</b>.`],
+  ['l4',`Screen ${PN('D4')} → Uno pin ${PN('5')}.`],
+  ['l5',`Screen ${PN('D5')} → Uno pin ${PN('4')}.`],
+  ['l6',`Screen ${PN('D6')} → Uno pin ${PN('3')}.`],
+  ['l7',`Screen ${PN('D7')} → Uno pin ${PN('2')}.`],
+  ['la',`Screen ${PN('BLA')} → ${H('e53')} (the row with the 220Ω resistor).`],
+  ['lk',`Screen ${PN('BLK')} → ${MINUS}.`]],
+ check:['12 wires on the screen; D0 to D3 are bare.','Count the Uno pins: wires in 2, 3, 4, 5, 11 and 12. Nothing in 0, 1, 6 to 10, or 13.'],
+ fix:['The Uno pin numbers are printed beside the header. Pin 2 is the third from the right end; pins 11 and 12 are in the left group.']},
+
+{id:'upload',title:'Load the program and test the screen',view:'zoom',
+ intro:'The Uno now gets the project\'s program. After that, the screen shows live numbers, and every later step is checked on it.',
+ needs:['USB cable','Laptop with this project open in VS Code'],
+ items:[],
+ acts:[
+  [null,`Plug the USB cable into the Uno.`],
+  [null,`<b>Easiest:</b> in VS Code, ask Claude: <i>"Upload the Uno program."</i> Claude runs the upload and tells you whether it worked.`],
+  [null,`<b>By hand:</b> in a terminal, run the command below. It takes about a minute the first time.<pre><code>cd firmware/uno
+pio run -e uno -t upload</code></pre>`]],
+ check:['The screen\'s backlight is on.','It shows <b>Solar monitor</b> / <b>starting</b>, then two lines of numbers, for example <code>0.0V 0.00A 0.0W</code> on top.','The bottom line jumps around: that is normal until the sensors are wired.'],
+ fix:['Backlight on but no letters, or a row of solid boxes: the contrast is off. Unplug, and swap the 1kΩ (D60 to D55) for the 330Ω or 220Ω if the letters are too faint, or for your two 1kΩ in a chain if the boxes are too dark.','No backlight: check the BLA and BLK wires, and the 220Ω.','Garbled letters: one of D4 to D7, RS or E is in the wrong Uno pin. Compare with the table at the bottom of this page.','Upload error "port not found": another program (a serial monitor) is using the port. Close it and try again.']},
+
+{id:'led',title:'Fault light (red LED)',view:'zoom',
+ intro:'The red LED lights whenever a fault is open.',
+ needs:['Red LED','220Ω resistor','1 yellow and 1 black jumper'],
+ items:[{id:'w8',k:'w',from:'U:8',to:'e46',c:'yellow'},{id:'r3',k:'r',a:'d46',b:'d41',v:'220'},{id:'led',k:'led',a:'c41',b:'c40'},{id:'w21',k:'w',from:'a40',to:'-40',c:'black'}],
+ acts:[
+  [null,`Unplug the USB cable.`],
+  ['w8',`Yellow wire: Uno pin ${PN('8')} → ${H('e46')}.`],
+  ['r3',`<b>220Ω</b> resistor: ${H('d46')} → ${H('d41')}.`],
+  ['led',`LED: the <b>long leg</b> in ${H('c41')}, the <b>short leg</b> in ${H('c40')}. The short leg is also on the side where the LED's rim is flat.`],
+  ['w21',`Black wire: ${H('a40')} → ${MINUS}.`],
+  [null,`<b>Quick test:</b> take the yellow wire's end out of Uno pin 8 and push it into a hole of the ${PLUS}. Plug in the USB cable: the LED lights. Unplug, and put the wire back into pin 8.`]],
+ check:['In the quick test the LED lit.','The yellow wire is back in pin 8.'],
+ fix:['LED dark in the test: turn the LED round (long leg in C41). If it is still dark, check that the resistor really sits at numbers 46 and 41.']},
+
+{id:'buzzer',title:'Buzzer',view:'zoom',
+ intro:'The buzzer beeps three times when a serious fault opens.',
+ needs:['Buzzer','1 orange and 1 black jumper'],
+ items:[{id:'w7',k:'w',from:'U:7',to:'e38',c:'orange'},{id:'bz',k:'bz',a:'c38',b:'c36'},{id:'w25',k:'w',from:'a36',to:'-36',c:'black'}],
+ acts:[
+  [null,`Unplug the USB cable.`],
+  ['w7',`Orange wire: Uno pin ${PN('7')} → ${H('e38')}.`],
+  ['bz',`Buzzer: the <b>red</b> lead in ${H('c38')}, the <b>black</b> lead in ${H('c36')}. If a lead is too soft to stay in, twist it tightly round the metal tip of a male jumper, wrap it with tape, and plug in that jumper instead.`],
+  ['w25',`Black wire: ${H('a36')} → ${MINUS}.`],
+  [null,`<b>Quick test:</b> move the orange wire's end from Uno pin 7 into the ${PLUS}. Plug in the USB cable: a steady beep. Unplug, and put the wire back into pin 7.`]],
+ check:['In the quick test the buzzer beeped steadily.','The orange wire is back in pin 7.'],
+ fix:['Only a faint click, no tone: your buzzer is the "passive" kind. Tell Claude; it is a one-line change in the program (BUZZER_IS_PASSIVE).','Silent: swap the red and black leads.']},
+
+{id:'lm35',title:'Temperature sensor (LM35)',view:'zoom',
+ intro:'The LM35 has a flat face with writing on it and a round back. Which way it faces matters.',
+ needs:['LM35','1 red, 1 black, 1 green jumper'],
+ items:[{id:'lm',k:'lm35',a:'d34',b:'d33',c:'d32'},{id:'w27',k:'w',from:'a34',to:'+34',c:'red'},{id:'w28',k:'w',from:'b33',to:'U:A0',c:'green'},{id:'w29',k:'w',from:'a32',to:'-33',c:'black'}],
+ acts:[
+  [null,`Unplug the USB cable.`],
+  ['lm',`LM35 with its <b>flat face pointing right</b>, toward the strips, and the round back toward the middle gap: the leg nearest you in ${H('d34')}, the middle leg in ${H('d33')}, the far leg in ${H('d32')}.`],
+  ['w27',`Red wire: ${H('a34')} → ${PLUS}.`],
+  ['w28',`Green wire: ${H('b33')} → Uno pin ${PN('A0')} (bottom header).`],
+  ['w29',`Black wire: ${H('a32')} → ${MINUS}.`],
+  [null,`Plug in the USB cable. Touch the LM35 after 10 seconds.`]],
+ check:['The LM35 is not warm to the touch.','On the screen\'s bottom line, the first number is the temperature, for example <code>24C</code>: between 15 and 35.','Pinch the LM35 between two fingers for 30 seconds: the number goes up by 1 to 4.'],
+ fix:['<b>Hot LM35: pull the USB cable out at once.</b> It is in backwards: turn it round so the flat face points right, toward the strips.','A reading near 70C or higher: the middle leg is not in D33, or the green wire is not in A0.']},
+
+{id:'dust',title:'Dust knob (10k knob)',view:'zoom',
+ intro:'The knob stands in for dust on the panel: turning it moves the dust reading from 0 to 100%.',
+ needs:['B10K knob','1 red, 1 black, 1 blue jumper'],
+ items:[{id:'pot',k:'pot',a:'d30',b:'d28',c:'d26'},{id:'w31',k:'w',from:'a30',to:'+30',c:'red'},{id:'w33',k:'w',from:'b28',to:'U:A4',c:'blue'},{id:'w35',k:'w',from:'a26',to:'-25',c:'black'}],
+ acts:[
+  [null,`Unplug the USB cable.`],
+  ['pot',`Knob: its three legs in ${H('d30')}, ${H('d28')} and ${H('d26')} (one empty hole between legs). Push gently; the legs are wider than a wire. If they will not go in, put a female-male jumper on each leg and plug those into the same holes.`],
+  ['w31',`Red wire: ${H('a30')} → ${PLUS}.`],
+  ['w33',`Blue wire: ${H('b28')} → Uno pin ${PN('A4')}.`],
+  ['w35',`Black wire: ${H('a26')} → ${MINUS}.`],
+  [null,`Plug in the USB cable.`]],
+ check:['The last number on the bottom line, after D, changes as you turn the knob: <code>D0%</code> at one end, <code>D100%</code> at the other.'],
+ fix:['It stays at one value: the middle leg must be in D28 and the blue wire in A4.','It runs backwards (100 at the start): fine, or swap the red and black wires.']},
+
+{id:'ldr',title:'Light sensor module',view:'zoom',
+ intro:'This module tells the program how bright it is. Read the labels on its four pins.',
+ needs:['LDR module','3 female-male jumpers (red, black, white)'],
+ items:[{id:'lv1',k:'w',from:'M:ldr:VCC',to:'+21',c:'red'},{id:'lg1',k:'w',from:'M:ldr:GND',to:'-21',c:'black'},{id:'lao',k:'w',from:'M:ldr:AO',to:'U:A2',c:'white'}],
+ acts:[
+  [null,`Unplug the USB cable.`],
+  ['lv1',`Module ${PN('VCC')} → ${PLUS}.`],
+  ['lg1',`Module ${PN('GND')} → ${MINUS}.`],
+  ['lao',`Module ${PN('AO')} → Uno pin ${PN('A2')}.`],
+  [null,`Module ${PN('DO')}: <b>leave empty</b>.`],
+  [null,`Plug in the USB cable.`]],
+ check:['The module\'s power LED is lit.','The middle number on the bottom line, after L, is the light level. Cover the sensor with your hand: it drops. Under strong cover the line may read <code>NIGHT L4%</code>.'],
+ fix:['Under a bright lamp the screen may show <b>PANEL CUT</b>, with the red LED and three beeps. That is the board working correctly: it sees light but no panel is connected yet.','No change when covered: the white wire must be on AO, not DO.']},
+
+{id:'volt',title:'Voltage sensor module',view:'zoom',
+ intro:'This module will measure the panel voltage. Its two screws stay empty until the power side; here you only connect its three pins, then test it with 5V.',
+ needs:['Voltage module','2 female-male jumpers (purple, black)','2 male-male jumpers for the test','Small flat screwdriver'],
+ items:[{id:'vs',k:'w',from:'M:volt:S',to:'U:A1',c:'purple'},{id:'vg',k:'w',from:'M:volt:−',to:'-17',c:'black'},
+        {id:'vt1',k:'w',from:'MS:volt:1',to:'+15',c:'red',test:true},{id:'vt2',k:'w',from:'MS:volt:0',to:'-14',c:'black',test:true}],
+ acts:[
+  [null,`Unplug the USB cable.`],
+  ['vs',`Module ${PN('S')} → Uno pin ${PN('A1')}.`],
+  ['vg',`Module ${PN('−')} → ${MINUS}.`],
+  [null,`Module ${PN('+')}: <b>leave empty</b>.`],
+  [null,`Plug in the USB cable. The top line should start with <code>0.0V</code>. Unplug again.`],
+  ['vt1',`<b>Test wire</b> (red, male-male): ${PLUS} → the screw marked ${PN('VCC')}. Loosen the screw, push the pin in, tighten.`],
+  ['vt2',`<b>Test wire</b> (black): ${MINUS} → the screw marked ${PN('GND')}.`],
+  [null,`Plug in the USB cable and check. Then unplug and <b>remove both test wires</b>.`]],
+ check:['With nothing on the screws: top line starts <code>0.0V</code>.','With the two test wires: about <code>5.0V</code> (4.7 to 5.3).','Both test wires are removed again.'],
+ fix:['0.0V with the test wires: a screw is not tight on the pin, or the purple wire is not in A1.']},
+
+{id:'acs',title:'Current sensor module (ACS712)',view:'zoom',
+ intro:'This module will measure the panel current. Its two screws stay empty until the power side.',
+ needs:['ACS712 module','3 female-male jumpers (red, black, gray)'],
+ items:[{id:'av',k:'w',from:'M:acs:VCC',to:'+12',c:'red'},{id:'ag',k:'w',from:'M:acs:GND',to:'-12',c:'black'},{id:'ao',k:'w',from:'M:acs:OUT',to:'U:A3',c:'gray'}],
+ acts:[
+  [null,`Unplug the USB cable.`],
+  ['av',`Module ${PN('VCC')} → ${PLUS}.`],
+  ['ag',`Module ${PN('GND')} → ${MINUS}.`],
+  ['ao',`Module ${PN('OUT')} → Uno pin ${PN('A3')}.`],
+  [null,`Plug in the USB cable.`]],
+ check:['The module\'s small LED is lit.','The top line shows <code>0.00A</code> (a flicker to 0.01 or 0.02 is fine).'],
+ fix:['Several amps with nothing connected: OUT is not in A3, or VCC and GND are swapped. Unplug and check.']},
+
+{id:'button',title:'Demo button',view:'zoom',
+ intro:'This button starts a demo fault on cue, for the presentation. It sits across the middle gap of the board.',
+ needs:['Push button','1 green and 1 black jumper'],
+ items:[{id:'btn',k:'btn',holes:['e24','e22','f24','f22']},{id:'w6p',k:'w',from:'U:6',to:'a24',c:'green'},{id:'wj39',k:'w',from:'j22',to:'-20',c:'black'}],
+ acts:[
+  [null,`Unplug the USB cable.`],
+  ['btn',`Button across the middle gap: legs in ${H('e24')}, ${H('e22')}, ${H('f24')}, ${H('f22')}. It only fits one way; if the legs do not line up, turn it a quarter turn. Press until it clicks flat.`],
+  ['w6p',`Green wire: Uno pin ${PN('6')} → ${H('a24')}.`],
+  ['wj39',`Black wire: ${H('j22')} (left of the gap) → ${MINUS}. A24's line (right of the gap) and J22's line (left of the gap) meet the button at two opposite corners.`],
+  [null,`Plug in the USB cable.`]],
+ check:['A short press: a click from the buzzer, and within 1 second the bottom line shows <code>DEMO OVERHEAT</code>, the red LED lights and the buzzer beeps three times.','Each short press moves to the next demo fault.','Hold the button for 2 seconds: <code>DEMO END</code>, then the normal numbers return.'],
+ fix:['Nothing happens: the green wire must be in A24 and the black one in J22, opposite corners. If both wires are on the same side of the gap, the button does nothing.']},
+
+{id:'divider',title:'Link to the ESP32, part 1: the voltage step-down',view:'zoom',
+ intro:'The Uno talks at 5V, but the ESP32 can only take 3.3V. Two resistors bring the Uno\'s signal down. You must measure the result before the ESP32 is connected.',
+ needs:['1kΩ resistor','2.2kΩ resistor','1 yellow and 1 black jumper','Multimeter'],
+ items:[{id:'wtx',k:'w',from:'U:1',to:'e19',c:'yellow'},{id:'r4',k:'r',a:'d19',b:'d14',v:'1k'},{id:'r5',k:'r',a:'c14',b:'c9',v:'2.2k'},{id:'w52',k:'w',from:'a9',to:'-9',c:'black'},{id:'probe',k:'probe',a:'b14'}],
+ acts:[
+  [null,`Unplug the USB cable.`],
+  ['wtx',`Yellow wire: Uno pin ${PN('1')} (marked TX→1, second from the right end) → ${H('e19')}. Never use pin 0.`],
+  ['r4',`<b>1kΩ</b>: ${H('d19')} → ${H('d14')}.`],
+  ['r5',`<b>2.2kΩ</b>: ${H('c14')} → ${H('c9')}.`],
+  ['w52',`Black wire: ${H('a9')} → ${MINUS}.`],
+  [null,`<i>No 2.2kΩ?</i> Use two 1kΩ instead: one from ${H('c14')} to ${H('c9')}, the second from ${H('b9')} to ${H('b4')}, and put the black wire in ${H('a4')} instead of A9.`],
+  ['probe',`Plug in the USB cable. Multimeter on DC volts (20V range): <b>red probe in ${H('b14')}</b>, black probe in the ${MINUS}.`]],
+ check:['The meter reads between <b>3.0 and 3.5V</b>. It may flicker slightly once a second: that is the Uno sending a line.'],
+ fix:['Above 3.5V: <b>do not go on.</b> The two resistors are swapped (the 1kΩ must be the one touching the yellow wire\'s row) or one value is wrong. Measure them again.','About 5V: the 2.2kΩ or the black wire at A9 is missing.','0V: the yellow wire is not in pin 1, or the 1kΩ does not reach number 14.'],
+ stop:'No multimeter yet? Stop here. Steps 1 to 14 already give you a working monitor on the desk. Come back to this step when you have the meter.'},
+
+{id:'esp',title:'Link to the ESP32, part 2: connect it',view:'zoom',
+ intro:'The ESP32 lies on the table with its antenna up and USB-C at the bottom. Three wires: one carries readings in, one carries limits back, one is the shared ground.',
+ needs:['ESP32','3 female-male jumpers (blue, white, black)','USB-C data cable'],
+ items:[{id:'eg16',k:'w',from:'E:G16',to:'e14',c:'blue'},{id:'egnd',k:'w',from:'E:GND2',to:'-6',c:'black'},{id:'eg17',k:'w',from:'E:G17',to:'U:9',c:'white'}],
+ acts:[
+  [null,`Unplug the Uno's USB cable. The ESP32 is not plugged in yet.`],
+  ['eg16',`ESP32 pin ${PN('G16')} → ${H('e14')} (the line of holes you measured, number 14). On the right-hand header, G16 is the 12th pin from the top.`],
+  ['egnd',`ESP32 pin ${PN('GND')} → ${MINUS}. Use the GND on the right-hand header, 7th from the top (between G21 and G19).`],
+  ['eg17',`ESP32 pin ${PN('G17')} (just above G16) → Uno pin ${PN('9')}.`],
+  [null,`<b>Never</b> connect the ESP32's ${PN('TXD')}, ${PN('RXD')}, ${PN('3V3')} or ${PN('V5')} pins in this project.`],
+  [null,`Plug in the Uno, then the ESP32 (USB-C to the laptop or a phone charger).`],
+  [null,`Load the ESP32 program: ask Claude <i>"Upload the ESP32 program"</i>, or run:<pre><code>cd firmware/esp32
+pio run -t upload
+pio device monitor</code></pre>`]],
+ check:['The monitor shows <code>WIFI up</code>, then a line starting <code>RX R,1,</code> about once a second.','A few seconds later: <code>POST seq=… status=200</code>, and the ESP32\'s small blue LED stays on.','Open the app on your phone: the numbers match the Uno\'s screen.','In the app, save a new limit: the monitor prints <code>L sent L,1,…</code>.'],
+ fix:['No <code>RX</code> lines: G16 must be in E14 and the ESP32 GND in the − strip.','<code>WIFI</code> never up: the WiFi name or password in <code>include/secrets.h</code> is wrong; ask Claude to check it with you.','Blue LED blinking: WiFi works but the server did not answer yet. The first post after a quiet period can take up to a minute.','The laptop does not see the ESP32: the USB-C cable is charge-only. Try another.']},
+
+{id:'later',title:'Later: the power side',view:'power',later:true,
+ intro:'The panel, charge controller, battery and lamp. Do not start this until you have every part below. The battery can push hundreds of amps into a short circuit, so the fuse is not optional.',
+ needs:['Inline fuse holder + 5A fuse','GU5.3 lamp socket (no transformer box)','Spade connectors','Red and black power wire','Crimping tool, wire stripper','Electrical tape','Multimeter'],
+ items:[],
+ acts:[
+  [null,`Hager switch at <b>O</b> (off). Panel face down, or covered with a blanket.`],
+  [null,`Crimp a spade connector on each battery wire. The fuse holder goes on the <span class="rp">red battery wire</span>, as close to the battery as possible.`],
+  [null,`<b>Battery first:</b> controller battery <span class="rp">+</span> → fuse → battery red tab; controller battery <b>−</b> → battery black tab. The controller's screen turns on and shows the battery voltage.`],
+  [null,`Lamp: GU5.3 socket wires → controller <b>load</b> + and −. Push the MR16 bulb into the socket.`],
+  [null,`Panel <span class="rp">+</span> → Hager <b>1</b>; Hager <b>2</b> → ACS712 screw 1; ACS712 screw 2 → controller panel <span class="rp">+</span>.`],
+  [null,`Panel <b>−</b> → Hager <b>3</b>; Hager <b>4</b> → controller panel <b>−</b>.`],
+  [null,`Voltage module screws: <b>VCC</b> → controller panel <span class="rp">+</span>, <b>GND</b> → controller panel <b>−</b>.`],
+  [null,`Uncover the panel and switch the Hager to <b>I</b>. Then switch it back to <b>O</b>: the PANEL CUT fault fires.`],
+  [null,`To take it apart, go in reverse: <b>panel off first, battery last</b>. Most cheap controllers can be damaged by a panel with no battery.`]],
+ check:['The Uno screen shows the panel volts and amps, and the controller shows it is charging.','Switching the Hager to O shows PANEL CUT, lights the LED and beeps three times.','If the current reads negative, swap the two ACS712 screw wires.'],
+ fix:[],
+ wait:'Waiting for: inline fuse holder, 5A fuses and the GU5.3 socket. When they arrive, ask Claude to go through this step with you before you start.'}
+];
+
+/* ---------- state ---------- */
+const KEY='solar-build-ticks-v1';
+let ticks={};try{ticks=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){ticks={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ticks))}catch(e){}};
+let wholeView=false, focusId=null;
+
+/* ---------- drawing ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function drawBoard(){
+ const L=60,R=372,T=34,B=984;
+ let s=`<rect x="${L}" y="${T}" width="${R-L}" height="${B-T}" rx="10" fill="var(--board)" stroke="#c9c9c0"/>`;
+ s+=`<rect x="${(COLX.f+COLX.e)/2-8}" y="${T}" width="16" height="${B-T}" fill="#ecece6"/>`;
+ const railHoles=x=>{let t='';for(let p=0;p<=60;p++)if(railOK(p))t+=`<rect x="${x-2.5}" y="${ry(p)-2.5}" width="5" height="5" fill="var(--hole)"/>`;return t;};
+ const brk=(x,c)=>`<line x1="${x}" x2="${x}" y1="${ry(0)}" y2="${ry(29)+5}" stroke="${c}" stroke-width="2"/><line x1="${x}" x2="${x}" y1="${ry(31)-5}" y2="${ry(60)}" stroke="${c}" stroke-width="2"/>`;
+ // left-hand strips (not used): blue line on the outer edge, red line on the inside
+ s+=railHoles(FARP)+railHoles(FARM)+brk(74,'#1f5fd6')+brk(108,'#d22a3a');
+ s+=`<text x="${FARP}" y="${T+14}" text-anchor="middle" font-size="13" font-weight="700" fill="#d22a3a">+</text><text x="${FARM}" y="${T+14}" text-anchor="middle" font-size="15" font-weight="700" fill="#1f5fd6">−</text>`;
+ s+=`<text x="${FARP}" y="${B-6}" text-anchor="middle" font-size="13" font-weight="700" fill="#d22a3a">+</text><text x="${FARM}" y="${B-6}" text-anchor="middle" font-size="15" font-weight="700" fill="#1f5fd6">−</text>`;
+ s+=`<text transform="translate(${L-8},${ry(30)}) rotate(-90)" text-anchor="middle" font-size="11" fill="#777">left-hand strips: leave empty</text>`;
+ // right-hand strips (used): blue line on the inside (−), red line on the outer edge (+)
+ s+=railHoles(RAILP)+railHoles(RAILM)+brk(318,'#1f5fd6')+brk(352,'#d22a3a');
+ s+=`<text x="${RAILP}" y="${T+14}" text-anchor="middle" font-size="13" font-weight="700" fill="#d22a3a">+</text><text x="${RAILM}" y="${T+14}" text-anchor="middle" font-size="15" font-weight="700" fill="#1f5fd6">−</text>`;
+ s+=`<text x="${RAILP}" y="${B-6}" text-anchor="middle" font-size="13" font-weight="700" fill="#d22a3a">+</text><text x="${RAILM}" y="${B-6}" text-anchor="middle" font-size="15" font-weight="700" fill="#1f5fd6">−</text>`;
+ // main holes
+ for(const x of Object.values(COLX))for(let n=-1;n<=61;n++)s+=`<rect x="${x-2.5}" y="${ry(n)-2.5}" width="5" height="5" fill="var(--hole)"/>`;
+ // the labels you read: letters along the top end, numbers down the right-hand side (shaded blue)
+ s+=`<rect x="${COLX.j-9}" y="${ry(-1)-34}" width="${COLX.a-COLX.j+18}" height="20" rx="5" fill="#d8e8fb"/>`;
+ s+=`<rect x="${COLX.a+5}" y="${ry(0)-9}" width="18" height="${ry(60)-ry(0)+18}" rx="5" fill="#d8e8fb"/>`;
+ const bottom={j:'A',i:'B',h:'C',g:'D',f:'E',e:'F',d:'G',c:'H',b:'I',a:'J'};
+ for(const [c,x] of Object.entries(COLX)){
+  s+=`<text x="${x}" y="${ry(-1)-19}" text-anchor="middle" font-size="11" font-weight="700" fill="#14202b">${c.toUpperCase()}</text>`;
+  s+=`<text x="${x}" y="${ry(61)+22}" text-anchor="middle" font-size="10" fill="#555">${bottom[c]}</text>`;}
+ for(let n=0;n<=60;n+=5){
+  s+=`<text x="${COLX.a+14}" y="${ry(n)+4}" text-anchor="middle" font-size="10" font-weight="700" fill="#14202b">${n}</text>`;
+  s+=`<text x="${COLX.j-15}" y="${ry(n)+4}" text-anchor="middle" font-size="9" fill="#555">${60-n}</text>`;}
+ return s;
+}
+function drawUno(hl){
+ const {x,y,w,h}=UNO;
+ let s=`<g${hl?' class="glow"':''}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#0d5c9e" stroke="${hl?'#ffd84d':'#073a66'}" stroke-width="${hl?4:1.5}"/>`;
+ s+=`<rect x="${x-10}" y="${y+22}" width="44" height="40" rx="3" fill="#b8bec4" stroke="#70777d"/><text x="${x+12}" y="${y+46}" text-anchor="middle" font-size="9" fill="#222">USB</text>`;
+ s+=`<rect x="${x-6}" y="${y+112}" width="36" height="42" rx="3" fill="#222"/>`;
+ s+=`<text x="${x+130}" y="${y+100}" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">ARDUINO UNO</text>`;
+ const pin=(px,py,l,top)=>`<rect x="${px-4.5}" y="${py-4.5}" width="9" height="9" fill="#111"/><rect x="${px-1.5}" y="${py-1.5}" width="3" height="3" fill="#888"/><text transform="translate(${px+3},${top?py+10:py-9}) rotate(-90)" text-anchor="${top?'end':'start'}" font-size="8" fill="#fff">${l}</text>`;
+ dig1.forEach((l,i)=>s+=pin(uX.d1(i),y+12,l,true));dig2.forEach((l,i)=>s+=pin(uX.d2(i),y+12,l,true));
+ pwr.forEach((l,i)=>s+=pin(uX.pw(i),y+h-12,l,false));ana.forEach((l,i)=>s+=pin(uX.an(i),y+h-12,l,false));
+ s+=`<text x="${x+200}" y="${y+60}" text-anchor="middle" font-size="9" fill="#cfe6ff">DIGITAL</text><text x="${x+150}" y="${y+h-44}" text-anchor="middle" font-size="9" fill="#cfe6ff">POWER    ANALOG IN</text>`;
+ return s+`</g>`;
+}
+function drawLCD(){
+ const {x,y,w,h}=LCD;
+ let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#1f7a3a" stroke="#0e4d22"/><rect x="${x+40}" y="${y+30}" width="${w-80}" height="${h-44}" rx="3" fill="#111"/><rect x="${x+50}" y="${y+38}" width="${w-100}" height="${h-60}" fill="#2349d6"/>`;
+ s+=`<text x="${x+w/2}" y="${y+h-30}" text-anchor="middle" font-size="15" fill="#e8f0ff">Solar monitor</text>`;
+ lcdPins.forEach((l,i)=>{const px=x+24+i*14;s+=`<rect x="${px-4.5}" y="${y+5.5}" width="9" height="9" fill="#d9b44a"/><text transform="translate(${px+3},${y+18}) rotate(-90)" text-anchor="end" font-size="8" fill="#fff">${l}</text>`;});
+ return s+`<text x="${x+w-6}" y="${y+h+14}" text-anchor="end" font-size="11" fill="currentColor">LCD, letters toward you</text>`;
+}
+function drawESP(){
+ const {x,y,w,h}=ESP;
+ let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#141414" stroke="#444"/><rect x="${x+50}" y="${y+6}" width="${w-100}" height="24" fill="#2a2a2a"/><text x="${x+w/2}" y="${y+22}" text-anchor="middle" font-size="9" fill="#aaa">antenna</text>`;
+ s+=`<rect x="${x+52}" y="${y+34}" width="${w-104}" height="80" fill="#b9bec3"/><text x="${x+w/2}" y="${y+80}" text-anchor="middle" font-size="13" font-weight="700" fill="#222">ESP-32</text>`;
+ s+=`<rect x="${x+w/2-16}" y="${y+h-18}" width="32" height="20" rx="3" fill="#b8bec4"/><text x="${x+w/2}" y="${y+h-24}" text-anchor="middle" font-size="9" fill="#ccc">USB-C</text>`;
+ espR.forEach((l,i)=>{const py=y+40+i*13;s+=`<rect x="${x+w-16.5}" y="${py-4.5}" width="9" height="9" fill="#d9b44a"/><text x="${x+w-24}" y="${py+3}" text-anchor="end" font-size="8.5" fill="#fff">${l}</text>`;});
+ espL.forEach((l,i)=>{const py=y+40+i*13;s+=`<rect x="${x+7.5}" y="${py-4.5}" width="9" height="9" fill="#d9b44a"/><text x="${x+24}" y="${py+3}" font-size="8.5" fill="#fff">${l}</text>`;});
+ return s;
+}
+function drawMod(k){
+ const m=MODS[k];const gap=m.w/(m.pins.length+1);
+ let s=`<rect x="${m.x}" y="${m.y}" width="${m.w}" height="${m.h}" rx="5" fill="#1d4fa8" stroke="#0f2f6a"/>`;
+ m.pins.forEach((l,i)=>{const px=m.x+gap*(i+1);s+=`<rect x="${px-4.5}" y="${m.y+3.5}" width="9" height="9" fill="#111"/><text x="${px}" y="${m.y+26}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${l}</text>`;});
+ if(m.screw){m.screw.forEach((l,i)=>{const px=m.x+m.w*(i?0.7:0.3);s+=`<rect x="${px-13}" y="${m.y+m.h-28}" width="26" height="24" rx="2" fill="${k==='acs'?'#2fb34a':'#1e6fd9'}" stroke="#0a3d1a"/><circle cx="${px}" cy="${m.y+m.h-14}" r="6" fill="#ccc"/><text x="${px}" y="${m.y+m.h+12}" text-anchor="middle" font-size="9" fill="currentColor">${l}</text>`;});}
+ if(k==='ldr')s+=`<circle cx="${m.x+m.w/2}" cy="${m.y+m.h-16}" r="9" fill="#e9c98a" stroke="#a8823b"/>`;
+ return s+`<text x="${m.x+m.w/2}" y="${m.y-6}" text-anchor="middle" font-size="11" fill="currentColor">${m.name}</text>`;
+}
+function wirePath(a,b){
+ const A=pt(a),B=pt(b),da=exitDir(a,b),db=exitDir(b,a);
+ const d=Math.hypot(B[0]-A[0],B[1]-A[1]),L=Math.min(150,d*0.45)+18,La=/^L:/.test(a)?40:L,Lb=/^L:/.test(b)?40:L;
+ const c1=[A[0]+da[0]*La,A[1]+da[1]*La],c2=[B[0]+db[0]*Lb,B[1]+db[1]*Lb];
+ return {d:`M${A[0]},${A[1]} C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${B[0]},${B[1]}`,A,B,at:t=>bez(A,c1,c2,B,t)};
+}
+function bez(p0,p1,p2,p3,t){const u=1-t;return[0,1].map(i=>u*u*u*p0[i]+3*u*u*t*p1[i]+3*u*t*t*p2[i]+t*t*t*p3[i]);}
+const isHole=s=>/^([a-j]\d+|[+-]\d+)$/.test(s);
+let TAGS=[];
+function tagLayout(){
+ const seen=new Set(),lanes={left:[],mid:[],right:[]};
+ TAGS.forEach(h=>{if(seen.has(h))return;seen.add(h);const p=pt(h),c=h[0];
+  const lane='ab'.includes(c)?'right':'hij'.includes(c)?'left':'mid';lanes[lane].push({h,p});});
+ const X={left:30,mid:217,right:398};let s='',pts=[];
+ for(const [ln,arr] of Object.entries(lanes)){
+  arr.sort((u,v)=>u.p[1]-v.p[1]);let prev=-1e9;
+  arr.forEach(t=>{t.y=Math.max(t.p[1],prev+18);prev=t.y;});
+  const x=X[ln];
+  arr.forEach(t=>{const tx=ln==='right'?x-16:ln==='left'?x+16:x;
+   s+=`<line x1="${tx}" y1="${t.y}" x2="${t.p[0]}" y2="${t.p[1]}" stroke="#fff" stroke-width="3.5"/><line x1="${tx}" y1="${t.y}" x2="${t.p[0]}" y2="${t.p[1]}" stroke="#3d2f00" stroke-width="1.4"/><circle cx="${t.p[0]}" cy="${t.p[1]}" r="4.5" fill="none" stroke="#e0a800" stroke-width="2"/>`;});
+  arr.forEach(t=>{s+=`<rect x="${x-16}" y="${t.y-8}" width="32" height="16" rx="4" fill="#ffd84d" stroke="#3d2f00"/><text x="${x}" y="${t.y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#2a2000">${UP(t.h)}</text>`;pts.push([x-16,t.y],[x+16,t.y]);});
+ }
+ return {svg:s,pts};
+}
+function boxPts(s){
+ if(/^L:/.test(s))return[[LCD.x,LCD.y],[LCD.x+LCD.w,LCD.y+LCD.h]];
+ if(/^E:/.test(s)){const p=pt(s);return[[ESP.x,ESP.y],[ESP.x+ESP.w,p[1]+30]];}
+ const m=/^MS?:(\w+):/.exec(s);if(m){const md=MODS[m[1]];return[[md.x,md.y-14],[md.x+md.w,md.y+md.h+14]];}
+ return [];
+}
+function drawItem(it,state,num){
+ // state: 'cur' | 'done' | 'focus' | 'dim'
+ const op=state==='done'?0.28:state==='dim'?0.35:1, glow=state==='focus', lab=state==='cur'||state==='focus';
+ const tag=(...hs)=>{if(lab)hs.forEach(h=>{if(/^[a-j]\d+$/.test(h))TAGS.push(h);});};
+ const txt=(x,y,t,a)=>`<text x="${x}" y="${y}" text-anchor="${a||'middle'}" font-size="11" font-weight="700" fill="#14202b" stroke="#fff" stroke-width="3" paint-order="stroke">${t}</text>`;
+ const leg=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#9aa0a6" stroke-width="2.5"/>`;
+ let s=`<g opacity="${op}" data-id="${it.id}">`, pts=[];
+ if(it.k==='w'){
+  const w=wirePath(it.from,it.to);
+  if(glow)s+=`<path d="${w.d}" fill="none" stroke="#ffd84d" stroke-width="13" stroke-linecap="round" class="glow"/>`;
+  s+=`<path d="${w.d}" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="7" stroke-linecap="round"${it.test?' stroke-dasharray="2 6"':''}/><path d="${w.d}" fill="none" stroke="${COL[it.c]}" stroke-width="4.5" stroke-linecap="round"${it.test?' stroke-dasharray="10 5"':''}/>`;
+  for(const P0 of [w.A,w.B])s+=`<rect x="${P0[0]-3.5}" y="${P0[1]-3.5}" width="7" height="7" fill="#222" stroke="#fff" stroke-width="1"/>`;
+  pts=[w.A,w.B,...boxPts(it.from),...boxPts(it.to)];tag(it.from,it.to);
+  if(lab&&num){const m=w.at([0.5,0.36,0.64][num%3]);
+   s+=`<circle cx="${m[0]}" cy="${m[1]}" r="11" fill="#14202b" stroke="#fff" stroke-width="2"/><text x="${m[0]}" y="${m[1]+4}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${num}</text>`;}
+ }else if(it.k==='r'){
+  const A=pt(it.a),B=pt(it.b),mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2,len=Math.hypot(B[0]-A[0],B[1]-A[1]),bw=Math.min(40,len-12);
+  const ang=Math.atan2(B[1]-A[1],B[0]-A[0])*180/Math.PI;
+  if(glow)s+=`<rect x="${-len/2-8}" y="-14" width="${len+16}" height="28" rx="8" fill="#ffd84d" class="glow" transform="translate(${mx},${my}) rotate(${ang})"/>`;
+  s+=leg(A[0],A[1],B[0],B[1])+`<g transform="translate(${mx},${my}) rotate(${ang})"><rect x="${-bw/2}" y="-7" width="${bw}" height="14" rx="6" fill="#e3cf9f" stroke="#8c7a4e"/>`;
+  RES[it.v].forEach((c,i)=>s+=`<rect x="${-bw/2+6+i*(bw-14)/3.2}" y="-7" width="4" height="14" fill="${BAND[c]}"/>`);
+  s+=`</g>`;
+  for(const P0 of [A,B])s+=`<circle cx="${P0[0]}" cy="${P0[1]}" r="3" fill="#9aa0a6"/>`;
+  if(lab)s+=txt(mx+12,my+4,it.v.replace('k','kΩ')+(/k/.test(it.v)?'':'Ω'),'start');
+  tag(it.a,it.b);pts=[A,B];
+ }else if(it.k==='led'){
+  const A=pt(it.a),B=pt(it.b),cx=A[0]-22,cy=(A[1]+B[1])/2;
+  if(glow)s+=`<circle cx="${cx}" cy="${cy}" r="20" fill="#ffd84d" class="glow"/>`;
+  s+=leg(A[0],A[1],cx+6,cy+4)+leg(B[0],B[1],cx+6,cy-4);
+  s+=`<circle cx="${cx}" cy="${cy}" r="11" fill="#e8283a" stroke="#8d0f1b"/><line x1="${cx-10}" y1="${cy-6}" x2="${cx+10}" y2="${cy-6}" stroke="#8d0f1b" stroke-width="2"/>`;
+  if(lab)s+=txt(A[0]+12,A[1]+4,'long leg','start')+txt(B[0]+12,B[1]+4,'short leg (flat side)','start');
+  tag(it.a,it.b);pts=[A,B,[cx-14,cy],[B[0]+130,B[1]]];
+ }else if(it.k==='lm35'){
+  const A=pt(it.a),C=pt(it.c),top=Math.min(A[1],C[1])-6,bot=Math.max(A[1],C[1])+6,x=A[0]+4;
+  if(glow)s+=`<rect x="${x-28}" y="${top-8}" width="38" height="${bot-top+16}" rx="8" fill="#ffd84d" class="glow"/>`;
+  s+=`<path d="M${x},${top} L${x},${bot} A16,${(bot-top)/2} 0 0 1 ${x},${top} Z" fill="#1d1d1f"/><line x1="${x}" y1="${top}" x2="${x}" y2="${bot}" stroke="#bbb" stroke-width="2"/>`;
+  if(lab)s+=txt(C[0]+50,C[1]-10,'flat side faces right →','start');
+  tag(it.a,it.b,it.c);pts=[A,C,[C[0]+190,C[1]-14]];
+ }else if(it.k==='pot'){
+  const A=pt(it.a),C=pt(it.c),my=(A[1]+C[1])/2,cx=A[0]-24;
+  if(glow)s+=`<circle cx="${cx}" cy="${my}" r="28" fill="#ffd84d" class="glow"/>`;
+  s+=`<rect x="${A[0]-8}" y="${Math.min(A[1],C[1])-6}" width="10" height="${Math.abs(C[1]-A[1])+12}" fill="#7a4a24"/><circle cx="${cx}" cy="${my}" r="16" fill="#c9cdd1" stroke="#70777d" fill-opacity=".9"/><circle cx="${cx}" cy="${my}" r="6" fill="#9aa0a6"/>`;
+  if(lab)s+=txt(A[0]+12,Math.min(A[1],C[1])-12,'B10K knob','start');
+  tag(it.a,it.b,it.c);pts=[A,C,[cx-18,my]];
+ }else if(it.k==='btn'){
+  const ps=it.holes.map(pt),xs=ps.map(p=>p[0]),ys=ps.map(p=>p[1]),x1=Math.min(...xs),x2=Math.max(...xs),y1=Math.min(...ys),y2=Math.max(...ys);
+  if(glow)s+=`<rect x="${x1-14}" y="${y1-14}" width="${x2-x1+28}" height="${y2-y1+28}" rx="8" fill="#ffd84d" class="glow"/>`;
+  s+=`<rect x="${x1-6}" y="${y1-6}" width="${x2-x1+12}" height="${y2-y1+12}" rx="3" fill="#2b2b2b"/><circle cx="${(x1+x2)/2}" cy="${(y1+y2)/2}" r="9" fill="#555"/>`;
+  ps.forEach(p=>s+=`<rect x="${p[0]-2.5}" y="${p[1]-2.5}" width="5" height="5" fill="#bbb"/>`);
+  tag(...it.holes);pts=ps;
+ }else if(it.k==='bz'){
+  const A=pt(it.a),B=pt(it.b);
+  if(glow)s+=`<circle cx="${BUZ.x}" cy="${BUZ.y}" r="34" fill="#ffd84d" class="glow"/>`;
+  s+=`<path d="M${BUZ.x-22},${BUZ.y-6} C${BUZ.x-90},${BUZ.y-6} ${A[0]+60},${A[1]} ${A[0]},${A[1]}" fill="none" stroke="#d22a3a" stroke-width="2.5"/><path d="M${BUZ.x-22},${BUZ.y+6} C${BUZ.x-90},${BUZ.y+6} ${B[0]+60},${B[1]} ${B[0]},${B[1]}" fill="none" stroke="#1d1d1f" stroke-width="2.5"/>`;
+  s+=`<circle cx="${BUZ.x}" cy="${BUZ.y}" r="24" fill="#1d1d1f"/><circle cx="${BUZ.x}" cy="${BUZ.y}" r="6" fill="#444"/><text x="${BUZ.x}" y="${BUZ.y+40}" text-anchor="middle" font-size="11" fill="currentColor">buzzer</text>`;
+  tag(it.a,it.b);pts=[A,B,[BUZ.x+30,BUZ.y+40]];
+ }else if(it.k==='probe'){
+  const A=pt(it.a),E=[A[0]+170,A[1]-60];
+  s+=`<line x1="${A[0]}" y1="${A[1]}" x2="${E[0]}" y2="${E[1]}" stroke="#000" stroke-opacity=".5" stroke-width="7"/><line x1="${A[0]}" y1="${A[1]}" x2="${E[0]}" y2="${E[1]}" stroke="#d22a3a" stroke-width="4.5"/><circle cx="${A[0]}" cy="${A[1]}" r="5" fill="#d22a3a"/>`+txt(E[0]+6,E[1]-4,'red meter probe in '+UP(it.a)+': 3.0 to 3.5V','start');
+  tag(it.a);pts=[A,[E[0]+250,E[1]-10]];
+ }else if(it.k==='hl'){
+  const A=pt(it.holes[0]),B=pt(it.holes[1]);
+  s+=`<rect x="${Math.min(A[0],B[0])-8}" y="${Math.min(A[1],B[1])-8}" width="${Math.abs(B[0]-A[0])+16}" height="${Math.abs(B[1]-A[1])+16}" rx="6" fill="none" stroke="${glow?'#f0a500':'#0b63b5'}" stroke-width="3"/>`;
+  pts=[A,B];
+ }else if(it.k==='hlr'){
+  s+=`<rect x="${RAILP-8}" y="${ry(0)-8}" width="16" height="${ry(60)-ry(0)+16}" rx="6" fill="none" stroke="${glow?'#f0a500':'#d22a3a'}" stroke-width="3"/>`;pts=[[RAILP,ry(0)],[RAILP,ry(60)]];
+ }else if(it.k==='unohl'){pts=[[UNO.x,UNO.y],[UNO.x+UNO.w,UNO.y+UNO.h]];}
+ return {svg:s+`</g>`,pts};
+}
+function render(step,idx){
+ if(step.view==='none')return '';
+ if(step.view==='power')return powerSVG();
+ // items: earlier steps done, this step current
+ const vis=STEPS.slice(0,idx+1).filter(s=>s.view!=='power');
+ const showLCD=idx>=STEPS.findIndex(s=>s.id==='lcd'), showESP=idx>=STEPS.findIndex(s=>s.id==='esp');
+ const mods=Object.keys(MODS).filter(k=>idx>=STEPS.findIndex(s=>s.id===({ldr:'ldr',volt:'volt',acs:'acs'})[k]));
+ let body='',focusPts=[];TAGS=[];
+ let n=0;const nums={};step.acts.forEach(a=>{if(a[0])nums[a[0]]=++n;});
+ vis.forEach((s,si)=>{const cur=si===idx;s.items.forEach(it=>{
+  if(it.test&&!cur)return;
+  if(s.id==='start'&&!cur)return;
+  const st=cur?(focusId?(focusId===it.id?'focus':'dim'):'cur'):'done';
+  const r=drawItem(it,st,cur?nums[it.id]:0);body+=r.svg;if(cur)focusPts.push(...r.pts);});});
+ const tl=tagLayout();body+=tl.svg;focusPts.push(...tl.pts);
+ let base=drawBoard()+drawUno(step.items.some(i=>i.k==='unohl'));
+ if(showLCD)base+=drawLCD();
+ mods.forEach(k=>base+=drawMod(k));
+ if(showESP)base+=drawESP();
+ let vb='0 0 1130 1210';
+ if(!wholeView&&step.view==='zoom'&&focusPts.length){
+  const xs=focusPts.map(p=>p[0]),ys=focusPts.map(p=>p[1]);
+  let x1=Math.min(...xs)-60,x2=Math.max(...xs)+60,y1=Math.min(...ys)-60,y2=Math.max(...ys)+60;
+  let w=x2-x1,h=y2-y1;if(w<420){x1-=(420-w)/2;w=420;}if(h<300){y1-=(300-h)/2;h=300;}
+  if(w/h>2.4){const nh=w/2.4;y1-=(nh-h)/2;h=nh;}
+  if(h/w>1.6){const nw=h/1.6;x1-=(nw-w)/2;w=nw;}
+  vb=`${Math.round(x1)} ${Math.round(y1)} ${Math.round(w)} ${Math.round(h)}`;
+ }
+ const vw=+vb.split(' ')[2];
+ return `<svg viewBox="${vb}" style="min-width:${Math.round(vw*0.75)}px;color:var(--ink)" role="img" aria-label="Wiring drawing for step ${idx}: ${esc(step.title)}">${base}${body}</svg>`;
+}
+function powerSVG(){
+ const box=(x,y,w,h,t,fill)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${fill}" stroke="#333"/><text x="${x+w/2}" y="${y+22}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${t}</text>`;
+ const term=(x,y,l,dy)=>`<circle cx="${x}" cy="${y}" r="6" fill="#ccc" stroke="#333"/><text x="${x}" y="${y+dy}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${l}</text>`;
+ const w=(d,c)=>`<path d="${d}" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="7"/><path d="${d}" fill="none" stroke="${c}" stroke-width="4.5"/>`;
+ const R='#d22a3a',K='#1d1d1f';
+ let s=`<svg viewBox="0 0 1000 500" role="img" aria-label="Power side: panel through the switch and current sensor to the controller, battery through a 5A fuse, lamp on the load" style="min-width:750px;color:var(--ink)">`;
+ // wires first, boxes on top
+ s+=w('M220,70 L300,70',R)+w('M220,120 L300,120',K);
+ s+=w('M440,70 L500,70',R)+w('M620,70 C680,70 700,120 700,192',R);
+ s+=w('M440,120 C560,150 740,130 740,192',K);
+ s+=w('M585,262 C585,215 700,240 700,192',R)+w('M515,262 C515,200 740,250 740,192',K);
+ s+=w('M790,192 L790,300 C790,340 735,330 735,382',R)+w('M830,192 L830,300 C830,340 835,340 835,382',K);
+ s+=w('M880,192 C880,230 895,230 895,262',R)+w('M920,192 C920,230 955,230 955,262',K);
+ s+=box(20,30,200,110,'Solar panel 30W','#28455f')+term(212,70,'+',-12)+term(212,120,'−',-12);
+ s+=box(300,30,140,110,'Hager switch','#555')+term(308,70,'1',-12)+term(308,120,'3',-12)+term(432,70,'2',-12)+term(432,120,'4',-12);
+ s+=box(500,30,120,80,'ACS712','#1d4fa8')+term(508,70,'1',24)+term(612,70,'2',24);
+ s+=box(680,30,290,170,'Charge controller','#2b2b2b');
+ [['P+',700],['P−',740],['B+',790],['B−',830],['L+',880],['L−',920]].forEach(([l,x])=>s+=term(x,192,l,-14));
+ s+=`<text x="720" y="150" text-anchor="middle" font-size="10" fill="#ccc">panel</text><text x="810" y="150" text-anchor="middle" font-size="10" fill="#ccc">battery</text><text x="900" y="150" text-anchor="middle" font-size="10" fill="#ccc">load</text>`;
+ s+=box(480,262,140,80,'','#1e6fd9')+`<text x="550" y="330" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Voltage module</text>`+term(515,270,'GND',26)+term(585,270,'VCC',26);
+ s+=`<rect x="776" y="252" width="28" height="40" rx="4" fill="#f2cf2a" stroke="#333"/><text x="790" y="276" text-anchor="middle" font-size="11" font-weight="700" fill="#222">5A</text><text x="768" y="276" text-anchor="end" font-size="12" font-weight="700" fill="currentColor">fuse, close to the battery</text>`;
+ s+=box(860,262,130,64,'Lamp (GU5.3)','#7a6a2a');
+ s+=box(690,382,180,96,'','#3a3a3a')+`<text x="785" y="462" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Battery 12V 5Ah</text>`+term(735,390,'red +',30)+term(835,390,'black −',30);
+ return s+`</svg>`;
+}
+function resCards(){
+ const card=(v,name,use)=>{const b=RES[v];return `<figure><svg viewBox="0 0 220 50" role="img" aria-label="${name} resistor colour bands"><line x1="0" y1="25" x2="220" y2="25" stroke="#9aa0a6" stroke-width="3"/><rect x="45" y="8" width="130" height="34" rx="14" fill="#e3cf9f" stroke="#8c7a4e"/>${b.map((c,i)=>`<rect x="${62+i*(i===3?31:24)}" y="8" width="11" height="34" fill="${BAND[c]}"/>`).join('')}</svg><figcaption><b>${name}</b><br>${b.slice(0,3).join(', ')}, then gold<br><span class="small">Meter reads ${use}</span></figcaption></figure>`;};
+ return `<div class="rescards">${card('220','220Ω','210 to 230')}${card('1k','1kΩ','0.95k to 1.05k')}${card('2.2k','2.2kΩ','2.09k to 2.31k')}${card('330','330Ω (spare)','314 to 346')}${card('100','100Ω (not used)','95 to 105')}</div><p class="small">Read the bands starting from the end the bands are bunched toward; the gold band is always last. Blue-bodied resistors use the same colours.</p>`;
+}
+function fullTable(){
+ const rows=[];
+ STEPS.forEach((s,i)=>s.items.forEach(it=>{
+  if(it.k==='w'&&!it.test)rows.push([i,s.title,nice(it.from),nice(it.to),it.c]);
+  else if(it.k==='r')rows.push([i,s.title,it.v.replace('k','kΩ')+(/k/.test(it.v)?'':'Ω')+' resistor',it.a+' ↔ '+it.b,'']);
+  else if(it.k==='led')rows.push([i,s.title,'LED long / short leg',it.a+' / '+it.b,'']);
+  else if(it.k==='lm35')rows.push([i,s.title,'LM35 left / middle / right (flat face to you)',[it.a,it.b,it.c].join(' / '),'']);
+  else if(it.k==='pot')rows.push([i,s.title,'Knob legs',[it.a,it.b,it.c].join(' / '),'']);
+  else if(it.k==='btn')rows.push([i,s.title,'Button legs',it.holes.join(' '),'']);
+  else if(it.k==='bz')rows.push([i,s.title,'Buzzer red / black',it.a+' / '+it.b,'']);
+ }));
+ return `<table class="stack"><thead><tr><th>Step</th><th>From</th><th>To</th><th>Wire</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}. ${esc(r[1])}</td><td>${esc(UP(r[2]))}</td><td>${esc(UP(r[3]))}</td><td>${r[4]}</td></tr>`).join('')}</tbody></table>`;
+}
+function nice(p){
+ let m;
+ if((m=/^U:(.+)$/.exec(p)))return 'Uno pin '+(m[1]==='GNDP'?'GND':m[1]);
+ if((m=/^L:(.+)$/.exec(p)))return 'LCD '+m[1];
+ if((m=/^E:(.+)$/.exec(p)))return 'ESP32 '+(m[1]==='GND2'?'GND (right side, 7th)':m[1]);
+ if((m=/^M:(\w+):(.+)$/.exec(p)))return MODS[m[1]].name+' '+m[2];
+ if((m=/^\+(\d+)$/.exec(p)))return '+ strip (near row '+m[1]+')';
+ if((m=/^-(\d+)$/.exec(p)))return '− strip (near row '+m[1]+')';
+ return p;
+}
+
+/* ---------- page ---------- */
+const nav=document.getElementById('nav'), app=document.getElementById('app');
+function stepDone(i){const s=STEPS[i];return s.acts.length>0&&s.acts.every((_,j)=>ticks[s.id+':'+j]);}
+function drawNav(idx){
+ nav.innerHTML=STEPS.map((s,i)=>`<a href="#step-${i}" class="${stepDone(i)?'done':''} ${s.later?'later':''}" ${i===idx?'aria-current="step"':''}>${i}. ${esc(s.title.replace(/^Link to the ESP32, part \d: /,'ESP32: '))}</a>`).join('');
+ const cur=nav.querySelector('[aria-current]');if(cur)cur.scrollIntoView({block:'nearest',inline:'center'});
+}
+function current(){const m=/^#step-(\d+)$/.exec(location.hash);const i=m?+m[1]:0;return i>=0&&i<STEPS.length?i:0;}
+function show(){
+ const idx=current(),s=STEPS[idx];focusId=null;
+ drawNav(idx);
+ let n=0;
+ const acts=s.acts.map((a,j)=>{const k=s.id+':'+j;const num=a[0]?`<span class="num">${++n}</span>`:'';
+  return `<li data-item="${a[0]||''}" class="${ticks[k]?'ticked':''}"><input type="checkbox" aria-label="Done" data-k="${k}" ${ticks[k]?'checked':''}><div class="txt">${num}${a[1]}</div></li>`;}).join('');
+ const fig=s.view==='none'?resCards():`<div class="fig"><div class="pan">${render(s,idx)}</div>${s.view==='zoom'?`<div class="figbar"><span>Tap an action to light up its wire. Yellow tags are the hole names. Read the letters along the top and the numbers down the right-hand side (both shaded blue). Ignore the letters along the bottom and the numbers down the left: they count the other way.<span class="swipe"> Swipe the drawing sideways to see all of it.</span></span><button id="zoom">${wholeView?'Close-up':'Show the whole layout'}</button></div>`:''}</div>`;
+ app.innerHTML=`
+ <div class="head"><h2>${esc(s.title)}</h2><span class="n">Step ${idx} of ${STEPS.length-1}</span></div>
+ <p class="intro">${s.intro}</p>
+ <div class="needs">${s.needs.map(x=>`<span>${esc(x)}</span>`).join('')}</div>
+ ${s.wait?`<div class="callout wait"><strong>Not yet.</strong> ${s.wait}</div>`:''}
+ ${fig}
+ <div class="cols">
+  <section class="box"><h3>Do this</h3><ol class="acts">${acts}</ol></section>
+  <div>
+   <section class="box"><h3>Check</h3><ul class="chk">${s.check.map(c=>`<li>${c}</li>`).join('')}</ul></section>
+   ${s.fix.length?`<section class="box" style="margin-top:16px"><h3>If it does not work</h3><ul class="fix">${s.fix.map(c=>`<li>${c}</li>`).join('')}</ul></section>`:''}
+   ${s.stop?`<div class="callout stop"><strong>Stop point.</strong> ${s.stop}</div>`:''}
+  </div>
+ </div>
+ <div class="pager">${idx>0?`<button id="prev">← Step ${idx-1}</button>`:'<span></span>'}${idx<STEPS.length-1?`<button class="primary" id="next">Next: step ${idx+1} →</button>`:''}</div>
+ <details style="margin-top:28px"><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">Every connection in one table (for a final check)</summary><div class="scroll">${fullTable()}</div></details>`;
+ bind(idx);
+}
+function refig(idx){const f=app.querySelector('.fig svg');if(!f)return;const tmp=document.createElement('div');tmp.innerHTML=render(STEPS[idx],idx);f.replaceWith(tmp.firstElementChild);}
+function bind(idx){
+ app.querySelectorAll('ol.acts li').forEach(li=>{
+  const cb=li.querySelector('input');
+  cb.addEventListener('change',()=>{ticks[cb.dataset.k]=cb.checked;if(!cb.checked)delete ticks[cb.dataset.k];save();li.classList.toggle('ticked',cb.checked);drawNav(idx);});
+  li.addEventListener('click',e=>{if(e.target===cb)return;const id=li.dataset.item;
+   app.querySelectorAll('ol.acts li').forEach(x=>x.classList.remove('on'));
+   if(id&&focusId!==id){focusId=id;li.classList.add('on');}else focusId=null;refig(idx);});
+ });
+ const z=document.getElementById('zoom');if(z)z.addEventListener('click',()=>{wholeView=!wholeView;z.textContent=wholeView?'Close-up':'Show the whole layout';refig(idx);});
+ const p=document.getElementById('prev');if(p)p.addEventListener('click',()=>{location.hash='step-'+(idx-1);});
+ const nx=document.getElementById('next');if(nx)nx.addEventListener('click',()=>{location.hash='step-'+(idx+1);});
+}
+addEventListener('hashchange',()=>{show();scrollTo({top:0});});
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;const i=current();
+ if(e.key==='ArrowRight'&&i<STEPS.length-1)location.hash='step-'+(i+1);if(e.key==='ArrowLeft'&&i>0)location.hash='step-'+(i-1);});
+show();
+}
+</script>
+</body>
+</html>

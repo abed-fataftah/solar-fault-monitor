@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LCD wiring check</title>
+<meta name="claude:search" content="A wiring picture for a 16x2 LCD on a breadboard with an Arduino Uno, drawn the same way round as the real board: letters J to A along the top, numbers 0 to 60 down the right-hand side, power on the right-hand strips. A whole-board view shows where the parts go, a large close-up shows every hole, and two strips show the screen pins and Uno pins. Like a Fritzing-style breadboard layout.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a patient bench instructor, plain words, one action per line.
+   IDEA: the bench itself, drawn exactly as the build guide and the real board: J..A on top, 0..60 down the right, right-hand strips.
+   PICTURE: a whole-board map (where), then a big close-up of rows 44 to 60 and the holes after 60 (exactly which hole).
+   COLOUR and TYPE: white board, real wire colours, green for joined holes, yellow hole tags; Atkinson Hyperlegible.
+   LAYOUT: the rule banner, map beside the checklist, the close-up full width, then screen pins and Uno pins. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ed,#121417);--ink:light-dark(#1b1d21,#ebe8e1);--mut:light-dark(#5b5f66,#a4a8ae);--card:light-dark(#ffffff,#1b1f24);--line:light-dark(#dedad2,#2c3138);--ok:light-dark(#0f7a4a,#4cc38a);--bad:light-dark(#c2361f,#ff7a63);--okbg:light-dark(#e3f4ea,#16372a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,44px);line-height:1.05;margin:0 0 14px;text-wrap:balance}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px}
+p{margin:0 0 10px;max-width:70ch}
+.fix{background:var(--okbg);border-radius:14px;padding:16px 20px}
+.fix p{margin:0 0 6px}.fix p:last-child{margin:0}
+.grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:28px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:0}
+svg{display:block;width:100%;height:auto}
+figcaption{color:var(--mut);font-size:15px;margin-top:10px}
+ol{padding-inline-start:24px;margin:0}
+ol li{margin:0 0 9px}
+.k{font-weight:700}.g{color:var(--ok);font-weight:700}.r{color:var(--bad);font-weight:700}
+.h{background:#ffd84d;color:#2a2000;border-radius:4px;padding:0 5px;font-weight:700;white-space:nowrap}
+.lbl{fill:var(--ink);font:700 14px "Atkinson Hyperlegible",sans-serif}
+.sm{fill:var(--mut);font:13px "Atkinson Hyperlegible",sans-serif}
+.okt{fill:var(--ok);font:700 14px "Atkinson Hyperlegible",sans-serif}
+.badt{fill:var(--bad);font:700 14px "Atkinson Hyperlegible",sans-serif}
+</style>
+</head>
+<body>
+<section class="band">
+  <h1>Your screen wiring, drawn the same way round as your board</h1>
+  <div class="fix">
+    <p><span class="k">Hold the board like your photo:</span> letters <span class="k">J I H G F · E D C B A</span> along the top end, and the Uno at the end nearest you.</p>
+    <p><span class="k">Count rows with the numbers down the right-hand side</span>, next to column A: <span class="k">0 at the top, 60 at the bottom</span>. The numbers on the left-hand side count the other way. Ignore them.</p>
+    <p><span class="k">Use only the two long strips on the right-hand side:</span> the <span style="color:#1f5fd6;font-weight:700">− strip</span> (blue line, inside, next to the numbers) and the <span style="color:#d22a3a;font-weight:700">+ strip</span> (red line, outer edge). Your board has a few extra holes before 0 and after 60. They aren't used, so count by the printed numbers.</p>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="grid">
+    <figure class="card">
+      <svg id="full" role="img" aria-label="The whole breadboard, hole for hole: 63 rows, numbers 0 to 60 down the right-hand side, strip holes in groups of five. The screen parts go at the bottom end on the A to E side; the red dashed box at the top left is where they are now."></svg>
+      <figcaption>The whole board, hole for hole, the same way round as your photo. <span class="r">Red dashed box</span>: where your parts are now. Clear it. <span class="g">Green box</span>: where they go, shown large below.</figcaption>
+    </figure>
+    <div class="card">
+      <h2>Do this, with the USB unplugged</h2>
+      <ol>
+        <li>Take the two resistors and every wire for the screen and the power <span class="k">off the breadboard</span>. Leave the screen's soldered wires as they are.</li>
+        <li>Uno <span class="k">5V</span> → <span class="k">+ strip</span> (right side) near <span class="h">58</span>. Uno <span class="k">GND</span> → <span class="k">− strip</span> (right side) near <span class="h">57</span>.</li>
+        <li>Red jumper on the <span class="k">+ strip</span> from near <span class="h">32</span> to near <span class="h">26</span>, and a black jumper on the <span class="k">− strip</span> from near 32 to near 26. The strips are cut in the middle, so these join the two halves.</li>
+        <li><span class="k">1kΩ</span>: <span class="h">D60</span> to <span class="h">D55</span>. Black wire: <span class="h">A55</span> → − strip.</li>
+        <li><span class="k">220Ω</span>: <span class="h">D53</span> to <span class="h">D48</span>. Red wire: <span class="h">A48</span> → + strip.</li>
+        <li>Screen <span class="k">VO</span> (white) → <span class="h">E60</span>. Screen <span class="k">BLA</span> → <span class="h">E53</span>.</li>
+        <li>Screen <span class="k">GND</span>, <span class="k">RW</span>, <span class="k">BLK</span> → − strip near 52, 50, 49. Screen <span class="k">VDD</span> → + strip near 51.</li>
+        <li>Screen <span class="k">RS → Uno 12</span>, <span class="k">E → Uno 11</span>, <span class="k">D4 → 5</span>, <span class="k">D5 → 4</span>, <span class="k">D6 → 3</span>, <span class="k">D7 → 2</span>. Pins 0 and 1 stay empty.</li>
+      </ol>
+      <p style="margin-top:12px;color:var(--mut)">Then plug in the USB. You should see <span class="k" style="color:var(--ink)">Solar monitor / starting</span>, then numbers.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <h2>Close-up: the bottom end of the board</h2>
+  <p style="color:var(--mut)">This is the same drawing as above, made bigger. The numbers are printed only every 5 rows, like on your board, so count the rows in between. The yellow tags name the holes. The green bands show holes that are joined inside the board: A to E in one row.</p>
+  <figure class="card">
+    <svg id="zoom" role="img" aria-label="Close-up of the bottom end. 1kΩ from D60 to D55, black wire A55 to the minus strip. 220Ω from D53 to D48, red wire A48 to the plus strip. Screen VO in E60, BLA in E53. Screen GND, RW and BLK to the minus strip near 52, 50 and 49; screen VDD to the plus strip near 51. Uno 5V to the plus strip near 58, Uno GND to the minus strip near 57."></svg>
+    <figcaption>The F to J half (left) stays empty here, and so do the two strips on the far left. The last row of holes, after 60, has no number and isn't used.</figcaption>
+  </figure>
+</section>
+
+<section class="band" style="padding-top:0">
+  <h2>The screen's 16 pins</h2>
+  <p style="color:var(--mut)">Your soldering is already right. This is where the other end of each wire goes. D0 to D3 stay empty.</p>
+  <figure class="card">
+    <svg id="lcd" role="img" aria-label="LCD pins: GND to minus strip, VDD to plus strip, VO to E60, RS to Uno 12, RW to minus strip, E to Uno 11, D0 to D3 empty, D4 to Uno 5, D5 to Uno 4, D6 to Uno 3, D7 to Uno 2, BLA to E53, BLK to minus strip."></svg>
+  </figure>
+</section>
+
+<section class="band" style="padding-top:0">
+  <h2>The Uno</h2>
+  <p style="color:var(--mut)">Read the small number printed beside each socket. The four data wires go in reverse order: D7 to the lowest number, 2. Pins 0 and 1 must stay empty, because the USB uses them.</p>
+  <figure class="card">
+    <svg id="uno" role="img" aria-label="Uno: RS on pin 12, E on 11, D4 on 5, D5 on 4, D6 on 3, D7 on 2. Pins 0 and 1 empty. 5V to the plus strip, GND to the minus strip."></svg>
+  </figure>
+</section>
+
+<script>
+{
+const railOK=p=>p!==30&&p%6!==0;                       // strip holes: groups of 5, break at 30 (same model as the build guide)
+const railNear=n=>{let b=null;for(let p=1;p<=59;p++)if(railOK(p)&&(p<30)===(n<30)&&(b===null||Math.abs(p-n)<Math.abs(b-n)))b=p;return b;};
+const C={red:'#d22a3a',black:'#1d1d1f',white:'#f2f2f2',yel:'#e7c321',green:'#1f9d55',gray:'#8a949e'};
+const wire=(d,c,w=4.5)=>`<path d="${d}" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="${w+2.5}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const end=(x,y)=>`<rect x="${x-4}" y="${y-4}" width="8" height="8" fill="#222" stroke="#fff" stroke-width="1"/>`;
+
+/* ================= the board, hole for hole (shared by both views) ================= */
+{
+const P=16,Y=n=>70+(n+1)*P;                         // rows -1..61: one unnumbered row before 0 and after 60
+const CX={j:126,i:142,h:158,g:174,f:190,e:238,d:254,c:270,b:286,a:302};
+const LP=70,LM=52,RP=374,RM=356,NR=324,NL=104,GAP=214;
+const T=Y(-1)-42,B=Y(61)+42;
+let s=`<rect x="26" y="${T}" width="374" height="${B-T}" rx="10" fill="#f7f6f2" stroke="#c9c9c0"/>`;
+s+=`<rect x="${GAP-16}" y="${T}" width="32" height="${B-T}" fill="#ecece6"/>`;
+const line=(x,c)=>`<line x1="${x}" x2="${x}" y1="${Y(1)-9}" y2="${Y(29)+9}" stroke="${c}" stroke-width="2.5"/><line x1="${x}" x2="${x}" y1="${Y(31)-9}" y2="${Y(59)+9}" stroke="${c}" stroke-width="2.5"/>`;
+s+=line(40,'#1f5fd6')+line(82,'#d22a3a')+line(344,'#1f5fd6')+line(386,'#d22a3a');
+/* where the parts are now / where they go */
+s+=`<rect x="${LP-12}" y="${Y(-1)-10}" width="${CX.f-LP+24}" height="${Y(13)-Y(-1)+20}" rx="6" fill="none" stroke="var(--bad)" stroke-width="3" stroke-dasharray="8 5" class="now"/>`;
+/* joined rows */
+[60,55,53,48].forEach(n=>s+=`<rect x="${CX.e-9}" y="${Y(n)-8}" width="${CX.a-CX.e+18}" height="16" rx="4" fill="#bfe6cd"/>`);
+/* holes */
+for(let n=-1;n<=61;n++){
+  for(const x of Object.values(CX))s+=`<rect x="${x-3.5}" y="${Y(n)-3.5}" width="7" height="7" rx="1" fill="#a39c90"/>`;
+  if(n>=1&&n<=59&&railOK(n))for(const x of [LP,LM,RP,RM])s+=`<rect x="${x-3.5}" y="${Y(n)-3.5}" width="7" height="7" rx="1" fill="#a39c90"/>`;
+}
+/* numbers as printed: every 5, right side 0..60 (use these), left side the other way (ignore) */
+s+=`<rect x="${NR-11}" y="${Y(0)-9}" width="22" height="${Y(60)-Y(0)+18}" rx="5" fill="#2563eb" opacity=".12"/>`;
+for(let n=0;n<=60;n+=5){
+  s+=`<text x="${NR}" y="${Y(n)+4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#14202b">${n}</text>`;
+  s+=`<text x="${NL}" y="${Y(n)+4}" text-anchor="middle" font-size="10" fill="#b0a99c">${60-n}</text>`;
+}
+/* letters as printed: top end (use), bottom end (ignore) */
+const bottom={j:'A',i:'B',h:'C',g:'D',f:'E',e:'F',d:'G',c:'H',b:'I',a:'J'};
+s+=`<rect x="${CX.j-10}" y="${T+10}" width="${CX.a-CX.j+20}" height="20" rx="5" fill="#2563eb" opacity=".12"/>`;
+Object.entries(CX).forEach(([c,x])=>{s+=`<text x="${x}" y="${T+25}" text-anchor="middle" font-size="12" font-weight="700" fill="#14202b">${c.toUpperCase()}</text>`;
+  s+=`<text x="${x}" y="${B-12}" text-anchor="middle" font-size="10" fill="#b0a99c">${bottom[c]}</text>`;});
+const pm=(y,o)=>`<text x="${LP}" y="${y}" text-anchor="middle" font-size="15" font-weight="700" fill="#d22a3a" opacity="${o}">+</text><text x="${LM}" y="${y}" text-anchor="middle" font-size="16" font-weight="700" fill="#1f5fd6" opacity="${o}">−</text><text x="${RP}" y="${y}" text-anchor="middle" font-size="15" font-weight="700" fill="#d22a3a">+</text><text x="${RM}" y="${y}" text-anchor="middle" font-size="16" font-weight="700" fill="#1f5fd6">−</text>`;
+s+=pm(T+26,.5)+pm(B-10,.5);
+/* resistors in column D */
+const res=(a,b,bands,lab)=>{const x=CX.d,y1=Y(a),y2=Y(b),t=y1+15,u=y2-15;
+  let o=`<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="#9aa0a6" stroke-width="3"/><rect x="${x-7}" y="${t}" width="14" height="${u-t}" rx="6" fill="#e3cf9f" stroke="#8c7a4e"/>`;
+  bands.forEach((c,i)=>o+=`<rect x="${x-7}" y="${t+6+i*((u-t-16)/3)}" width="14" height="4" fill="${c}"/>`);
+  o+=`<circle cx="${x}" cy="${y1}" r="4" fill="#6f757b"/><circle cx="${x}" cy="${y2}" r="4" fill="#6f757b"/>`;
+  o+=`<text x="${GAP}" y="${(y1+y2)/2+4}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#14202b">${lab}</text>`;
+  return o};
+s+=res(60,55,['#7a4a24','#1d1d1f','#d22a3a','#c8a24a'],'1kΩ');
+s+=res(53,48,['#d22a3a','#d22a3a','#7a4a24','#c8a24a'],'220Ω');
+const rp=n=>Y(railNear(n));
+/* jumpers on the board */
+s+=wire(`M${CX.a} ${Y(55)} C ${CX.a+26} ${Y(55)-22}, ${RM-18} ${rp(55)-22}, ${RM} ${rp(55)}`,C.black,4)+end(CX.a,Y(55))+end(RM,rp(55));
+s+=wire(`M${CX.a} ${Y(48)} C ${CX.a+20} ${Y(48)-18}, ${RP-14} ${rp(48)-18}, ${RP} ${rp(48)}`,C.red,4)+end(CX.a,Y(48))+end(RP,rp(48));
+s+=wire(`M${RP} ${rp(32)} C ${RP+50} ${Y(31)}, ${RP+50} ${Y(27)}, ${RP} ${rp(26)}`,C.red,4)+end(RP,rp(32))+end(RP,rp(26));
+s+=wire(`M${RM} ${rp(32)} C ${RM+28} ${Y(31)}, ${RM+28} ${Y(27)}, ${RM} ${rp(26)}`,C.black,4)+end(RM,rp(32))+end(RM,rp(26));
+s+=`<text x="430" y="${Y(29)+5}" class="sm">joins the two halves</text><text x="430" y="${Y(29)+21}" class="sm">of each strip</text>`;
+/* wires arriving from the screen and the Uno */
+const XO=440;
+[[60,'e',C.white,'Screen VO'],[58,'+',C.red,'Uno 5V'],[57,'-',C.black,'Uno GND'],[53,'e',C.red,'Screen BLA'],[52,'-',C.black,'Screen GND'],[51,'+',C.red,'Screen VDD'],[50,'-',C.black,'Screen RW'],[49,'-',C.black,'Screen BLK']].forEach(([n,k,c,t])=>{
+  const tx=k==='e'?CX.e:k==='+'?RP:RM, ty=k==='e'?Y(n):rp(n), ly=Y(n)+(n===60?-6:0);
+  const lift=k==='e'?26:k==='+'?14:6;
+  s+=wire(`M${XO} ${ly} C ${XO-26} ${ly-lift}, ${tx+34} ${ty-lift}, ${tx} ${ty}`,c,4)+end(tx,ty);
+  s+=`<text x="${XO+8}" y="${ly+5}" class="lbl">${t}</text>`;
+});
+/* hole tags on the empty F..J side */
+[[60,'E60 · D60'],[55,'D55 · A55'],[53,'E53 · D53'],[48,'D48 · A48']].forEach(([n,t])=>{const y=Y(n);
+  s+=`<line x1="196" y1="${y}" x2="${CX.e-7}" y2="${y}" stroke="#3d2f00" stroke-width="1.3"/>`;
+  s+=`<rect x="116" y="${y-9}" width="80" height="18" rx="5" fill="#ffd84d" stroke="#3d2f00"/><text x="156" y="${y+4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#2a2000">${t}</text>`;});
+const full=document.getElementById('full');
+full.setAttribute('viewBox',`10 ${T-6} 600 ${B-T+12}`);
+full.innerHTML=s+`<rect x="${CX.e-14}" y="${Y(46)}" width="${RM-CX.e+28}" height="${Y(61)-Y(46)+14}" rx="6" fill="none" stroke="var(--ok)" stroke-width="3"/><text x="430" y="${Y(5)}" class="badt">your parts are</text><text x="430" y="${Y(5)+18}" class="badt">here now: clear it</text>`;
+const zoom=document.getElementById('zoom');
+zoom.setAttribute('viewBox',`10 ${Y(43)} 600 ${B-Y(43)+6}`);
+zoom.innerHTML=s.replace(/class="now"/,'opacity="0"');
+}
+
+/* ================= screen pins ================= */
+{
+const pins=[['GND','− strip',C.black],['VDD','+ strip',C.red],['VO','E60',C.white,1],['RS','Uno 12',C.yel],['RW','− strip',C.black],['E','Uno 11',C.green],['D0','empty'],['D1','empty'],['D2','empty'],['D3','empty'],['D4','Uno 5',C.gray],['D5','Uno 4',C.gray],['D6','Uno 3',C.gray],['D7','Uno 2',C.gray],['BLA','E53',C.red,1],['BLK','− strip',C.black]];
+let l=`<rect x="10" y="96" width="740" height="104" rx="8" fill="#1f7a3c"/><rect x="60" y="150" width="640" height="40" rx="4" fill="#111"/><rect x="72" y="156" width="616" height="28" fill="#2348d8"/>`;
+pins.forEach(([n,to,c,hi],i)=>{
+  const x=50+i*44;
+  if(c)l+=wire(`M${x} 106 L${x} 52`,c,5);
+  l+=`<rect x="${x-8}" y="100" width="16" height="16" rx="3" fill="#d8d8d8" stroke="#888"/>`;
+  l+=`<text x="${x}" y="136" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${n}</text>`;
+  l+=`<text x="${x}" y="${i%2?24:42}" text-anchor="middle" class="${hi?'okt':c?'lbl':'sm'}">${to}</text>`;
+});
+const el=document.getElementById('lcd');el.setAttribute('viewBox','0 6 760 200');el.innerHTML=l;
+}
+
+/* ================= Uno ================= */
+{
+const top=['SCL','SDA','AREF','GND','13','12','11','10','9','8',null,'7','6','5','4','3','2','1','0'];
+const use={'12':['Screen RS',C.yel],'11':['Screen E',C.green],'5':['Screen D4',C.gray],'4':['Screen D5',C.gray],'3':['Screen D6',C.gray],'2':['Screen D7',C.gray]};
+let u=`<rect x="20" y="110" width="740" height="250" rx="14" fill="#0d5ea8"/><rect x="0" y="164" width="70" height="60" rx="4" fill="#c7c9cc" stroke="#888"/><text x="35" y="199" text-anchor="middle" font-size="12" fill="#333">USB</text>`;
+let x=150;
+top.forEach(p=>{
+  if(p===null){x+=18;return}
+  u+=`<rect x="${x-12}" y="118" width="24" height="24" fill="#111"/><rect x="${x-4}" y="126" width="8" height="8" fill="#555"/>`;
+  u+=`<text x="${x}" y="160" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${p}</text>`;
+  if(use[p]){const [t,c]=use[p];u+=wire(`M${x} 130 L${x} 80`,c,5)+`<text transform="translate(${x+4},72) rotate(-40)" class="lbl">${t}</text>`;}
+  if(p==='0'||p==='1')u+=`<rect x="${x-14}" y="116" width="28" height="28" fill="none" stroke="#ff7a63" stroke-width="3" rx="3"/>`;
+  x+=30;
+});
+u+=`<text x="663" y="180" text-anchor="middle" font-size="12" fill="#ffd0c6" font-weight="700">keep empty</text>`;
+const low=['IOREF','RESET','3.3V','5V','GND','GND','Vin',null,'A0','A1','A2','A3','A4','A5'];
+let g=0;x=300;
+low.forEach(p=>{
+  if(p===null){x+=18;return}
+  u+=`<rect x="${x-12}" y="328" width="24" height="24" fill="#111"/><rect x="${x-4}" y="336" width="8" height="8" fill="#555"/>`;
+  u+=`<text x="${x}" y="314" text-anchor="middle" font-size="${p.length>4?10:12}" font-weight="700" fill="#fff">${p}</text>`;
+  let w=p==='5V'?['to + strip near 58',C.red,'end',6,412]:(p==='GND'&&!g++)?['to − strip near 57',C.black,'start',-6,432]:null;
+  if(w)u+=wire(`M${x} 340 L${x} 392`,w[1],5)+`<text x="${x}" y="${w[4]}" text-anchor="${w[2]}" dx="${w[3]}" class="lbl">${w[0]}</text>`;
+  x+=30;
+});
+u+=`<text x="390" y="254" text-anchor="middle" font-size="26" font-weight="700" fill="#fff" opacity=".85">UNO</text>`;
+const el=document.getElementById('uno');el.setAttribute('viewBox','-4 14 780 430');el.innerHTML=u;
+}
+}
+</script>
+</body>
+</html>

@@ -24,3 +24,12 @@ Added 2026-12-05, the power side:
 | [charge-controller.jpg](charge-controller.jpg) | PWM solar charge controller with LCD and 2 USB ports | Screws left to right: panel `+ −`, battery `+ −`, load `+ −` |
 | [battery-label.jpg](battery-label.jpg), [battery-terminals.jpg](battery-terminals.jpg) | Ultracell UL5-12 sealed lead-acid battery, 12V 5Ah | 4.8 mm flat tabs, red `+`, black `−` |
 | [disconnect-switch.jpg](disconnect-switch.jpg) | Hager SBB216 2-pole switch, 16A | Inputs `1 3` on top, outputs `2 4` below |
+
+Added 2026-12-06, the small parts and the lamp:
+
+| Photo | Part | Labels |
+|---|---|---|
+| [resistors-assorted.jpg](resistors-assorted.jpg) | About 10 loose resistors, mixed values | Bands unread; measure each before use |
+| [buttons-transistors.jpg](buttons-transistors.jpg) | 4 tactile push buttons, 6x6 mm, and 2 TO-92 transistors | Transistor marking not readable in the photo; should be 2N2222 |
+| [potentiometer-b10k.jpg](potentiometer-b10k.jpg) | 10k linear potentiometer, the dust knob | `B10K`, 3 legs |
+| [led-lamp-mr16.jpg](led-lamp-mr16.jpg) | 12V LED spot lamp | `MR16b 4.2W 4500K 38° 12V GU5.3`, two pins |
