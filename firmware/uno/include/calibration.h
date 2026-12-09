@@ -6,8 +6,9 @@
 // Multimeter on the Uno's 5V pin, on its normal USB supply.
 constexpr float ADC_VREF_V = 5.00f;
 
-// Raw A3 average with no current flowing (panel disconnected).
-constexpr float ACS_ZERO_RAW = 512.0f;
+// Raw A3 average with no current flowing (panel disconnected). Measured on the
+// project's ACS712 on 2026-12-09: 515 on every reading (512 showed 0.13 A idle).
+constexpr float ACS_ZERO_RAW = 515.0f;
 // ACS712 20A: 100 mV per A.
 constexpr float ACS_V_PER_A = 0.100f;
 // Readings within this many counts of zero show as 0 A.
