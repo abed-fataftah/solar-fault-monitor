@@ -113,8 +113,23 @@ void startRun(uint32_t nowMs) {
   nextConfigMs = nowMs;
 }
 
+// The LM35 sources current well but can sink almost none, so it cannot pull the
+// ADC's sample capacitor down after a high channel: with the dust knob near 5 V
+// read just before it, a 15 C room showed 42 C. Converting the ATmega328P's
+// internal 0 V channel first empties the capacitor, and the LM35 then only has
+// to charge it up. One conversion, about 110 us; the next analogRead rewrites
+// ADMUX, so nothing else changes.
+void emptyAdcSampleCap() {
+  constexpr uint8_t MUX_INTERNAL_GND = 0x0F;  // MUX3..0 = 1111 selects 0 V (GND)
+  ADMUX = (ADMUX & 0xF0) | MUX_INTERNAL_GND;
+  ADCSRA |= _BV(ADSC);
+  while ((ADCSRA & _BV(ADSC)) != 0) {
+  }
+}
+
 void sampleChannels() {
   for (uint8_t ch = 0; ch < CHANNEL_COUNT; ch++) {
+    if (ch == CH_TEMP) emptyAdcSampleCap();
     analogRead(CHANNEL_PINS[ch]);  // throwaway after switching channel
     const uint16_t value = analogRead(CHANNEL_PINS[ch]);
     if (sampleCount < SAMPLE_COUNT_MAX) sums[ch] += value;
