@@ -12,6 +12,9 @@ the format core 2.0.x reads (libraries/WiFiClientSecure/src/esp_crt_bundle.c):
 No third party packages: the two DER fields are cut out of each certificate
 directly. Moving to Arduino core 3 changes the bundle format: rebuild it then.
 
+Roots in tools/extra_roots.pem are added on top of the Mozilla store; that file
+says why each one is there.
+
 Run from anywhere:  python firmware/esp32/tools/update_cert_bundle.py
 """
 
@@ -24,6 +27,7 @@ import urllib.request
 
 MOZILLA_ROOTS_URL = "https://curl.se/ca/cacert.pem"
 OUTPUT = pathlib.Path(__file__).resolve().parent.parent / "data" / "cert" / "x509_crt_bundle.bin"
+EXTRA_ROOTS = pathlib.Path(__file__).resolve().parent / "extra_roots.pem"
 PEM_BLOCK = re.compile(rb"-----BEGIN CERTIFICATE-----(.+?)-----END CERTIFICATE-----", re.S)
 
 
@@ -70,6 +74,7 @@ def build_bundle(pem: bytes) -> bytes:
 def main() -> int:
     with urllib.request.urlopen(MOZILLA_ROOTS_URL, timeout=60) as response:
         pem = response.read()
+    pem += b"\n" + EXTRA_ROOTS.read_bytes()
     bundle = build_bundle(pem)
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_bytes(bundle)
