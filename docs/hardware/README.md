@@ -44,7 +44,7 @@ Status as of 2026-12-06. ✅ have, 🛒 to buy now, ⏳ only if needed. The part
 | 5 | Jumper wires, male to male | ~30 | ✅ | [photo](photos/jumpers-male-male.jpg) |
 | 6 | Jumper wires, female to male | ~12 | ✅ 10 | [photo](photos/jumpers-female-male.jpg). The 3 sensor modules use 9 |
 | 7 | Mixed jumper pack, 120 wires, 20 cm: 40 male-male, 40 female-male, 40 female-female | 1 | ✅ | Covers items 5 and 6 |
-| 8 | Digital multimeter (DT-830 or similar), with test leads and a battery | 1 | 🛒 | Resistor values, the 3.3V check, sensor calibration. Needed before step 1 of the build |
+| 8 | Digital multimeter (DT-830 or similar), with test leads and a battery | 1 | ✅ | Resistor values, the 3.3V check, sensor calibration. Needed before step 1 of the build |
 | 37 | Small flat screwdriver, crimping tool, wire stripper | 1 each | ✅ | Screw terminals, spade connectors, power wire |
 
 ### Uno to ESP32 link
@@ -92,12 +92,12 @@ Status as of 2026-12-05. This replaces the earlier plan of a small 6 to 12V pane
 | 26 | PWM solar charge controller, LCD, 2 USB | 1 | ✅ | [photo](photos/charge-controller.jpg). Screws: panel `+ −`, battery `+ −`, load `+ −` |
 | 27 | Ultracell UL5-12 battery, 12V 5Ah sealed lead-acid | 1 | ✅ | [photo](photos/battery-label.jpg), [tabs](photos/battery-terminals.jpg). 4.8 mm flat tabs |
 | 28 | Hager SBB216 2-pole switch, 16A | 1 | ✅ | [photo](photos/disconnect-switch.jpg). Panel disconnect; switching it to `O` triggers the panel cut fault on cue. Its indicator lamp does not light at 12V |
-| 29 | Inline blade fuse holder, car type, with wire leads | 1 | 🛒 | On battery `+`, close to the battery. A lead-acid battery can push hundreds of amps into a short |
+| 29 | Inline blade fuse holder, car type, with wire leads | 1 | ✅ | On battery `+`, close to the battery. A lead-acid battery can push hundreds of amps into a short |
 | 35 | Blade fuse 5A, standard size | 3 | 🛒 | 1 in the holder, 2 spare |
 | 30 | Insulated 4.8 mm female spade connectors, crimp type, red or blue | 10 | ✅ | For the battery tabs (4 needed, the rest spare). A wire twisted around a tab can slip off and short |
 | 31 | Red and black wire, 1 to 1.5 mm² (16 to 18 AWG), stranded, 3 m each | 1 | ✅ | For panel, controller and battery. The thin jumper wires are for signals only |
 | 23 | 12V LED lamp, MR16, 4.2W, 4500K, GU5.3 base | 1 | ✅ | [photo](photos/led-lamp-mr16.jpg). About 0.35A. Pins, not leads: it needs item 36. Most 12V MR16 LEDs run either way round; if it stays dark, swap the wires. Do not solder to the pins. On the controller's load screws, or a phone on the controller's USB port. Keeps the battery from sitting full (see Open points) |
-| 36 | GU5.3 (MR16) lamp socket with wire leads | 1 | 🛒 | Holds item 23. Fallback: a 2-way screw terminal block |
+| 36 | GU5.3 (MR16) lamp socket with wire leads | 1 | ✅ | Holds item 23. Fallback: a 2-way screw terminal block |
 
 ### Shopping order
 
@@ -138,7 +138,7 @@ Rails: the breadboard's bottom `+` rail is Uno 5V, the bottom `−` rail is Uno 
 | LCD | `BLA` / `BLK` | `+` (220Ω if too bright) / `−` | Backlight |
 | Panel | `+` lead | Hager switch `1` | Switch `2` → ACS712 screw 1 |
 | Panel | `−` lead | Hager switch `3` | Switch `4` → controller panel `−` and voltage module `GND` screw |
-| ACS712 | screw 2 | controller panel `+` and voltage module `VCC` screw | If the current reads negative, swap the two ACS712 screws |
+| ACS712 | screw 2 | controller panel `+` and voltage module `VCC` screw | If the current stays at 0.00A while charging, swap the two ACS712 screws |
 | Controller | battery `+` / `−` | 5A fuse → battery red tab / battery black tab | 4.8 mm spade connectors |
 | Controller | load `+` / `−` | 12V MR16 lamp, in its GU5.3 socket | |
 | Demo button | one leg / the diagonal leg | pin 6 / `−` | Across the breadboard gap. No resistor (`INPUT_PULLUP`). Until it arrives, a jumper from pin 6 touched to `−` does the same |
@@ -171,6 +171,7 @@ Each step's pass criteria are in [spec 0003 verify.md](../specs/0003-uno-esp32-l
 
 - **Full battery looks like low output.** When the battery is full, the PWM controller disconnects the panel. The panel then shows near Voc with almost no current in full sun, and the low output rule (under 2.5W) fires. For the demo, keep a load running or the battery not quite full. Worth one line in the report as a known limit.
 - **Indoor light is too weak.** Under room lights a 30W panel gives almost nothing. Run the live demo by a window, outdoors, or under a halogen lamp, and keep the demo button as the fallback.
+- **ACS712 direction.** The program shows a backwards current as 0.00A, not a negative number. If the amps stay at zero while the controller charges, swap the two ACS712 screw wires.
 - **ACS712 variant.** `calibration.h` assumes the 20A module (100 mV per A); the chip marking is not readable in the photo. Confirm with the multimeter during calibration: about 1.5A of measured current should move A3 by about 31 steps.
 
 - Spec 0003 AC-1 expects 3.0 to 3.4V on `G16` with a 1k + 2k divider. With 1k + 2.2k the reading may be slightly higher, up to about 3.44V, which the ESP32 handles safely (its limit is 3.6V). If the measurement lands above 3.4V, either use two 1kΩ in series from the resistor kit for the 2k leg, or widen AC-1 with `/architect`.
