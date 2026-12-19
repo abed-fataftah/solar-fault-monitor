@@ -77,7 +77,8 @@
     "installHint": "Add Solar to your Home Screen to get alerts",
     "blocked": "Alerts are blocked in your phone settings",
     "unsupported": "Alerts are not supported on this browser",
-    "failed": "Could not change alerts. Try again."
+    "failed": "Could not change alerts. Try again.",
+    "reason": "Reason: {{reason}}"
   },
   "metrics": {
     "voltage": "Voltage",

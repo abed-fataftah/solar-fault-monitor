@@ -16,7 +16,7 @@ const HINT_KEY = {
  */
 export function AlertsControl() {
   const { t } = useTranslation()
-  const { state, setOn, failed, dismissFailure } = useAlerts()
+  const { state, setOn, failed, reason, dismissFailure } = useAlerts()
 
   return (
     <div className="px-1 pb-2">
@@ -30,6 +30,9 @@ export function AlertsControl() {
           onCheckedChange={setOn}
         />
       )}
+      {reason !== null && state === 'off' ? (
+        <p className="text-small text-muted-foreground">{t('alerts.reason', { reason })}</p>
+      ) : null}
       <Toast
         title={t('alerts.failed')}
         open={failed}

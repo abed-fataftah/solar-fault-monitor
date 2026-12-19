@@ -7,6 +7,7 @@
   "actions.turnOnAlerts",
   "alerts.blocked",
   "alerts.failed",
+  "alerts.reason",
   "alerts.installHint",
   "alerts.label",
   "alerts.on",

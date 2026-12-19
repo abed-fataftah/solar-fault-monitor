@@ -1,7 +1,14 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { parseWebEnv } from '@/env'
 import { pollInterval, POLL_MS } from './fault-poll'
-import { alertsState, checkOnOpen, subscribeBody, vapidKeyBytes } from './push-subscription'
+import {
+  alertsState,
+  checkOnOpen,
+  failureReason,
+  subscribeBody,
+  vapidKeyBytes,
+  withTimeout,
+} from './push-subscription'
 import { isAppUrl, isNavigateMessage } from './sw-message'
 
 const facts = {
@@ -132,5 +139,45 @@ describe('checkOnOpen (AC-11)', () => {
   it('falls back to off when the browser read fails', async () => {
     const { shown } = await runOpenCheck({ read: () => Promise.reject(new Error('no sw')) })
     expect(shown).toEqual(['off'])
+  })
+})
+
+describe('withTimeout (the alerts switch never hangs silently)', () => {
+  it('passes a value through when the step settles in time', async () => {
+    await expect(withTimeout(Promise.resolve(7), 1000, 'subscribe')).resolves.toBe(7)
+  })
+
+  it('passes a rejection through', async () => {
+    await expect(
+      withTimeout(Promise.reject(new Error('AbortError')), 1000, 'subscribe'),
+    ).rejects.toThrow('AbortError')
+  })
+
+  it('rejects with the step name when the step hangs', async () => {
+    vi.useFakeTimers()
+    const hung = withTimeout(new Promise<never>(() => undefined), 15_000, 'service worker')
+    const settled = hung.then(
+      () => 'resolved',
+      (error: unknown) => (error instanceof Error ? error.message : String(error)),
+    )
+    await vi.advanceTimersByTimeAsync(15_000)
+    expect(await settled).toBe('service worker timed out')
+    vi.useRealTimers()
+  })
+})
+
+describe('failureReason', () => {
+  it('keeps the DOMException name, which says what the phone refused', () => {
+    const error = new Error('Registration failed - push service error')
+    error.name = 'AbortError'
+    expect(failureReason(error)).toBe('AbortError: Registration failed - push service error')
+  })
+
+  it('leaves a plain Error as its message', () => {
+    expect(failureReason(new Error('permission default'))).toBe('permission default')
+  })
+
+  it('caps the length', () => {
+    expect(failureReason('x'.repeat(500))).toHaveLength(160)
   })
 })
