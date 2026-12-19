@@ -7,8 +7,11 @@
 constexpr float ADC_VREF_V = 5.00f;
 
 // Raw A3 average with no current flowing (panel disconnected). Measured on the
-// project's ACS712 on 2026-12-09: 515 on every reading (512 showed 0.13 A idle).
-constexpr float ACS_ZERO_RAW = 515.0f;
+// project's ACS712 on 2026-12-19 in the full demo setup (ESP32 connected and
+// posting, Uno on the demo USB port): 509 to 510. Connecting the ESP32 shifts
+// every channel down about 4 counts (shared ground), so calibrate with it on.
+// (Uno alone read 513 to 515; earlier 515 on 2026-12-09, 510 on 2026-12-18.)
+constexpr float ACS_ZERO_RAW = 509.5f;
 // ACS712 20A: 100 mV per A.
 constexpr float ACS_V_PER_A = 0.100f;
 // Readings within this many counts of zero show as 0 A.

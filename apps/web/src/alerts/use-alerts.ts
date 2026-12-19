@@ -9,8 +9,10 @@ import { currentLocale, i18n } from '@/i18n'
 import {
   alertsState,
   checkOnOpen,
+  failureReason,
   subscribeBody,
   vapidKeyBytes,
+  withTimeout,
   type AlertsState,
 } from './push-subscription'
 
@@ -21,16 +23,29 @@ const isStandalone = (): boolean =>
 const hasPush = (): boolean =>
   'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
 
+/** How long one push step may take on the phone before the switch gives up. */
+const STEP_TIMEOUT_MS = 15_000
+
 const currentSubscription = async (): Promise<PushSubscription | null> => {
-  const registration = await navigator.serviceWorker.getRegistration()
-  return (await registration?.pushManager.getSubscription()) ?? null
+  const registration = await withTimeout(
+    navigator.serviceWorker.getRegistration(),
+    STEP_TIMEOUT_MS,
+    'service worker',
+  )
+  return (
+    (await withTimeout(
+      registration?.pushManager.getSubscription() ?? Promise.resolve(null),
+      STEP_TIMEOUT_MS,
+      'read subscription',
+    )) ?? null
+  )
 }
 
 /** Sends the subscription to the server with the current language. */
 const saveSubscription = async (subscription: PushSubscription): Promise<void> => {
   const body = subscribeBody(subscription.toJSON(), currentLocale())
   if (!body.ok) throw new Error(`push subscription rejected: ${body.error}`)
-  await postJson(API_ROUTES.pushSubscribe, body.value)
+  await withTimeout(postJson(API_ROUTES.pushSubscribe, body.value), STEP_TIMEOUT_MS, 'server')
 }
 
 export type Alerts = {
@@ -39,6 +54,8 @@ export type Alerts = {
   readonly setOn: (on: boolean) => void
   /** True after a failed turn on or off, until the toast is dismissed. */
   readonly failed: boolean
+  /** Why the last turn on or off failed (shown under the switch), or null. */
+  readonly reason: string | null
   readonly dismissFailure: () => void
 }
 
@@ -54,6 +71,7 @@ export const useAlerts = (): Alerts => {
     return quick === 'off' ? 'busy' : quick
   })
   const [failed, setFailed] = useState(false)
+  const [reason, setReason] = useState<string | null>(null)
 
   // On open: read the real subscription, and post it again while subscribed.
   // The same conditions that made the first state "busy", read from the browser.
@@ -91,16 +109,30 @@ export const useAlerts = (): Alerts => {
     // First await in the tap handler: the permission prompt needs the gesture.
     const permission = await Notification.requestPermission()
     if (permission === 'denied') return setState('blocked')
-    if (permission !== 'granted') return setState('off')
+    // "default": the phone showed no question or it was dismissed. Say so, never fail silently.
+    if (permission !== 'granted') throw new Error(`permission ${permission}`)
     setState('busy')
-    const registration = await navigator.serviceWorker.ready
+    const registration = await withTimeout(
+      navigator.serviceWorker.ready,
+      STEP_TIMEOUT_MS,
+      'service worker',
+    )
     const subscription =
-      (await registration.pushManager.getSubscription()) ??
-      (await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: vapidKeyBytes(env.VITE_VAPID_PUBLIC_KEY),
-      }))
+      (await withTimeout(
+        registration.pushManager.getSubscription(),
+        STEP_TIMEOUT_MS,
+        'read subscription',
+      )) ??
+      (await withTimeout(
+        registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: vapidKeyBytes(env.VITE_VAPID_PUBLIC_KEY),
+        }),
+        STEP_TIMEOUT_MS,
+        'subscribe',
+      ))
     await saveSubscription(subscription)
+    setReason(null)
     setState('on')
   }, [])
 
@@ -119,7 +151,9 @@ export const useAlerts = (): Alerts => {
   const setOn = useCallback(
     (on: boolean) => {
       const previous = state
-      void (on ? turnOn() : turnOff()).catch(() => {
+      void (on ? turnOn() : turnOff()).catch((error: unknown) => {
+        console.error('alerts switch failed', error)
+        setReason(failureReason(error))
         setFailed(true)
         setState(on ? 'off' : previous)
       })
@@ -127,5 +161,5 @@ export const useAlerts = (): Alerts => {
     [state, turnOn, turnOff],
   )
 
-  return { state, setOn, failed, dismissFailure: () => setFailed(false) }
+  return { state, setOn, failed, reason, dismissFailure: () => setFailed(false) }
 }

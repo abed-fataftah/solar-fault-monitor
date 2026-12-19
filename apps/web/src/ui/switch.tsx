@@ -32,7 +32,7 @@ export function Switch({ checked, onCheckedChange, label, disabled, className }:
           "after:absolute after:-inset-y-2.5 after:-inset-x-px after:content-['']",
           'transition-colors',
           'border-input bg-card data-[state=checked]:border-brand data-[state=checked]:bg-brand',
-          'disabled:cursor-not-allowed',
+          'disabled:cursor-not-allowed disabled:opacity-50',
         )}
       >
         <SwitchPrimitive.Thumb

@@ -35,6 +35,35 @@ export const alertsState = (facts: AlertsFacts): AlertsState => {
   return facts.permission === 'granted' && facts.subscribed ? 'on' : 'off'
 }
 
+/**
+ * Rejects with `<step> timed out` when `promise` has not settled after `ms`.
+ * The phone's push calls (`serviceWorker.ready`, `pushManager.subscribe`) can
+ * hang forever; without this the switch stays busy and looks dead.
+ */
+export const withTimeout = <T>(promise: Promise<T>, ms: number, step: string): Promise<T> =>
+  new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`${step} timed out`)), ms)
+    promise.then(
+      (value) => {
+        clearTimeout(timer)
+        resolve(value)
+      },
+      (error: unknown) => {
+        clearTimeout(timer)
+        reject(error instanceof Error ? error : new Error(String(error)))
+      },
+    )
+  })
+
+/** A short reason for the failure line under the switch, e.g. `subscribe: AbortError`. */
+export const failureReason = (error: unknown): string => {
+  if (error instanceof Error) {
+    const name = error.name !== 'Error' ? `${error.name}: ` : ''
+    return `${name}${error.message}`.slice(0, 160)
+  }
+  return String(error).slice(0, 160)
+}
+
 /** The VAPID public key (URL safe base64) as the bytes `applicationServerKey` wants. */
 export const vapidKeyBytes = (base64Url: string): Uint8Array<ArrayBuffer> => {
   const padded = base64Url.padEnd(base64Url.length + ((4 - (base64Url.length % 4)) % 4), '=')
