@@ -34,6 +34,7 @@ void startNetwork() {
   WiFi.mode(WIFI_STA);
   wifiMulti.addAP(WIFI_SSID_1, WIFI_PASSWORD_1);
   if (WIFI_SSID_2[0] != '\0') wifiMulti.addAP(WIFI_SSID_2, WIFI_PASSWORD_2);
+  if (WIFI_SSID_3[0] != '\0') wifiMulti.addAP(WIFI_SSID_3, WIFI_PASSWORD_3);
   downSinceMs = millis();
 }
 
