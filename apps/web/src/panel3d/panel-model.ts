@@ -56,9 +56,10 @@ export const cellGlows = (openFaults: readonly FaultDto[]): readonly (Severity |
 export const LABEL_ANCHORS: Readonly<Record<Metric, Vec3>> = {
   temperature: [0, 0.62, 0.06],
   light: [-0.5, 0.1, 0.06],
-  voltage: [0.6, -0.82, 0.06],
-  current: [0.95, -0.82, 0.06],
-  wattage: [0, -1.0, 0.06],
+  // One row under the panel, far enough apart that the chips never overlap on a phone.
+  voltage: [0, -0.7, 0.06],
+  current: [0.8, -0.7, 0.06],
+  wattage: [-0.8, -0.7, 0.06],
 }
 
 export type LabelView = TileView & { readonly anchor: Vec3 }

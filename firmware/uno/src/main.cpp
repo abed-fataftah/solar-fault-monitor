@@ -17,6 +17,7 @@
 #include <EEPROM.h>
 #include <LiquidCrystal.h>
 #include <SoftwareSerial.h>
+#include <avr/wdt.h>
 
 #include "buzzer.h"
 #include "conversions.h"
@@ -299,6 +300,9 @@ void runSelftestLines(uint32_t nowMs) {
 }  // namespace
 
 void setup() {
+  // A mains spike (projector, hair dryer) can freeze the chip; the watchdog
+  // restarts it after 4 s without a loop() pass.
+  wdt_enable(WDTO_4S);
   Serial.begin(SERIAL_BAUD);
   pinMode(PIN_FAULT_LED, OUTPUT);
   pinMode(PIN_BUZZER, OUTPUT);
@@ -326,6 +330,7 @@ void setup() {
 }
 
 void loop() {
+  wdt_reset();
   const uint32_t nowMs = millis();
   pumpSerial();
   driveBuzzer(nowMs);

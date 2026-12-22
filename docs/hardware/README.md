@@ -17,14 +17,14 @@ Interactive wiring diagram (tap a part to see only its wires): https://claude.ai
 
  Sensors ──► Arduino Uno ──► LCD, fault LED, buzzer
                  │
-                 │ pin 1 (TX), 5V ──[1kΩ]──┬──[2.2kΩ]── GND
-                 │                         │ 3.3V
-                 ▼                         ▼
+                 │ pin 1 (TX), 5V ──[220Ω]──┬──[220Ω]──[220Ω]── GND
+                 │                          │ 3.3V
+                 ▼                          ▼
             USB to laptop             ESP32 G16 (RX2) ──WiFi──► server ──► phone
 ```
 
 - The **Uno** reads the sensors, decides faults, and drives the LCD, LED and buzzer. It works with no WiFi.
-- The **ESP32** only forwards each reading to the server over WiFi. Data goes one way, Uno → ESP32.
+- The **ESP32** forwards each reading to the server over WiFi. Readings go Uno → ESP32 (G16); the only thing sent back is the limits line from the app, ESP32 G17 → Uno pin 9 (spec 0014, see the wiring table below).
 - Each board has **its own USB cable**. They share **GND** only.
 - The sensors measure the **panel side**, between the panel and the charge controller, because the faults are about the panel. The controller charges the battery and feeds the load.
 - **Never power the Uno or ESP32 from the controller's USB ports** while the sensors are wired. Cheap PWM controllers usually switch the negative wire, so panel − (tied to Uno GND through the voltage module) and battery − are not the same point. Joining them bypasses the controller's switch. Keep both boards on the laptop's USB.
@@ -51,9 +51,9 @@ Status as of 2026-12-06. ✅ have, 🛒 to buy now, ⏳ only if needed. The part
 
 | # | Part | Qty | Status | Notes |
 |---|---|---|---|---|
-| 9 | Resistor 1kΩ | 1 | ✅ | [photo](photos/resistors-divider-2.jpg). Measure before use |
-| 10 | Resistor 2.2kΩ (or 2kΩ, or two 1kΩ in series) | 1 | ✅ | Read from the photo; measure before use |
-| 11 | Spare resistors, mixed values | ~10 | ✅ | [photo](photos/resistors-assorted.jpg). Loose, not a labelled kit: values unread, measure each before use |
+| 9 | Resistor 220Ω, blue, 1% (red red black black brown) | 3 | ✅ | [photo](photos/resistors-final-set.jpg). The divider: one on top, two in series below, so the middle sits at 2/3 of 5V ≈ 3.33V |
+| 10 | Resistor 220Ω, beige (red red brown gold) | 2 | ✅ | Same photo. LCD backlight and the fault LED |
+| 11 | Resistor 1kΩ, beige (brown black red gold) | 1 | ✅ | Same photo. LCD contrast, `V0` to GND |
 
 ### Sensors
 
@@ -69,7 +69,7 @@ Status as of 2026-12-06. ✅ have, 🛒 to buy now, ⏳ only if needed. The part
 
 | # | Part | Qty | Status | Notes |
 |---|---|---|---|---|
-| 17 | 16x2 LCD, HD44780, blue | 1 | ✅ | [photo](photos/lcd-16x2.jpg). Pins `GND VDD VO RS RW E D0–D7 BLA BLK` |
+| 17 | 16x2 LCD, 1602A (HD44780), blue | 1 | ✅ | [front](photos/lcd-16x2-1602a.jpg), [back](photos/lcd-16x2-1602a-back.jpg). Pins `VSS VDD V0 RS RW E D0–D7 A K`; 100Ω backlight resistor (R8) on board. Replaces the [old screen](photos/lcd-16x2.jpg) (`GND … BLA BLK`, same pin order) |
 | 18 | 10kΩ potentiometer, LCD contrast | 1 | ⏳ | Only 1 pot was bought (item 16). Use a ~1kΩ resistor from VO to GND; buy a pot if the text is too faint or too dark |
 | 19 | Red LED + 220Ω resistor | 1 | ✅ | On the breadboard |
 | 20 | Buzzer, red and black leads | 1 | ✅ | [photo](photos/buzzer.jpg) |
@@ -78,7 +78,7 @@ Status as of 2026-12-06. ✅ have, 🛒 to buy now, ⏳ only if needed. The part
 
 | # | Part | Qty | Status | Notes |
 |---|---|---|---|---|
-| 21 | Push button, 6×6 mm tactile, 4 legs | 4 | ✅ | [photo](photos/buttons-transistors.jpg). Demo fault button, feature 10, on pin 6 ([spec 0009](../specs/0009-demo-fault-button/index.md)). 1 in use, 3 spare |
+| 21 | Push button, tactile, 2 legs (the one in use; the photo shows the earlier 4 leg set) | 4 | ✅ | [photo](photos/buttons-transistors.jpg). Demo fault button, feature 10, on pin 6 ([spec 0009](../specs/0009-demo-fault-button/index.md)). 1 in use, 3 spare |
 | 24 | 2N2222 transistor (TO-92) + 1kΩ | 2 | ✅ | [photo](photos/buttons-transistors.jpg). Check the marking reads 2N2222, PN2222 or 2N2222A. Bought now, wired only if the buzzer draws more than about 30 mA. 1 spare |
 | 25 | Spare 10kΩ potentiometer | 1 | ⏳ | Not bought |
 
@@ -119,8 +119,8 @@ Rails: the breadboard's bottom `+` rail is Uno 5V, the bottom `−` rail is Uno 
 |---|---|---|---|
 | Uno | 5V | bottom `+` rail | |
 | Uno | GND | bottom `−` rail | |
-| Link | Uno pin 1 (TX) | 1kΩ → middle row | |
-| Link | middle row | 2.2kΩ → `−` rail | Measure 3.0 to 3.5V here |
+| Link | Uno pin 1 (TX) | blue 220Ω → middle row | |
+| Link | middle row | blue 220Ω → blue 220Ω → `−` rail | Measure 3.0 to 3.5V here |
 | Link | middle row | ESP32 `G16` | Connect only after measuring |
 | ESP32 | GND | `−` rail | Shared ground |
 | ESP32 | `G17` | Uno pin 9 | The limits line from the app (spec 0014). Straight wire, no divider: the ESP32's 3.3V high is enough for the Uno |
@@ -132,16 +132,16 @@ Rails: the breadboard's bottom `+` rail is Uno 5V, the bottom `−` rail is Uno 
 | Dust knob | outer / middle / outer | `+` / A4 / `−` | |
 | LED | long leg / short leg | 220Ω → pin 8 / `−` | |
 | Buzzer | red / black | pin 7 / `−` | |
-| LCD | `GND` `VDD` `VO` | `−` / `+` / ~1kΩ → `−` | Or a contrast pot: middle leg to `VO`, outer legs to `+` and `−` |
+| LCD | `VSS` `VDD` `V0` | `−` / `+` / ~1kΩ → `−` | Or a contrast pot: middle leg to `VO`, outer legs to `+` and `−` |
 | LCD | `RS` `RW` `E` | pin 12 / `−` / pin 11 | |
 | LCD | `D4` `D5` `D6` `D7` | pins 5 / 4 / 3 / 2 | `D0`–`D3` stay empty |
-| LCD | `BLA` / `BLK` | `+` (220Ω if too bright) / `−` | Backlight |
+| LCD | `A` / `K` | `+` (220Ω if too bright) / `−` | Backlight |
 | Panel | `+` lead | Hager switch `1` | Switch `2` → ACS712 screw 1 |
 | Panel | `−` lead | Hager switch `3` | Switch `4` → controller panel `−` and voltage module `GND` screw |
 | ACS712 | screw 2 | controller panel `+` and voltage module `VCC` screw | If the current stays at 0.00A while charging, swap the two ACS712 screws |
 | Controller | battery `+` / `−` | 5A fuse → battery red tab / battery black tab | 4.8 mm spade connectors |
 | Controller | load `+` / `−` | 12V MR16 lamp, in its GU5.3 socket | |
-| Demo button | one leg / the diagonal leg | pin 6 / `−` | Across the breadboard gap. No resistor (`INPUT_PULLUP`). Until it arrives, a jumper from pin 6 touched to `−` does the same |
+| Demo button | one leg / the other leg | pin 6 / `−` | 2 legs, each in its own breadboard row (E24, E22). No resistor (`INPUT_PULLUP`). Until it arrives, a jumper from pin 6 touched to `−` does the same |
 
 Free Uno pins after all of this: 10, 13 (and 0, the USB receive line). Pin 10 stays free but is claimed by the limits reader, so keep it unconnected.
 
@@ -149,9 +149,9 @@ Free Uno pins after all of this: 10, 13 (and 0, the USB receive line). Pin 10 st
 
 Do one step at a time, check it, then move on. Wire with both USB cables unplugged.
 
-1. **Measure the resistors.** Multimeter on Ω. Mark the ~1.0k and ~2.2k ones.
+1. **Measure the resistors.** Multimeter on Ω. Sort them: 3 blue 220Ω (divider), 2 beige 220Ω (backlight, LED), 1 beige 1kΩ (contrast).
 2. **Power rails.** Uno 5V and GND to the bottom rails, two jumpers to the top rails. Plug in the Uno; measure about 5V between `+` and `−`.
-3. **LCD.** Wire the LCD with a ~1kΩ resistor from `VO` to `−`. Upload the Uno sketch; if the text is too faint or too dark, try a different resistor value from the spares, or a contrast pot.
+3. **LCD.** Wire the LCD with a ~1kΩ resistor from `V0` to `−`. Upload the Uno sketch; if the text is too faint or too dark, use a 220Ω for contrast instead (too faint) or borrow the dust knob as a contrast pot (too dark). There are no spare resistors; all six are used.
 4. **LED and buzzer.** Wire them; the `uno_selftest` build blinks and beeps them.
 5. **Sensors, one at a time.** LM35, then LDR, then the dust knob, then the voltage module, then the ACS712. After each one, open `pio device monitor` (9600) and check that its value changes when you warm it, cover it or turn it.
 6. **The link.** Wire the divider, plug in only the Uno, measure 3.0 to 3.5V on the middle row. Then connect ESP32 `G16` and GND.
@@ -174,4 +174,4 @@ Each step's pass criteria are in [spec 0003 verify.md](../specs/0003-uno-esp32-l
 - **ACS712 direction.** The program shows a backwards current as 0.00A, not a negative number. If the amps stay at zero while the controller charges, swap the two ACS712 screw wires.
 - **ACS712 variant.** `calibration.h` assumes the 20A module (100 mV per A); the chip marking is not readable in the photo. Confirm with the multimeter during calibration: about 1.5A of measured current should move A3 by about 31 steps.
 
-- Spec 0003 AC-1 expects 3.0 to 3.4V on `G16` with a 1k + 2k divider. With 1k + 2.2k the reading may be slightly higher, up to about 3.44V, which the ESP32 handles safely (its limit is 3.6V). If the measurement lands above 3.4V, either use two 1kΩ in series from the resistor kit for the 2k leg, or widen AC-1 with `/architect`.
+- Spec 0003 AC-1 expects 3.0 to 3.4V on `G16`. The divider is now three matched 220Ω (1%), one on top and two in series below, which gives 5V × 2/3 ≈ 3.33V, inside AC-1, and draws about 7.6 mA from Uno pin 1 (well under its 20 mA rating). The ESP32's input limit is 3.6V.

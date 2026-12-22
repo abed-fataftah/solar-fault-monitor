@@ -10,6 +10,10 @@
 #define WIFI_SSID_2 ""
 #define WIFI_PASSWORD_2 ""
 
+// Network 3: another phone hotspot. Leave the SSID empty ("") to skip it.
+#define WIFI_SSID_3 ""
+#define WIFI_PASSWORD_3 ""
+
 // https://<server>.onrender.com, or http://<laptop-ip>:8787 for local development.
 // No trailing slash.
 #define API_URL "https://your-server.onrender.com"
