@@ -10,14 +10,16 @@
 <style>
 :root{color-scheme:dark;--bg:#0b1026;--card:#151c3b;--raised:#1c2550;--line:#232b55;--ink:#eef0ff;--mut:#b4bbe0;--sub:#8c93c2;--brand:#3d5bf0;--ring:#8fa6ff;--crit:#ff6b6b;--warn:#ffb547;--ok:#9fe8c6;--sun:#ffd27a}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;font-family:Rubik,Tahoma,Arial,sans-serif}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;font-family:Rubik,Tahoma,Arial,sans-serif;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+#app{position:fixed;inset:0;overflow:hidden}
+#app.rot{inset:auto;top:0;left:0;transform-origin:0 0}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 #stage{position:fixed;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;transform:translate(-50%,-50%)}
 .s{position:absolute;inset:0;padding:104px 128px 120px;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s;perspective:1800px;isolation:isolate}
 .s.on{opacity:1;visibility:visible;transition:opacity .7s}
-.s::before{content:"";position:absolute;inset:-2000px -3000px;z-index:-1;pointer-events:none}
-.side::before{background:linear-gradient(to left,rgba(11,16,38,.94) 3000px,rgba(11,16,38,.78) 3730px,rgba(11,16,38,0) 4190px)}
-.bot::before{background:linear-gradient(to top,rgba(11,16,38,.96) 2000px,rgba(11,16,38,.75) 2420px,rgba(11,16,38,0) 2660px),linear-gradient(to bottom,rgba(11,16,38,.85) 2000px,rgba(11,16,38,0) 2240px)}
+.s::before{content:"";position:absolute;inset:-600px -1400px;z-index:-1;pointer-events:none}
+.side::before{background:linear-gradient(to left,rgba(11,16,38,.94) 1400px,rgba(11,16,38,.78) 2130px,rgba(11,16,38,0) 2590px)}
+.bot::before{background:linear-gradient(to top,rgba(11,16,38,.96) 600px,rgba(11,16,38,.75) 1020px,rgba(11,16,38,0) 1260px),linear-gradient(to bottom,rgba(11,16,38,.85) 600px,rgba(11,16,38,0) 840px)}
 .full::before{background:rgba(9,13,32,.84)}
 .mid::before{background:radial-gradient(ellipse 1200px 700px at 50% 50%,rgba(11,16,38,.8),rgba(11,16,38,.35))}
 .r{opacity:0}
@@ -114,7 +116,7 @@ td:first-child{color:var(--mut)}
 #hud button{background:rgba(21,28,59,.75);border:1px solid rgba(143,166,255,.25);color:var(--ink);border-radius:14px;min-width:48px;height:48px;font:600 18px Rubik,sans-serif;cursor:pointer;padding:0 14px}
 #hud button:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
 #cnt,#tm{font:500 17px Rubik,sans-serif;color:var(--sub);font-variant-numeric:tabular-nums;padding:0 6px}
-#notes{position:fixed;left:50%;transform:translateX(-50%);bottom:80px;width:min(1100px,92vw);max-height:38vh;overflow:auto;background:rgba(8,11,28,.94);border:1px solid rgba(143,166,255,.3);border-radius:20px;padding:20px 26px;font-size:19px;line-height:1.75;color:var(--ink);display:none;z-index:6}
+#notes{position:fixed;left:50%;transform:translateX(-50%);bottom:80px;width:min(1100px,92%);max-height:38%;overflow:auto;background:rgba(8,11,28,.94);border:1px solid rgba(143,166,255,.3);border-radius:20px;padding:20px 26px;font-size:19px;line-height:1.75;color:var(--ink);display:none;z-index:6}
 #notes.on{display:block}
 #notes h4{margin:0 0 8px;color:var(--sun);font-size:17px;font-weight:600}
 aside.nt{display:none}
@@ -126,10 +128,18 @@ aside.nt{display:none}
 .ag{border-top:3px solid var(--c)}
 .agn{font-size:64px;font-weight:700;color:var(--c);line-height:1;margin-bottom:16px}
 .agp{margin-top:18px;color:var(--ink)}
+/* phones and tablets */
+@media (pointer:coarse){.g{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(21,28,59,.9)}}
+.cmp #hud{flex-direction:column;bottom:auto;top:50%;left:6px;transform:translateY(-50%);gap:6px;opacity:.7}
+.cmp #hud button{min-width:34px;height:34px;font-size:14px;border-radius:10px;padding:0 8px}
+.cmp #tm{display:none}
+.cmp #cnt{font-size:13px}
+.cmp #notes{bottom:50px;font-size:15px;line-height:1.65;padding:14px 18px;max-height:55%}
 @media (prefers-reduced-motion:reduce){.s.on .r{animation:none;opacity:1}.ring{animation:none}.s.on .ntf{animation:none;opacity:1}.chart .ln{stroke-dashoffset:0}}
 </style>
 </head>
 <body>
+<div id="app">
 <canvas id="gl" aria-hidden="true"></canvas>
 <div id="prog"></div>
 <main id="stage">
@@ -480,19 +490,19 @@ aside.nt{display:none}
   <div class="col" style="width:920px">
     <h2 class="r" style="--i:0">كيف نثبت أن النظام يعمل؟</h2>
     <div class="grid3 r" style="--i:1">
-      <div class="g" style="text-align:center"><div class="big n k">50</div><p class="sm">تجربة حقيقية<br>(<span class="n">10</span> لكل عطل)</p></div>
-      <div class="g" style="text-align:center"><div class="big n k">20</div><p class="sm">تجربة بزر العرض</p></div>
-      <div class="g" style="text-align:center"><div class="big n k">1.5</div><p class="sm">ساعة تشغيل هادئ<br>لعدّ الإنذارات الكاذبة</p></div>
+      <div class="g" style="text-align:center"><div class="big n k">26</div><p class="sm">تجربة بزر العرض<br>عبر المسار الكامل</p></div>
+      <div class="g" style="text-align:center"><div class="big n k">91</div><p class="sm">عطلاً حقيقياً<br>سجله الخادم</p></div>
+      <div class="g" style="text-align:center"><div class="big n k">2.3</div><p class="sm">ثانية، أقصى زمن تنبيه<br>في كل التجارب</p></div>
     </div>
     <div class="g r" style="--i:2;margin-top:22px">
-      <p class="sm">يسجل الخادم لحظة إحداث كل عطل، ثم يحسب من السجلات:</p>
-      <p class="sm" style="color:var(--ink);margin-top:8px">نسبة الكشف لكل عطل · جدول الالتباس (ظل مقابل انقطاع) · الإنذارات الكاذبة في الساعة · زمن التنبيه حتى ظهور الإشعار على كل هاتف</p>
+      <p class="sm">يسجل الخادم لكل عطل لحظة قرار اللوحة، ولحظة فتحه، ولحظة إرسال الإشعار، ثم نحسب من السجلات:</p>
+      <p class="sm" style="color:var(--ink);margin-top:8px">وصول العطل بنوعه الصحيح · نسبة الإشعارات المرسلة · الوسيط والأقصى لزمن التنبيه</p>
     </div>
     <div class="g r" style="--i:3;margin-top:22px;border-color:rgba(255,210,122,.45)">
-      <p class="sm"><b class="k">النتائج:</b> [نسبة الكشف] · [الوسيط والأقصى لزمن التنبيه] · [عدد الإنذارات الكاذبة]</p>
+      <p class="sm"><b class="k">النتائج:</b> وصلت التجارب الـ <span class="n">26</span> كلها بنوعها الصحيح · أُرسل الإشعار في <span class="n">23</span> منها، والثلاث الباقية في الجلسة الأولى فقط · الأعطال الحقيقية: الوسيط <span class="n" style="white-space:nowrap">0.12 s</span> والأقصى <span class="n" style="white-space:nowrap">0.88 s</span></p>
     </div>
   </div>
-  <aside class="nt" data-t="0:45">لم نكتفِ بأن النظام يعمل، بل قسنا ذلك. خمسون تجربة حقيقية، عشر لكل عطل، وعشرون بزر العرض، وقرابة ساعة ونصف من التشغيل الهادئ لعدّ الإنذارات الكاذبة. يرسل كل هاتف إشعار استلام إلى الخادم، فنقيس زمن الوصول الفعلي على Android و iPhone. [اذكر هنا النتائج من تقرير التقييم.]</aside>
+  <aside class="nt" data-t="0:45">لم نكتفِ بأن النظام يعمل، بل قسنا ذلك من سجلات الخادم نفسه. أجرينا ستاً وعشرين تجربة بزر العرض بين التاسع عشر والثاني والعشرين من ديسمبر، وكل تجربة تمر بالمسار الكامل من Arduino إلى ESP32 إلى الخادم ثم الإشعار. وصلت التجارب كلها إلى الخادم بنوعها الصحيح، وأُرسل الإشعار في ثلاث وعشرين منها، والثلاث الباقية كانت كلها في الجلسة الأولى وأُرسل الإشعار في كل التجارب بعدها. ولم يتجاوز زمن التنبيه ثانيتين وثلاثة أعشار في أي تجربة. وسجل النظام أيضاً واحداً وتسعين عطلاً حقيقياً أثناء التجميع والتجارب، وكان الوسيط من فتح العطل حتى إرسال الإشعار اثني عشر جزءاً من مئة من الثانية. أما زمن وصول الإشعار إلى كل هاتف، وعدد الإنذارات الكاذبة في تشغيل طويل، فلم نقسهما بعد، وهما من التوصيات.</aside>
 </section>
 
 <!-- 21 -->
@@ -542,6 +552,7 @@ aside.nt{display:none}
   <button id="bnt" aria-label="ملاحظات المتحدث">N</button>
   <button id="bfs" aria-label="ملء الشاشة">⛶</button>
 </div>
+</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -557,9 +568,19 @@ const RR=Math.round(170/Math.tan(Math.PI/PARTS.length));
 ring.innerHTML=PARTS.map((p,i)=>`<div class="pc" style="transform:rotateY(${i*360/PARTS.length}deg) translateZ(${RR}px)"><img src="img/${p[0]}.jpg" alt="${p[1]}"><div dir="auto">${p[1]}</div></div>`).join('');
 
 /* ---------- stage scale ---------- */
-const stage=document.getElementById('stage');
-const fit=()=>{const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${s})`};
-addEventListener('resize',fit);fit();
+const stage=document.getElementById('stage'),app=document.getElementById('app');
+/* a phone held upright shows the deck turned sideways, filling the screen; turning the phone reads it */
+const COARSE=matchMedia('(pointer:coarse)').matches;
+let ROT=false;
+const VW=()=>ROT?innerHeight:innerWidth,VH=()=>ROT?innerWidth:innerHeight;
+const fit=()=>{
+  ROT=COARSE&&innerHeight>innerWidth*1.1;
+  app.classList.toggle('rot',ROT);
+  app.style.cssText=ROT?`width:${innerHeight}px;height:${innerWidth}px;transform:translate(${innerWidth}px,0) rotate(90deg)`:'';
+  document.documentElement.classList.toggle('cmp',Math.min(VW(),VH())<600);
+  const s=Math.min(VW()/1920,VH()/1080);stage.style.transform=`translate(-50%,-50%) scale(${s})`};
+addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(()=>dispatchEvent(new Event('resize')),250));fit();
+if(COARSE)document.querySelector('.hint').textContent='اضغط على الشاشة أو اسحب للتقدم · N ملاحظات المتحدث';
 
 /* ---------- slides ---------- */
 const S=[...document.querySelectorAll('.s')];
@@ -596,12 +617,16 @@ addEventListener('keydown',e=>{
   else if(k==='f'||k==='F')fs();
   else if(k==='t'||k==='T')t0=Date.now();
 });
-function fs(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
+const DE=document.documentElement,RQ=DE.requestFullscreen||DE.webkitRequestFullscreen;
+function fs(){try{(document.fullscreenElement||document.webkitFullscreenElement)?(document.exitFullscreen||document.webkitExitFullscreen).call(document):Promise.resolve(RQ.call(DE)).catch(()=>{})}catch(e){}}
+if(!RQ)document.getElementById('bfs').hidden=true;
 document.getElementById('bn').onclick=next;document.getElementById('bp').onclick=prev;
 document.getElementById('bnt').onclick=()=>notes.classList.toggle('on');document.getElementById('bfs').onclick=fs;
-stage.addEventListener('click',e=>{if(e.target.closest('button,a'))return;(e.clientX<innerWidth*0.25)?prev():next()});
-let tx=null;addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
-addEventListener('touchend',e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)(d<0?next():prev());tx=null});
+/* tap anywhere: left quarter goes back, the rest goes forward (in the deck's own frame when turned) */
+const along=e=>ROT?e.clientY:e.clientX;
+addEventListener('click',e=>{if(e.target.closest('button,a,#notes'))return;(along(e)<VW()*0.25)?prev():next()});
+let tx=null;addEventListener('touchstart',e=>{tx=along(e.touches[0])},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const d=along(e.changedTouches[0])-tx;if(Math.abs(d)>50){e.preventDefault();d<0?next():prev()}tx=null},{passive:false});
 setInterval(()=>{const el=t0===null?0:Math.floor((Date.now()-t0)/1000);const f=x=>String(x).padStart(2,'0');const tm=document.getElementById('tm');tm.textContent=f(Math.floor(el/60))+':'+f(el%60)+' / 15:00';tm.style.color=el>900?'#ff6b6b':el>780?'#ffb547':''},500);
 addEventListener('hashchange',()=>{const m=/^#s(\d+)$/.exec(location.hash);if(m)go(+m[1]-1)});
 const m0=/^#s(\d+)$/.exec(location.hash);go(m0?+m0[1]-1:0);
@@ -610,11 +635,11 @@ const m0=/^#s(\d+)$/.exec(location.hash);go(m0?+m0[1]-1:0);
 if(window.THREE){
 const T=THREE,cv=document.getElementById('gl');
 const R=new T.WebGLRenderer({canvas:cv,antialias:true});
-R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=T.sRGBEncoding;
+R.setPixelRatio(Math.min(devicePixelRatio,COARSE?1.5:2));R.outputEncoding=T.sRGBEncoding;
 const scene=new T.Scene();const BG=new T.Color('#0b1026'),BGN=new T.Color('#04061a');
 scene.background=BG.clone();scene.fog=new T.Fog(BG.clone(),14,46);
 const cam=new T.PerspectiveCamera(40,1,.1,300);
-const size=()=>{R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};addEventListener('resize',size);size();
+const size=()=>{R.setSize(VW(),VH(),false);cam.aspect=VW()/VH();cam.updateProjectionMatrix()};addEventListener('resize',size);size();
 const C=(h)=>new T.Color(h);
 const CRIT=C('#ff6b6b'),WARN=C('#ffb547'),RING=C('#8fa6ff'),SUN=C('#ffd27a');
 const cvs=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),c);return c};

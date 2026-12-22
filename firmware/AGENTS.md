@@ -38,7 +38,7 @@ pio test -e native       # Unity tests of the pure code on your PC (needs gcc; C
 pio run -e uno_selftest -t upload   # Uno only: desk self test with golden lines
 ```
 
-First time on the ESP32: copy `include/secrets.example.h` to `include/secrets.h` and fill in WiFi, `API_URL`, and the same `DEVICE_KEY` as the server.
+First time on the ESP32: copy `include/secrets.example.h` to `include/secrets.h` and fill in WiFi, `API_URL`, and the same `DEVICE_KEY` as the server. Up to three networks can be set (`WIFI_SSID_1` to `WIFI_SSID_3`; leave 2 and 3 as `""` to skip them). The ESP32 joins whichever one is in range (`WiFiMulti`), so set the venue WiFi and one or two phone hotspots (2.4 GHz only).
 
 ## Conventions
 
@@ -54,6 +54,8 @@ First time on the ESP32: copy `include/secrets.example.h` to `include/secrets.h`
 - ESP32 TLS uses the certificate bundle, never `setInsecure()` (only allowed for the first tracer bullet, removed before demo day). Sync time over SNTP before the first HTTPS call.
 - First post after boot uses a long timeout (about 65 s, the server may be cold); later posts about 10 s. On failure keep only the latest reading; on 401 or 422 log and drop it.
 - The board has no real clock; the server stamps every reading time.
+- The Uno runs a 4 s hardware watchdog (`wdt_enable(WDTO_4S)`, reset once per `loop()`): a mains spike that freezes the chip reboots it. Never add a blocking wait longer than that.
+- The ESP32 retries WiFi every 5 s and restarts itself after 5 minutes without a connection (`config.h`).
 - Never commit `secrets.h`.
 
 ## Agent skills

@@ -24,7 +24,7 @@ Interactive wiring diagram (tap a part to see only its wires): https://claude.ai
 ```
 
 - The **Uno** reads the sensors, decides faults, and drives the LCD, LED and buzzer. It works with no WiFi.
-- The **ESP32** only forwards each reading to the server over WiFi. Data goes one way, Uno → ESP32.
+- The **ESP32** forwards each reading to the server over WiFi. Readings go Uno → ESP32 (G16); the only thing sent back is the limits line from the app, ESP32 G17 → Uno pin 9 (spec 0014, see the wiring table below).
 - Each board has **its own USB cable**. They share **GND** only.
 - The sensors measure the **panel side**, between the panel and the charge controller, because the faults are about the panel. The controller charges the battery and feeds the load.
 - **Never power the Uno or ESP32 from the controller's USB ports** while the sensors are wired. Cheap PWM controllers usually switch the negative wire, so panel − (tied to Uno GND through the voltage module) and battery − are not the same point. Joining them bypasses the controller's switch. Keep both boards on the laptop's USB.
