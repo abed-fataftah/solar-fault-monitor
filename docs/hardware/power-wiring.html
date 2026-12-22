@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Power side wiring, steps 17 to 20</title>
+<meta name="claude:search" content="A step by step wiring guide for the power side of a small solar monitor: battery, fuse, charge controller, lamp, solar panel, isolator switch and two sensor modules. Each step has a clean wiring drawing where the current wire lights up, plus close-up photos of the real parts with the exact screw circled. Works like an assembly manual with tick boxes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#111318,#e9ecf5);--mute:light-dark(#555b6b,#a3aac0);--zone:light-dark(#eef2ff,#141a30);--line:light-dark(#d6dcf0,#27304d);--cob:#1240e0;--red:#d8262f;--warn:light-dark(#fff3cd,#3a2f0b);--ok:light-dark(#e6f6ec,#0f2a1b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0}
+code{overflow-wrap:anywhere}
+header{background:var(--cob);color:#fff;padding:18px 16px 0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header .wrap{padding:0}
+header h1{font-size:clamp(26px,4vw,40px)}
+header p{margin:6px 0 14px;opacity:.9;max-width:70ch}
+nav{display:flex;gap:6px;overflow-x:auto}
+nav a{flex:none;color:#fff;text-decoration:none;padding:10px 14px;border-radius:10px 10px 0 0;font-weight:600;min-height:44px;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12)}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+nav b{font-family:"Space Grotesk";font-size:20px}
+.intro{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);padding:20px 0 8px}
+.intro h2{font-size:clamp(24px,3.4vw,34px)}
+.intro p{margin:0;max-width:75ch;color:var(--mute)}
+.danger{background:var(--warn);border-inline-start:5px solid #e0a400;padding:10px 14px;border-radius:8px}
+.needs{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.needs li{background:var(--zone);border:1px solid var(--line);border-radius:20px;padding:3px 12px;font-size:14px}
+.grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr);padding-bottom:28px}
+@media(min-width:980px){.grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.sheetbox{position:sticky;top:12px;align-self:start}}
+.sheet{background:#fff;color:#111;border:1px solid var(--line);border-radius:12px;padding:8px}
+.sheet svg{display:block;width:100%;height:auto}
+.legend{font-size:13px;color:var(--mute);margin:8px 2px 0}
+.acts{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.act{border:2px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg);cursor:pointer}
+.act.sel{border-color:var(--cob);box-shadow:0 0 0 3px color-mix(in srgb,var(--cob) 25%,transparent)}
+.act.done{background:var(--ok)}
+.ahead{display:flex;gap:12px;align-items:flex-start}
+.num{flex:none;width:32px;height:32px;border-radius:50%;background:var(--cob);color:#fff;display:grid;place-items:center;font:700 16px "Space Grotesk"}
+.act.done .num{background:#1f9d55}
+.atext{flex:1}
+.atext h3{font-size:18px;margin-bottom:2px}
+.atext p{margin:0}
+.tick{flex:none;width:44px;height:44px;display:grid;place-items:center;margin:-6px -6px 0 0}
+.tick input{width:22px;height:22px;accent-color:#1f9d55}
+.ends{display:none;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);gap:8px;align-items:center;margin-top:12px}
+.act.sel .ends{display:grid}
+.ends.one{grid-template-columns:minmax(0,1fr)}
+.arrow{font:700 24px "Space Grotesk";text-align:center;color:var(--cob)}
+.end figure{margin:0}
+.crop{position:relative;aspect-ratio:1;overflow:hidden;border-radius:10px;background:#222;border:1px solid var(--line)}
+.crop img{position:absolute;max-width:none;display:block}
+.crop .ring{position:absolute;left:50%;top:50%;width:26%;aspect-ratio:1;transform:translate(-50%,-50%);border:4px solid #ffd400;border-radius:50%;box-shadow:0 0 0 3px rgba(0,0,0,.55)}
+.crop svg{width:100%;height:100%;display:block;background:#fff}
+.end figcaption{font-size:14px;font-weight:600;margin-top:6px;line-height:1.3}
+.rp{color:var(--red);font-weight:700}
+.boxes{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);margin-top:16px}
+@media(min-width:640px){.boxes{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.box{border-radius:12px;padding:12px 16px;background:var(--zone)}
+.box h3{font-size:18px;margin-bottom:6px}
+.box ul{margin:0;padding-inline-start:20px}
+.box li{margin:4px 0}
+.box.ok{background:var(--ok)}
+.pager{display:flex;gap:10px;justify-content:space-between;margin-top:14px}
+button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--cob);background:var(--bg);color:var(--ink);cursor:pointer}
+button.primary{background:var(--cob);color:#fff}
+button:focus-visible,.act:focus-visible,nav a:focus-visible{outline:3px solid #ffd400;outline-offset:2px}
+button[disabled]{opacity:.4;cursor:default}
+/* svg */
+.w .halo{fill:none;stroke:#fff;stroke-width:12;stroke-linecap:round;stroke-linejoin:round}
+.w .core{fill:none;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.w.old{opacity:.28}
+.dim .w.cur{opacity:.22}
+.dim .w.cur.hot{opacity:1}
+.w.hot .core{stroke-width:8}
+.badge circle{fill:#1240e0;stroke:#fff;stroke-width:2}
+.badge text{fill:#fff;font:700 13px "Space Grotesk",sans-serif;text-anchor:middle;dominant-baseline:central}
+.dim .badge{opacity:.25}.dim .badge.hot{opacity:1}
+.hotpart{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.hotpart{animation:none}}
+.lbl{font:600 13px Inter,sans-serif;fill:#111}
+.sm{font:12px Inter,sans-serif;fill:#444}
+footer{border-top:1px solid var(--line);padding:16px 0 32px;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Power side wiring</h1>
+<p>Steps 17 to 20 of the solar monitor build. Click an action: its wire lights up in the drawing, and close-ups of your own parts circle the exact screw or tab at each end.</p>
+<nav id="tabs" aria-label="Steps"></nav>
+</div></header>
+<main class="wrap" id="main"></main>
+<footer class="wrap">Same steps and wording as the main build guide; this page only shows them more clearly. Photo positions are approximate: the yellow ring marks the screw, the drawing shows the screw number.</footer>
+
+<script>
+{
+/* ---------- photos of the real parts (points are % of width / height) ---------- */
+const PH={
+ ctrl:{src:'photos/charge-controller.jpg',r:1126/2000,z:2.5,pts:{s1:[35.9,71],s2:[41,71],s3:[46.3,71],s4:[51.5,71],s5:[56.7,71],s6:[61.9,71]}},
+ bat:{src:'photos/battery-terminals.jpg',r:1824/1026,z:2.3,pts:{red:[39,27],black:[39.5,66.6]}},
+ hag:{src:'photos/disconnect-switch.jpg',r:2000/1126,z:2.4,pts:{t1:[42.5,20.5],t3:[53.3,20.5],t2:[40,67.8],t4:[49.3,67.8],lever:[47,42]}},
+ acs:{src:'photos/acs712-module.jpg',r:2000/1126,z:2.8,pts:{s1:[41,52],s2:[48.4,52]}},
+ vm:{src:'photos/voltage-sensor-module.jpg',r:2000/1126,z:2.8,pts:{gnd:[40.4,42.8],vcc:[48.4,42.8]}},
+ lamp:{src:'photos/led-lamp-mr16.jpg',r:1824/1026,z:1.7,pts:{pins:[49,68.5]}}
+};
+
+/* ---------- small drawn icons for parts with no photo ---------- */
+const ICON={
+ fuse:`<svg viewBox="0 0 120 120"><path d="M10 60H32" stroke="#d8262f" stroke-width="7" stroke-linecap="round"/><path d="M88 60H110" stroke="#d8262f" stroke-width="7" stroke-linecap="round"/><rect x="30" y="42" width="60" height="36" rx="10" fill="#222"/><rect x="48" y="50" width="24" height="20" rx="3" fill="#d9b26a"/><text x="60" y="64" text-anchor="middle" font-size="11" font-weight="700" fill="#222">5A</text><text x="60" y="100" text-anchor="middle" font-size="11" fill="#444">fuse holder</text></svg>`,
+ joint:`<svg viewBox="0 0 120 120"><path d="M8 60H50" stroke="#d8262f" stroke-width="7" stroke-linecap="round"/><path d="M70 60H112" stroke="#d8262f" stroke-width="7" stroke-linecap="round"/><rect x="42" y="50" width="36" height="20" rx="4" fill="#9aa3b5" stroke="#555"/><text x="60" y="96" text-anchor="middle" font-size="11" fill="#444">crimp joint or</text><text x="60" y="110" text-anchor="middle" font-size="11" fill="#444">twist + tape</text></svg>`,
+ spadeR:`<svg viewBox="0 0 120 120"><path d="M8 60H52" stroke="#d8262f" stroke-width="7" stroke-linecap="round"/><rect x="50" y="50" width="22" height="20" fill="#d8262f"/><path d="M72 48H108V72H72Z" fill="#c9b27a" stroke="#7a6630"/><path d="M80 54H104" stroke="#7a6630" stroke-width="2"/><text x="60" y="100" text-anchor="middle" font-size="11" fill="#444">spade on the end</text></svg>`,
+ spadeK:`<svg viewBox="0 0 120 120"><path d="M8 60H52" stroke="#1a1a1a" stroke-width="7" stroke-linecap="round"/><rect x="50" y="50" width="22" height="20" fill="#1a1a1a"/><path d="M72 48H108V72H72Z" fill="#c9b27a" stroke="#7a6630"/><path d="M80 54H104" stroke="#7a6630" stroke-width="2"/><text x="60" y="100" text-anchor="middle" font-size="11" fill="#444">spade on the end</text></svg>`,
+ panelP:`<svg viewBox="0 0 120 120"><rect x="10" y="10" width="100" height="56" fill="#1b2a5c" stroke="#aaa" stroke-width="4"/><path d="M35 10V66M60 10V66M85 10V66M10 38H110" stroke="#6c7fb8" stroke-width="1.5"/><path d="M45 66V108" stroke="#d8262f" stroke-width="7" stroke-linecap="round"/><path d="M75 66V108" stroke="#1a1a1a" stroke-width="7" stroke-linecap="round" opacity=".25"/><text x="30" y="96" text-anchor="middle" font-size="16" font-weight="700" fill="#d8262f">+</text></svg>`,
+ panelN:`<svg viewBox="0 0 120 120"><rect x="10" y="10" width="100" height="56" fill="#1b2a5c" stroke="#aaa" stroke-width="4"/><path d="M35 10V66M60 10V66M85 10V66M10 38H110" stroke="#6c7fb8" stroke-width="1.5"/><path d="M45 66V108" stroke="#d8262f" stroke-width="7" stroke-linecap="round" opacity=".25"/><path d="M75 66V108" stroke="#1a1a1a" stroke-width="7" stroke-linecap="round"/><text x="92" y="96" text-anchor="middle" font-size="18" font-weight="700" fill="#1a1a1a">−</text></svg>`,
+ socket:`<svg viewBox="0 0 120 120"><path d="M45 10V44M75 10V44" stroke="#666" stroke-width="6" stroke-linecap="round"/><rect x="30" y="42" width="60" height="26" rx="4" fill="#f1ede4" stroke="#999"/><path d="M28 78H92L104 110H16Z" fill="#b8bcc4"/><path d="M52 68V80M68 68V80" stroke="#c9a24a" stroke-width="3"/><text x="60" y="100" text-anchor="middle" font-size="10" fill="#333">lamp socket</text></svg>`,
+ usb:`<svg viewBox="0 0 120 120"><rect x="14" y="24" width="92" height="60" rx="6" fill="#dfe6f5" stroke="#555"/><rect x="28" y="36" width="64" height="34" fill="#4a5a7a"/><path d="M60 84V104" stroke="#333" stroke-width="6"/><text x="60" y="116" text-anchor="middle" font-size="11" fill="#333">laptop USB only</text></svg>`,
+ meter:`<svg viewBox="0 0 120 120"><rect x="30" y="8" width="60" height="96" rx="10" fill="#f2c200" stroke="#333"/><rect x="38" y="16" width="44" height="22" fill="#cfd8c0" stroke="#333"/><text x="60" y="32" text-anchor="middle" font-size="12" font-weight="700" fill="#111">V⎓</text><circle cx="60" cy="64" r="16" fill="#333"/><path d="M60 64L60 50" stroke="#fff" stroke-width="3"/><text x="60" y="116" text-anchor="middle" font-size="11" fill="#333">DC volts</text></svg>`
+};
+
+/* ---------- SVG part drawings ---------- */
+const S={}; // screw positions per step, filled by ctrl()
+const ctrl=(x,y)=>{
+ const xs=[40,95,175,230,310,365];
+ let s=`<g transform="translate(${x},${y})"><rect width="440" height="200" rx="12" fill="#1e66d0" stroke="#0b2f6b" stroke-width="2"/>
+ <text x="220" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Inter">SOLAR CHARGE CONTROLLER</text>
+ <rect x="150" y="34" width="140" height="64" rx="4" fill="#b9c4a8" stroke="#0b2f6b"/>
+ <circle cx="175" cy="118" r="10" fill="#111"/><circle cx="220" cy="118" r="10" fill="#111"/><circle cx="265" cy="118" r="10" fill="#111"/>
+ <rect x="350" y="40" width="44" height="44" rx="4" fill="#ddd" stroke="#333"/><text x="372" y="100" text-anchor="middle" font-size="10" fill="#fff" font-family="Inter">USB</text>
+ <rect y="134" width="440" height="66" rx="10" fill="#1b1b1b"/>`;
+ [['PANEL',67],['BATTERY',202],['LAMP',337]].forEach(([t,cx])=>s+=`<text x="${cx}" y="150" text-anchor="middle" font-size="11" font-weight="700" fill="#cfd6e6" font-family="Inter">${t}</text>`);
+ xs.forEach((cx,i)=>{const p=i%2===0;s+=`<text x="${cx}" y="166" text-anchor="middle" font-size="15" font-weight="700" fill="${p?'#ff6b6b':'#cfd6e6'}">${p?'+':'−'}</text><circle cx="${cx}" cy="182" r="12" fill="#bfe3c9" stroke="#2f8f53" stroke-width="3"/><path d="M${cx-6} ${182}H${cx+6}M${cx} ${176}V${188}" stroke="#2f8f53" stroke-width="2"/><text x="${cx}" y="222" text-anchor="middle" font-size="13" font-weight="700" fill="#1240e0" font-family="Space Grotesk">${i+1}</text>`});
+ return s+'</g>';
+};
+const scr=(x,y,i)=>[x+[40,95,175,230,310,365][i-1],y+182];
+const battery=(x,y,hot)=>`<g transform="translate(${x},${y})"><rect width="270" height="150" rx="8" fill="#2156c9" stroke="#0f2f7a" stroke-width="2"/>
+ <rect x="22" y="12" width="46" height="40" fill="#d8262f"/><rect x="36" y="4" width="18" height="30" fill="#d9c27a" stroke="#7a6630"/>
+ <rect x="202" y="12" width="46" height="40" fill="#111"/><rect x="216" y="4" width="18" height="30" fill="#d9c27a" stroke="#7a6630"/>
+ <text x="45" y="76" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">+</text><text x="225" y="76" text-anchor="middle" font-size="24" font-weight="700" fill="#fff">−</text>
+ <text x="135" y="105" text-anchor="middle" font-size="16" font-weight="700" fill="#fff" font-family="Space Grotesk">Battery 12V 5Ah</text>
+ <text x="135" y="125" text-anchor="middle" font-size="12" fill="#dfe6ff" font-family="Inter">seen from the top</text></g>`;
+const fuseV=(x,y1,y2,cls)=>`<g class="${cls||''}"><rect x="${x-15}" y="${y1}" width="30" height="${y2-y1}" rx="9" fill="#222"/><rect x="${x-9}" y="${(y1+y2)/2-14}" width="18" height="28" rx="3" fill="#d9b26a" stroke="#7a6630"/><text x="${x}" y="${(y1+y2)/2+4}" text-anchor="middle" font-size="9" font-weight="700" fill="#222">5A</text></g>`;
+const hager=(x,y)=>`<g transform="translate(${x},${y})"><rect width="130" height="200" rx="6" fill="#efefef" stroke="#8a8a8a" stroke-width="2"/>
+ <circle cx="40" cy="30" r="13" fill="#2b2b2b"/><circle cx="100" cy="30" r="13" fill="#2b2b2b"/>
+ <circle cx="40" cy="170" r="13" fill="#2b2b2b"/><circle cx="100" cy="170" r="13" fill="#2b2b2b"/>
+ <text x="18" y="14" font-size="14" font-weight="700" fill="#1240e0" font-family="Space Grotesk">1</text><text x="114" y="14" font-size="14" font-weight="700" fill="#1240e0" font-family="Space Grotesk">3</text>
+ <text x="18" y="196" font-size="14" font-weight="700" fill="#1240e0" font-family="Space Grotesk">2</text><text x="114" y="196" font-size="14" font-weight="700" fill="#1240e0" font-family="Space Grotesk">4</text>
+ <text x="70" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#1a6fc0" font-family="Inter">hager</text>
+ <rect x="45" y="84" width="40" height="28" rx="3" fill="#2f8f53"/><text x="65" y="104" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">O</text>
+ <text x="70" y="134" text-anchor="middle" font-size="11" fill="#555" font-family="Inter">switch</text></g>`;
+const acs=(x,y)=>`<g transform="translate(${x},${y})"><path d="M30 0V-26M55 0V-26M80 0V-26" stroke="#999" stroke-width="4"/><text x="55" y="-32" text-anchor="middle" class="sm">3 jumpers to the Uno (done)</text>
+ <rect width="110" height="120" rx="6" fill="#1d3f9e"/><text x="55" y="22" text-anchor="middle" font-size="9" fill="#fff" font-family="Inter">GND OUT VCC</text>
+ <text x="55" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="Space Grotesk">ACS712</text>
+ <rect x="12" y="74" width="86" height="40" rx="3" fill="#4caf50"/><circle cx="35" cy="94" r="11" fill="#d8d8d8" stroke="#555"/><circle cx="75" cy="94" r="11" fill="#d8d8d8" stroke="#555"/>
+ <text x="35" y="136" text-anchor="middle" font-size="14" font-weight="700" fill="#1240e0" font-family="Space Grotesk">1</text><text x="75" y="136" text-anchor="middle" font-size="14" font-weight="700" fill="#1240e0" font-family="Space Grotesk">2</text></g>`;
+const vmod=(x,y)=>`<g transform="translate(${x},${y})"><rect width="120" height="110" rx="6" fill="#1667d9"/>
+ <rect x="14" y="0" width="92" height="40" rx="3" fill="#0f4fb0"/><circle cx="40" cy="20" r="11" fill="#d8d8d8" stroke="#555"/><circle cx="80" cy="20" r="11" fill="#d8d8d8" stroke="#555"/>
+ <text x="40" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="Inter">VCC</text><text x="80" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="Inter">GND</text>
+ <text x="60" y="84" text-anchor="middle" font-size="11" fill="#fff" font-family="Inter">voltage module</text>
+ <path d="M35 110V136M60 110V136M85 110V136" stroke="#999" stroke-width="4"/><text x="60" y="152" text-anchor="middle" class="sm">3 jumpers to the Uno (done)</text></g>`;
+const panel=(x,y)=>{let s=`<g transform="translate(${x},${y})"><rect width="260" height="150" fill="#1b2a5c" stroke="#b5b5b5" stroke-width="6"/>`;
+ for(let i=1;i<6;i++)s+=`<path d="M${i*260/6} 3V147" stroke="#6c7fb8" stroke-width="1.2"/>`;
+ for(let j=1;j<3;j++)s+=`<path d="M3 ${j*50}H257" stroke="#6c7fb8" stroke-width="1.2"/>`;
+ return s+`<text x="130" y="82" text-anchor="middle" font-size="16" font-weight="700" fill="#fff" font-family="Space Grotesk">Solar panel</text><text x="130" y="102" text-anchor="middle" font-size="11" fill="#cdd6f5" font-family="Inter">kept covered while wiring</text></g>`};
+const lamp=(x,y)=>`<g transform="translate(${x},${y})"><rect x="-48" y="0" width="96" height="30" rx="4" fill="#f1ede4" stroke="#999"/><text x="0" y="20" text-anchor="middle" font-size="11" fill="#333" font-family="Inter">socket</text>
+ <path d="M-12 30V42M12 30V42" stroke="#c9a24a" stroke-width="3"/><path d="M-40 42H40L64 120H-64Z" fill="#b8bcc4" stroke="#777"/><path d="M-64 120H64" stroke="#ffd34d" stroke-width="8"/>
+ <text x="0" y="90" text-anchor="middle" font-size="12" font-weight="700" fill="#222" font-family="Inter">12V LED lamp</text></g>`;
+const W=(id,d,c,cls)=>`<g class="w ${cls}" data-w="${id}"><path class="halo" d="${d}"/><path class="core" d="${d}" stroke="${c==='r'?'#d8262f':c==='k'?'#1a1a1a':'#7a7f8c'}"/></g>`;
+const B=(n,x,y,ids)=>`<g class="badge" data-b="${ids}"><circle cx="${x}" cy="${y}" r="12"/><text x="${x}" y="${y+1}">${n}</text></g>`;
+const L=(x,y,t,a)=>`<text x="${x}" y="${y}" class="lbl" text-anchor="${a||'start'}">${t}</text>`;
+
+/* ---------- the four steps ---------- */
+const STEPS=[
+{n:17,id:'step-17',title:'Battery and fuse',
+ intro:'You connect the battery to the controller through a 5A fuse. The fuse sits right next to the battery and goes in only at the very end.',
+ danger:'12V is safe to touch, but a short circuit (red side touching black side) makes the battery push hundreds of amps: enough to melt a wire and burn you. Never let the two battery tabs, or anything connected to them, touch each other.',
+ needs:['Battery 12V 5Ah','Charge controller','Inline fuse holder + 5A fuse','2 spade connectors','Red and black power wire','Stripper, crimper, small screwdriver','Electrical tape','Multimeter'],
+ vb:'0 0 760 560',
+ draw(){const[x3,y3]=scr(160,20,3),[x4]=scr(160,20,4);
+  return ctrl(160,20)+battery(290,380)
+  +W('blk',`M${x4} ${y3}V300H515V384`,'k','cur')
+  +W('red1',`M${x3} ${y3}V250`,'r','cur')
+  +W('red2',`M${x3} 250V384`,'r','cur')
+  +`<rect x="${x3-11}" y="240" width="22" height="18" rx="3" fill="#9aa3b5" stroke="#555"/>`
+  +`<g data-part="fuse">${fuseV(x3,268,346)}</g>`
+  +`<rect x="${x3-9}" y="370" width="18" height="22" fill="#c9b27a" stroke="#7a6630"/><rect x="${515-9}" y="370" width="18" height="22" fill="#c9b27a" stroke="#7a6630"/>`
+  +L(x3-26,250,'joint','end')+L(x3-26,312,'fuse holder','end')+L(x3-26,384,'spade','end')+L(530,292,'black wire')+L(530,384,'spade')
+  +B(3,x4+22,270,'blk')+B(4,x3+22,228,'red1')+B(5,x3+30,360,'red2')},
+ acts:[
+  {t:'Make it safe first',p:`Hager switch at <b>O</b>. Panel face down or under a blanket. Fuse <b>out</b> of its holder. Pull any old wire off the battery tabs, and take any old wire out of controller screws 3 and 4.`,ends:[{ph:'hag',pt:'lever',c:'Hager window shows O'}]},
+  {t:'Measure the battery',p:`Meter on <b>V⎓</b> (DC volts). <span class="rp">Red probe</span> on the red tab, black probe on the black tab. Write the number down: about 12 to 13V.`,ends:[{ph:'bat',pt:'red',c:'Red probe here'},{ph:'bat',pt:'black',c:'Black probe here'}],sep:'+'},
+  {t:'Black wire to the controller',w:['blk'],p:`Strip both ends about 7 mm. Crimp a spade on one end and leave that end loose for now. Put the other end in controller screw <b>4</b> (battery −) and tighten.`,ends:[{ph:'ctrl',pt:'s4',c:'Screw 4: battery −'},{ic:'spadeK',c:'Spade end: stays loose until action 6'}]},
+  {t:'Short red wire to the fuse holder',w:['red1'],p:`A short red wire from controller screw <b>3</b> (battery <span class="rp">+</span>) to one lead of the fuse holder. Join them with a crimp connector, or twist tightly and tape.`,ends:[{ph:'ctrl',pt:'s3',c:'Screw 3: battery +'},{ic:'joint',c:'Joined to one fuse holder lead'}]},
+  {t:'Spade on the fuse holder',w:['red2'],p:`Crimp a spade on the fuse holder's <b>other</b> lead. That spade goes on the battery's red tab, so the fuse ends up right next to the battery.`,ends:[{ic:'fuse',c:'Fuse holder (still empty)'},{ic:'spadeR',c:'Spade for the red tab'}]},
+  {t:'Black spade onto the black tab',w:['blk'],p:`Push the black wire's spade fully onto the battery's <b>black</b> tab.`,ends:[{ic:'spadeK',c:'Black spade'},{ph:'bat',pt:'black',c:'Black tab (−)'}]},
+  {t:'Red spade onto the red tab',w:['red2'],p:`Push the fuse holder's spade onto the <span class="rp">red</span> tab. Check that no bare metal on the red side can touch the black side.`,ends:[{ic:'spadeR',c:'Red spade'},{ph:'bat',pt:'red',c:'Red tab (+)'}]},
+  {t:'Fuse in, last of all',part:'fuse',p:`Push the 5A fuse into its holder. The controller should wake up.`,ends:[{ic:'fuse',c:'5A fuse in the holder'}]}],
+ check:['The controller\'s screen turns on and shows about the battery voltage you wrote down.','Nothing gets warm.'],
+ fix:['Screen stays dark: pull the fuse out. Check that the fuse is not blown, both spades are fully on, and both wires are tight in screws 3 and 4. Then put the fuse back.','The fuse blows at once: red and black are swapped, or bare metal is touching. Pull both spades off the battery, find the problem, then use a new fuse.','If the controller asks for a battery type, choose sealed lead-acid (often SLD), not lithium.']},
+
+{n:18,id:'step-18',title:'The lamp',
+ intro:'The lamp is the load. It uses some of the battery\'s power. Otherwise the battery sits full, the controller cuts the panel off, and the monitor shows low output.',
+ needs:['GU5.3 lamp socket','12V MR16 LED lamp','Small screwdriver'],
+ vb:'0 0 760 560',
+ draw(){const[x3,y]=scr(160,20,3),[x4]=scr(160,20,4),[x5]=scr(160,20,5),[x6]=scr(160,20,6);
+  return ctrl(160,20)+`<g opacity=".28">${battery(290,380)}</g>`
+  +W('o1',`M${x4} ${y}V300H515V384`,'k','old')+W('o2',`M${x3} ${y}V384`,'r','old')+`<g opacity=".28">${fuseV(x3,268,346)}</g>`
+  +W('lp',`M${x5} ${y}V280H${640-16}V372`,'r','cur')+W('ln',`M${x6} ${y}V255H${640+16}V372`,'k','cur')
+  +lamp(640,372)+L(705,330,'socket wires')+B(2,x5-18,300,'lp')+B(3,x6+20,235,'ln')
+  +L(250,470,'battery (step 17, done)','end')},
+ acts:[
+  {t:'Fuse out',part:'fuse',p:`Pull the fuse out of its holder before you touch the controller.`,ends:[{ic:'fuse',c:'Take the 5A fuse out'}]},
+  {t:'Socket wire to screw 5',w:['lp'],p:`One socket wire into controller screw <b>5</b> (lamp <span class="rp">+</span>). If the socket wires are not marked, either one is fine: most 12V LED lamps work both ways round.`,ends:[{ic:'socket',c:'Either socket wire'},{ph:'ctrl',pt:'s5',c:'Screw 5: lamp +'}]},
+  {t:'Other socket wire to screw 6',w:['ln'],p:`The other socket wire into controller screw <b>6</b> (lamp −). Tighten both.`,ends:[{ic:'socket',c:'The other socket wire'},{ph:'ctrl',pt:'s6',c:'Screw 6: lamp −'}]},
+  {t:'Lamp into the socket',p:`Push the lamp's two pins fully into the socket. Never solder to the pins.`,ends:[{ph:'lamp',pt:'pins',c:'These two pins go into the socket'}]},
+  {t:'Fuse back in',part:'fuse',p:`Push the fuse back into its holder.`,ends:[{ic:'fuse',c:'Fuse back in'}]}],
+ check:['The lamp lights.'],
+ fix:['Lamp dark: press the controller\'s right-hand button (the one with the bulb) once. It switches the lamp on and off.','Still dark: swap the two socket wires on screws 5 and 6.','Still dark: the controller may be set to switch the lamp on only at night. Ask Claude to go through the load setting with you.']},
+
+{n:19,id:'step-19',title:'Panel, switch and current sensor',
+ intro:'The panel\'s power goes through the Hager switch, so you can cut it for the demo. The + side then goes through the ACS712, which measures the current. The ACS712\'s screws are separate from its pins, so nothing here touches the breadboard.',
+ needs:['Solar panel','Hager switch','ACS712 (pins already wired)','Red and black power wire','Multimeter'],
+ vb:'0 0 900 620',
+ draw(){const[x1,y]=scr(440,20,1),[x2]=scr(440,20,2);
+  return ctrl(440,20)+[3,4,5,6].map(i=>{const[xx]=scr(440,20,i);return W('o'+i,`M${xx} ${y}V250`,i%2?'r':'k','old')}).join('')
+  +L(720,268,'battery and lamp (done)')
+  +panel(20,20)+`<rect x="70" y="164" width="100" height="16" rx="3" fill="#333"/>`
+  +W('pp','M90 180V290','r','cur')+W('pn','M150 180V290','k','cur')
+  +hager(50,260)+acs(270,290)
+  +W('h2','M90 430V500H305V384','r','cur')
+  +W('a2',`M345 384V450H${x1}V${y}`,'r','cur')
+  +W('h4',`M150 430V560H${x2}V${y}`,'k','cur')
+  +B(3,72,230,'pp')+B(4,172,230,'pn')+B(5,220,500,'h2')+B(6,410,450,'a2')+B(7,330,560,'h4')
+  +L(20,600,'Red = + side, black = − side. Where two wires cross in the drawing they do not touch.')},
+ acts:[
+  {t:'Switch off',p:`Keep the Hager switch at <b>O</b>.`,ends:[{ph:'hag',pt:'lever',c:'Window shows O'}]},
+  {t:'Find the panel\'s + lead',p:`Uncover the panel for a moment. Meter on <b>V⎓</b>, red probe on one lead, black probe on the other. A reading <b>without</b> a minus sign (up to about 21V) means the red probe is on <span class="rp">+</span>. Mark that lead with red tape, then cover the panel again.`,ends:[{ic:'meter',c:'No minus sign = red probe is on +'}]},
+  {t:'Panel + to Hager 1',w:['pp'],p:`Strip about 10 mm, twist the strands, push fully into Hager terminal <b>1</b> (top left) and tighten.`,ends:[{ic:'panelP',c:'Panel + lead (red tape)'},{ph:'hag',pt:'t1',c:'Hager 1, top left'}]},
+  {t:'Panel − to Hager 3',w:['pn'],p:`The other panel lead into Hager terminal <b>3</b> (top right). Tighten.`,ends:[{ic:'panelN',c:'Panel − lead'},{ph:'hag',pt:'t3',c:'Hager 3, top right'}]},
+  {t:'Hager 2 to ACS712 screw 1',w:['h2'],p:`Red wire from Hager <b>2</b> (bottom left) to ACS712 screw <b>1</b>. These are the two screws on the <b>green block</b>, not the GND/OUT/VCC pins (those already go to the Uno). With the pins pointing up, screw 1 is the <b>left</b> green screw.`,ends:[{ph:'hag',pt:'t2',c:'Hager 2, bottom left'},{ph:'acs',pt:'s1',c:'ACS712 green block, left screw (1)'}]},
+  {t:'ACS712 screw 2 to controller screw 1',w:['a2'],p:`Red wire from ACS712 screw <b>2</b> (the <b>right</b> screw on the green block) to controller screw <b>1</b> (panel <span class="rp">+</span>, first screw from the left).`,ends:[{ph:'acs',pt:'s2',c:'ACS712 green block, right screw (2)'},{ph:'ctrl',pt:'s1',c:'Screw 1: panel +'}]},
+  {t:'Hager 4 to controller screw 2',w:['h4'],p:`Black wire from Hager <b>4</b> (bottom right) to controller screw <b>2</b> (panel −, second screw from the left on the black strip).`,ends:[{ph:'hag',pt:'t4',c:'Hager 4, bottom right'},{ph:'ctrl',pt:'s2',c:'Screw 2: panel −'}]},
+  {t:'Tug test',w:['pp','pn','h2','a2','h4'],p:`Pull each wire gently. None comes out, and no bare copper sticks out of any screw.`}],
+ check:['With the switch at O, the Uno\'s top line still shows 0.00A.','Every power wire is tight in its screw.'],
+ fix:['A wire will not stay in a Hager terminal: strip a little more, twist the strands tightly, push it in until it stops, then tighten hard.']},
+
+{n:20,id:'step-20',title:'Measure the panel, test the switch',
+ intro:'The voltage module measures the panel voltage at the controller\'s panel screws. Then you switch the panel on and off and watch the monitor react.',
+ needs:['Voltage module (pins already wired)','2 short power wires','Small flat screwdriver','Multimeter'],
+ vb:'0 0 900 620',
+ draw(){const[x1,y]=scr(440,20,1),[x2]=scr(440,20,2);
+  return ctrl(440,20)+[3,4,5,6].map(i=>{const[xx]=scr(440,20,i);return W('o'+i,`M${xx} ${y}V240`,i%2?'r':'k','old')}).join('')
+  +`<g opacity=".28">${panel(20,20)}${hager(50,260)}${acs(270,290)}</g>`
+  +W('o7','M90 180V290','r','old')+W('o8','M150 180V290','k','old')
+  +W('o9','M90 430V500H305V384','r','old')+W('o10',`M345 384V450H${x1}V${y}`,'r','old')+W('o11',`M150 430V560H${x2}V${y}`,'k','old')
+  +vmod(620,330)
+  +W('vv',`M660 350V300H${x1+9}V${y}`,'r','cur')+W('vg',`M700 350V268H${x2+9}V${y}`,'k','cur')
+  +B(2,600,300,'vv')+B(3,760,268,'vg')
+  +L(20,600,'Faded = wires from steps 17 to 19. Two wires share screw 1, and two share screw 2.')},
+ acts:[
+  {t:'Measure with the panel off',p:`Hager at <b>O</b>, panel covered. Meter on <b>V⎓</b> between controller screw <b>1</b> (red probe) and screw <b>2</b> (black probe). Write it down: it should be near 0V.`,ends:[{ph:'ctrl',pt:'s1',c:'Red probe: screw 1'},{ph:'ctrl',pt:'s2',c:'Black probe: screw 2'}],sep:'+'},
+  {t:'Module VCC to controller screw 1',w:['vv'],p:`Short wire from the voltage module's <b>VCC</b> screw to controller screw <b>1</b> (panel <span class="rp">+</span>). It shares that screw with the ACS712 wire: loosen, push both in, tighten.`,ends:[{ph:'vm',pt:'vcc',c:'Module VCC screw'},{ph:'ctrl',pt:'s1',c:'Screw 1, shared'}]},
+  {t:'Module GND to controller screw 2',w:['vg'],p:`Short wire from the module's <b>GND</b> screw to controller screw <b>2</b> (panel −). It shares that screw with the Hager 4 wire.`,ends:[{ph:'vm',pt:'gnd',c:'Module GND screw'},{ph:'ctrl',pt:'s2',c:'Screw 2, shared'}]},
+  {t:'Boards stay on the laptop',p:`Both boards stay on the laptop's USB (or the ESP32 on a phone charger). <b>Never</b> power them from the controller's USB ports while the sensors are wired.`,ends:[{ic:'usb',c:'Not the controller\'s USB'}]},
+  {t:'Panel on',p:`Uncover the panel by a window, outdoors or under a strong halogen lamp, and switch the Hager to <b>I</b>.`,ends:[{ph:'hag',pt:'lever',c:'Flip to I'}]},
+  {t:'Panel off',p:`Switch the Hager back to <b>O</b>. Watch the Uno's screen, the red LED and the app.`,ends:[{ph:'hag',pt:'lever',c:'Back to O'}]}],
+ check:['Hager at I in good light: the Uno\'s top line shows the panel volts and some amps, and the controller shows it is charging.','The app on your phone shows the same volts and amps.','Hager at O: the bottom line shows PANEL CUT, the red LED lights and the buzzer beeps three times. The app shows the same fault.'],
+ fix:['Amps stay at 0.00A while the controller shows charging: swap the two wires on the ACS712 screws. The program shows a backwards current as zero.','Volts stay at 0 with the Hager at I: the module\'s VCC and GND wires are loose on controller screws 1 and 2.','The first measurement was far from 0V, or the volts stay high with the Hager at O: tell Claude the numbers. Some controllers keep their panel screws live from the battery.','Under room lights the panel makes almost nothing and the board may show LOW OUT: that is normal. Use a window, outdoors, or the demo button.','To take it apart, go in reverse: Hager at O and panel covered first, then the panel wires, then the lamp, and the battery last (fuse out first).']}
+];
+
+/* ---------- state ---------- */
+const KEY='solar-power-ticks-v1';
+let ticks={};try{ticks=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ticks))}catch(e){}};
+let cur=0,sel=0;
+
+const crop=e=>{
+ if(e.ic)return `<div class="crop">${ICON[e.ic]}</div>`;
+ const p=PH[e.ph],[px,py]=p.pts[e.pt],z=p.z;
+ return `<div class="crop"><img alt="" src="${p.src}" style="width:${z*100}%;left:calc(50% - ${px*z}%);top:calc(50% - ${py*z*p.r}%)"><i class="ring"></i></div>`;
+};
+const ends=a=>{
+ if(!a.ends)return '';
+ const fig=e=>`<div class="end"><figure>${crop(e)}<figcaption>${e.c}</figcaption></figure></div>`;
+ if(a.ends.length===1)return `<div class="ends one" style="max-width:260px">${fig(a.ends[0])}</div>`;
+ return `<div class="ends">${fig(a.ends[0])}<div class="arrow" aria-hidden="true">${a.sep||'→'}</div>${fig(a.ends[1])}</div>`;
+};
+
+const render=()=>{
+ const s=STEPS[cur];
+ document.getElementById('tabs').innerHTML=STEPS.map((t,i)=>`<a href="#${t.id}" ${i===cur?'aria-current="page"':''}><b>${t.n}</b>${t.title}</a>`).join('');
+ document.getElementById('main').innerHTML=`
+ <section class="intro"><h2>Step ${s.n}: ${s.title}</h2><p>${s.intro}</p>
+ ${s.danger?`<div class="danger"><b>Read first.</b> ${s.danger}</div>`:''}
+ <ul class="needs" aria-label="You need">${s.needs.map(n=>`<li>${n}</li>`).join('')}</ul></section>
+ <div class="grid">
+  <div class="sheetbox"><div class="sheet"><svg id="dia" viewBox="${s.vb}" role="img" aria-label="Wiring drawing for step ${s.n}">${s.draw()}</svg></div>
+  <p class="legend">Blue numbers on the controller are the screw numbers, counted from the left. Numbered circles on the wires match the actions.</p></div>
+  <div><ol class="acts">${s.acts.map((a,i)=>{const k=s.id+':'+i;return `<li class="act ${ticks[k]?'done':''}" data-i="${i}" tabindex="0">
+   <div class="ahead"><span class="num">${i+1}</span><div class="atext"><h3>${a.t}</h3><p>${a.p}</p></div>
+   <label class="tick" title="Done"><input type="checkbox" data-k="${k}" ${ticks[k]?'checked':''} aria-label="Mark action ${i+1} done"></label></div>${ends(a)}</li>`}).join('')}</ol>
+  <div class="pager"><button id="prev">Previous action</button><button id="next" class="primary">Next action</button></div>
+  <div class="boxes"><div class="box ok"><h3>It works when</h3><ul>${s.check.map(c=>`<li>${c}</li>`).join('')}</ul></div>
+  <div class="box"><h3>If not</h3><ul>${s.fix.map(c=>`<li>${c}</li>`).join('')}</ul></div></div></div>
+ </div>`;
+ select(sel);
+};
+
+const select=i=>{
+ const s=STEPS[cur];sel=Math.max(0,Math.min(i,s.acts.length-1));
+ const a=s.acts[sel],ids=a.w||[],svg=document.getElementById('dia');
+ document.querySelectorAll('.act').forEach(el=>el.classList.toggle('sel',+el.dataset.i===sel));
+ svg.classList.toggle('dim',ids.length>0||!!a.part);
+ svg.querySelectorAll('.w.cur').forEach(g=>g.classList.toggle('hot',ids.includes(g.dataset.w)));
+ svg.querySelectorAll('.badge').forEach(g=>g.classList.toggle('hot',ids.includes(g.dataset.b)));
+ svg.querySelectorAll('[data-part]').forEach(g=>g.classList.toggle('hotpart',g.dataset.part===a.part));
+ document.getElementById('prev').disabled=sel===0;
+ document.getElementById('next').textContent=sel===s.acts.length-1?(cur<STEPS.length-1?`Go to step ${STEPS[cur+1].n}`:'Done'):'Next action';
+};
+
+const go=()=>{const i=STEPS.findIndex(s=>'#'+s.id===location.hash);cur=i<0?0:i;sel=0;render();scrollTo(0,0)};
+addEventListener('hashchange',go);
+
+document.addEventListener('click',e=>{
+ if(e.target.matches('input[data-k]')){const k=e.target.dataset.k;ticks[k]=e.target.checked;save();e.target.closest('.act').classList.toggle('done',e.target.checked);return}
+ if(e.target.closest('.tick'))return;
+ const act=e.target.closest('.act');if(act){select(+act.dataset.i);return}
+ if(e.target.id==='prev')select(sel-1);
+ if(e.target.id==='next'){if(sel<STEPS[cur].acts.length-1){select(sel+1);document.querySelector('.act.sel')?.scrollIntoView({block:'nearest',behavior:'smooth'})}else if(cur<STEPS.length-1)location.hash=STEPS[cur+1].id}
+});
+document.addEventListener('keydown',e=>{const act=e.target.closest?.('.act');if(act&&(e.key==='Enter'||e.key===' ')&&!e.target.matches('input')){e.preventDefault();select(+act.dataset.i)}});
+go();
+}
+</script>
+</body>
+</html>

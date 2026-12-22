@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Solar monitor build guide</title>
+<meta name="claude:search" content="A step-by-step wiring guide for an Arduino Uno and ESP32 solar panel monitor, starting from an empty breadboard. Each step shows a breadboard drawing with the wires to add, a checklist and fixes. Covers the 16x2 LCD (VSS VDD V0 RS RW E D0-D7 A K), sensors, LED, buzzer and the power side.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <style>
@@ -108,7 +109,7 @@ const UNO={x:90,y:1010,w:250,h:180};
 const dig1=['SCL','SDA','AREF','GND','13','12','11','10','9','8'], dig2=['7','6','5','4','3','2','1','0'];
 const pwr=['','IOREF','RESET','3.3V','5V','GND','GND','VIN'], ana=['A0','A1','A2','A3','A4','A5'];
 const uX={d1:i=>UNO.x+54+i*11,d2:i=>UNO.x+166+i*11,pw:i=>UNO.x+66+i*11,an:i=>UNO.x+170+i*11};
-const LCD={x:450,y:60,w:380,h:110}, lcdPins=['GND','VDD','VO','RS','RW','E','D0','D1','D2','D3','D4','D5','D6','D7','BLA','BLK'];
+const LCD={x:450,y:60,w:380,h:110}, lcdPins=['VSS','VDD','V0','RS','RW','E','D0','D1','D2','D3','D4','D5','D6','D7','A','K'];
 const ESP={x:900,y:330,w:200,h:290};
 const espR=['GND','G23','G22','TXD','RXD','G21','GND','G19','G18','G5','G17','G16','G4','G0','G2','G15','SD1','SD0','CLK'];
 const espL=['3V3','EN','SP','SN','G34','G35','G32','G33','G25','G26','G27','G14','G12','GND','G13','SD2','SD3','CMD','V5'];
@@ -150,7 +151,8 @@ function exitDir(s,other){
 }
 const COL={red:'#d22a3a',black:'#1d1d1f',yellow:'#e7c321',green:'#1f9d55',blue:'#2563eb',orange:'#f07a1a',white:'#f2f2f2',purple:'#8b5cf6',gray:'#8a949e',brown:'#7a4a24'};
 const BAND={black:'#1d1d1f',brown:'#7a4a24',red:'#d22a3a',orange:'#f07a1a',yellow:'#f2cf2a',green:'#1f9d55',blue:'#2563eb',gold:'#c8a24a'};
-const RES={'220':['red','red','brown','gold'],'330':['orange','orange','brown','gold'],'1k':['brown','black','red','gold'],'2.2k':['red','red','red','gold'],'100':['brown','black','brown','gold']};
+const RES={'220':['red','red','brown','gold'],'1k':['brown','black','red','gold']};
+const RES_BLUE={'220':['red','red','black','black','brown']};
 
 /* ---------- step data ----------
  item kinds: w (wire from,to,c), r (resistor a,b,v), led (a long, b short), lm35 (a,b,c), pot (a,b,c), btn (4 holes), bz (red,black)
@@ -165,6 +167,7 @@ const STEPS=[
  items:[{id:'row7',k:'hl',holes:['a54','e54']},{id:'row7t',k:'hl',holes:['f54','j54']},{id:'rail',k:'hlr',rail:'+'}],
  acts:[
   ['row7',`Each <b>number</b> marks a line of holes across the board, split in two by the middle gap. Holes ${H('a54 b54 c54 d54 e54')} are joined inside the board, so anything pushed into them is connected. ${H('f54 … j54')} on the other side of the middle gap are a separate group.`],
+  [null,`<b>How to find a hole, for example D60.</b> The <b>letter</b> picks the line of holes running the long way. In the right half of the board, <b>A</b> is the line right next to the right-hand strips, then B, C, D, E going left. So <b>D is the 4th hole in from the strips</b>, counting the one next to the strip as 1. The <b>number</b> picks the row: only every 5th row has its number printed (0, 5, 10 … 55, 60), just to the right of line A. The row of holes level with the printed <b>60</b> is row 60. For 59, count one row up from it; for 56, one row down from the printed 55. Your board has a row or two below 60: they are not used.`],
   ['rail',`The long strips along the edge are joined end to end. On this build we only use the two strips on the <b>right-hand side</b>: the ${PLUS} for +5V and the ${MINUS} for ground. Leave the two strips on the left-hand side empty.`],
   [null,`<b>Rule 1:</b> unplug the USB cable before you add, move or remove any wire. Plug it back only when a step says so.`],
   [null,`<b>Rule 2:</b> wire colours: <span class="rp">red</span> for +5V, <b>black</b> for ground, any other colour for signals. The colour does not change how it works, but it lets you check your work at a glance.`],
@@ -174,27 +177,28 @@ const STEPS=[
  fix:['Your board prints letters at both ends, and they do not match: the bottom end reads A B C D E F G H I J. Always read the letters along the <b>top</b> end: J I H G F, then E D C B A (shaded blue in the drawing).','It also prints numbers down both long sides, counting opposite ways. Always use the numbers down the <b>right-hand</b> side (shaded blue): 0 at the top, 60 at the bottom.']},
 
 {id:'resistors',title:'Find your resistors',view:'none',
- intro:'Resistors look alike, so sort them now. Read the coloured bands, then confirm each one with the multimeter. Stick a small piece of tape with the value on each one you keep.',
- needs:['Your loose resistors','Multimeter (borrowed)'],
+ intro:'This build uses exactly the six resistors you have: three blue and three beige. Sort them into three groups now, check each one with the multimeter, and keep each group apart (a piece of tape with the value, or three small cups).',
+ needs:['Your 6 resistors: 3 blue, 3 beige','Multimeter'],
  resCards:true,items:[],
  acts:[
-  [null,`Set the multimeter dial to <b>Ω</b> (the 2k or 20k range). Touch one probe to each leg of the resistor. Do not hold both legs with your fingers, or the meter also measures your skin.`],
-  [null,`Find these and label them: <b>220Ω ×2</b>, <b>1kΩ ×2</b>, <b>2.2kΩ ×1</b>. From your photos, your loose set has two 1kΩ (brown black red), a 220Ω (red red brown), a 330Ω (orange orange brown) and some 100Ω (blue body, brown black brown). The 2.2kΩ is one of the two resistors in your earlier divider photo.`],
-  [null,`If you have only one 220Ω, use the 330Ω for the second one (the LCD backlight). It will be a little dimmer, which is fine.`],
-  [null,`If you cannot find a 2.2kΩ, use your two 1kΩ joined end to end in its place. Step 15 shows how. Then use a third 1kΩ for the LCD in step 4 (the one from your earlier divider photo).`]],
- check:['Each resistor you will use has a tape label: 220, 220 (or 330), 1k, 1k, 2.2k.'],
- fix:['A reading of 1 or OL means the range is too low or a probe is not touching. Turn the dial up one range.']},
+  [null,`<b>The 3 blue ones: 220Ω each</b> (bands red, red, black, black, brown). These are precise (1%), so they match each other closely. Keep all three together: they make the voltage step-down for the ESP32 in step 15.`],
+  [null,`<b>2 of the beige ones: 220Ω</b> (bands red, red, brown, gold). One is for the screen backlight (step 4), one for the red LED (step 7).`],
+  [null,`<b>The last beige one: 1kΩ</b> (bands brown, black, red, gold). It sets the screen contrast (step 4). It is the one whose first band is brown and whose third band is red.`],
+  [null,`Turn the multimeter dial to <b>Ω</b>. It picks the range by itself. Touch one probe to each leg of the resistor. Do not hold both legs with your fingers, or the meter also measures your skin.`]],
+ check:['Blue: three resistors, each reading about 220 (218 to 222).','Beige 220: two resistors, each reading 209 to 231.','Beige 1k: one resistor, reading 0.95k to 1.05k (the screen may show 950 to 1050, or 0.950 to 1.050 with a k).'],
+ fix:['The meter shows OL or 1: a probe is not touching the leg. Press harder, or scrape the leg clean.','A beige one reads about 1k but you expected 220, or the other way round: you mixed them up. Go by the meter, not the bands.','The three blue ones do not all read 218 to 222: tell me the numbers before step 15. The step-down still works if all three are within a few ohms of each other.']},
 
 {id:'layout',title:'Clear the board and place the Uno',view:'board',
  intro:'Start from an empty breadboard, so nothing old is in the way of the new layout.',
  needs:['Breadboard','Arduino Uno'],
  items:[{id:'uno',k:'unohl'}],
  acts:[
-  [null,`Take every part and wire off the breadboard. Keep the LM35 (the small black part with three legs), the red LED and the resistors: you will use them again.`],
+  [null,`Unplug the USB cable from the Uno, and the ESP32 cable if it is connected. If the battery or the solar panel are wired to anything, switch the Hager to <b>O</b> and leave the power side for its own steps later.`],
+  [null,`Take <b>every</b> part and wire off the breadboard, out of the Uno and the ESP32, and off the old screen. Put the old screen away: this guide uses the new one (labels VSS … A K). Keep the LM35 (the small black part with three legs), the red LED, the sensors and the resistors: you will use them again.`],
   [null,`Lay the breadboard <b>upright, the long way pointing away from you</b>, exactly as in your photo: the top end reads <b>J I H G F &nbsp; E D C B A</b> from left to right, and the numbers down the right-hand side go <b>0 at the top</b> to <b>60 at the bottom</b>.`],
   [null,`Check the strips: on the <b>right-hand</b> side the <span class="rm">blue line</span> is on the inside, next to the numbers, and the <span class="rp">red line</span> is on the outside edge. On the left-hand side it is the other way round. Only the right-hand strips are used.`],
   ['uno',`Put the Uno on the table <b>below the breadboard</b> (nearest you), with its USB socket pointing left. The long black header with pins 0 to 13 is then along the top, facing the board, and the header with 5V, GND and A0 to A5 is along the bottom.`]],
- check:['Top end, left to right: J I H G F, E D C B A. Right-hand side: 0 at the top, 60 at the bottom.','Right-hand strips: blue line inside, red line outside.','The Uno sits below the board with the USB socket pointing left.'],
+ check:['Nothing is plugged into the breadboard, the Uno or the ESP32.','Top end, left to right: J I H G F, E D C B A. Right-hand side: 0 at the top, 60 at the bottom.','Right-hand strips: blue line inside, red line outside.','The Uno sits below the board with the USB socket pointing left.'],
  fix:[]},
 
 {id:'power',title:'Power strips',view:'zoom',
@@ -212,8 +216,8 @@ const STEPS=[
  fix:['ON light off: the USB cable is loose or charge-only. Try another cable or port.','0V on the top half only: a jump wire is not in the strip on one side.','Then unplug the USB cable before the next step.']},
 
 {id:'lcdres',title:'Two small resistors for the screen',view:'zoom',
- intro:'The screen needs one resistor to set how dark the letters are (contrast), and one to limit its backlight.',
- needs:['1kΩ resistor','220Ω resistor (or 330Ω)','1 red and 1 black jumper'],
+ intro:'The screen needs one resistor to set how dark the letters are (contrast), and one to limit its backlight. Your screen also has a small 100Ω on its back for the backlight; the extra 220Ω only makes it a little softer and safer.',
+ needs:['The beige 1kΩ resistor','A beige 220Ω resistor','1 red and 1 black jumper'],
  items:[{id:'r1',k:'r',a:'d60',b:'d55',v:'1k'},{id:'w6',k:'w',from:'a55',to:'-55',c:'black'},
         {id:'r2',k:'r',a:'d53',b:'d48',v:'220'},{id:'w13',k:'w',from:'a48',to:'+48',c:'red'}],
  acts:[
@@ -225,17 +229,17 @@ const STEPS=[
  fix:[]},
 
 {id:'lcd',title:'Connect the screen (LCD)',view:'zoom',
- intro:'The screen lies flat on the table to the right of the breadboard, letters facing you, its row of 16 pins along the top edge. Each wire has a female end (a socket) for the screen pin and a male end (a pin) for the other side. Read the label printed next to each pin on the screen.',
+ intro:'The screen lies flat on the table to the right of the breadboard, letters facing you, its row of 16 pins along the top edge. Pin 1 is on the left, marked <b>1</b>, and pin 16 on the right, marked <b>16</b>. Its labels read <b>VSS VDD V0 RS RW E D0 D1 D2 D3 D4 D5 D6 D7 A K</b>. Each wire has a female end (a socket) for the screen pin and a male end (a pin) for the other side.',
  needs:['16x2 LCD','12 female-male jumpers'],
  items:[
-  {id:'lg',k:'w',from:'L:GND',to:'-52',c:'black'},{id:'lv',k:'w',from:'L:VDD',to:'+51',c:'red'},{id:'lo',k:'w',from:'L:VO',to:'e60',c:'white'},
+  {id:'lg',k:'w',from:'L:VSS',to:'-52',c:'black'},{id:'lv',k:'w',from:'L:VDD',to:'+51',c:'red'},{id:'lo',k:'w',from:'L:V0',to:'e60',c:'white'},
   {id:'lrs',k:'w',from:'L:RS',to:'U:12',c:'yellow'},{id:'lrw',k:'w',from:'L:RW',to:'-50',c:'black'},{id:'le',k:'w',from:'L:E',to:'U:11',c:'green'},
   {id:'l4',k:'w',from:'L:D4',to:'U:5',c:'blue'},{id:'l5',k:'w',from:'L:D5',to:'U:4',c:'purple'},{id:'l6',k:'w',from:'L:D6',to:'U:3',c:'gray'},{id:'l7',k:'w',from:'L:D7',to:'U:2',c:'orange'},
-  {id:'la',k:'w',from:'L:BLA',to:'e53',c:'red'},{id:'lk',k:'w',from:'L:BLK',to:'-49',c:'black'}],
+  {id:'la',k:'w',from:'L:A',to:'e53',c:'red'},{id:'lk',k:'w',from:'L:K',to:'-49',c:'black'}],
  acts:[
-  ['lg',`Screen ${PN('GND')} → ${MINUS}.`],
+  ['lg',`Screen ${PN('VSS')} (pin 1, ground) → ${MINUS}.`],
   ['lv',`Screen ${PN('VDD')} → ${PLUS}.`],
-  ['lo',`Screen ${PN('VO')} → ${H('e60')} (the row with the 1kΩ resistor).`],
+  ['lo',`Screen ${PN('V0')} (contrast) → ${H('e60')} (the row with the 1kΩ resistor).`],
   ['lrs',`Screen ${PN('RS')} → Uno pin ${PN('12')}.`],
   ['lrw',`Screen ${PN('RW')} → ${MINUS}.`],
   ['le',`Screen ${PN('E')} → Uno pin ${PN('11')}.`],
@@ -244,8 +248,8 @@ const STEPS=[
   ['l5',`Screen ${PN('D5')} → Uno pin ${PN('4')}.`],
   ['l6',`Screen ${PN('D6')} → Uno pin ${PN('3')}.`],
   ['l7',`Screen ${PN('D7')} → Uno pin ${PN('2')}.`],
-  ['la',`Screen ${PN('BLA')} → ${H('e53')} (the row with the 220Ω resistor).`],
-  ['lk',`Screen ${PN('BLK')} → ${MINUS}.`]],
+  ['la',`Screen ${PN('A')} (backlight +) → ${H('e53')} (the row with the 220Ω resistor).`],
+  ['lk',`Screen ${PN('K')} (pin 16, backlight −) → ${MINUS}.`]],
  check:['12 wires on the screen; D0 to D3 are bare.','Count the Uno pins: wires in 2, 3, 4, 5, 11 and 12. Nothing in 0, 1, 6 to 10, or 13.'],
  fix:['The Uno pin numbers are printed beside the header. Pin 2 is the third from the right end; pins 11 and 12 are in the left group.']},
 
@@ -259,11 +263,11 @@ const STEPS=[
   [null,`<b>By hand:</b> in a terminal, run the command below. It takes about a minute the first time.<pre><code>cd firmware/uno
 pio run -e uno -t upload</code></pre>`]],
  check:['The screen\'s backlight is on.','It shows <b>Solar monitor</b> / <b>starting</b>, then two lines of numbers, for example <code>0.0V 0.00A 0.0W</code> on top.','The bottom line jumps around: that is normal until the sensors are wired.'],
- fix:['Backlight on but no letters, or a row of solid boxes: the contrast is off. Unplug, and swap the 1kΩ (D60 to D55) for the 330Ω or 220Ω if the letters are too faint, or for your two 1kΩ in a chain if the boxes are too dark.','No backlight: check the BLA and BLK wires, and the 220Ω.','Garbled letters: one of D4 to D7, RS or E is in the wrong Uno pin. Compare with the table at the bottom of this page.','Upload error "port not found": another program (a serial monitor) is using the port. Close it and try again.']},
+ fix:['Only the top row shows boxes, the bottom row is empty: the screen has power but the Uno never started it. The program is not loaded yet (plugging in USB alone does not load it), or the RS, E or D4 to D7 wires are loose or in the wrong Uno pins. Load the program first; if the boxes stay, check those six wires.','Backlight on but no letters, or letters very faint: the contrast is too weak. Unplug. Move the screen\'s A wire from E53 to E48 (row 48 is already joined to + by the red wire; the screen has its own 100Ω for the backlight, so it is safe), then take the beige 220Ω out of D53 to D48 and put it in place of the 1kΩ at D60 to D55.','Still faint with the 220Ω: unplug, take the 220Ω out of D60 to D55, and put a black jumper from A60 to the − strip. Leave the V0 wire in E60. The contrast pin is then at 0V, the strongest this screen can show.','Solid boxes on both rows that hide the letters: the contrast is too strong. Unplug. Borrow the dust knob for now: middle leg to E60 instead of the 1kΩ, outer legs to the + and − strips. Turn it until the letters are sharp, then measure the resistance from its middle leg to its − leg and tell me the number.','No backlight: check the A and K wires, and the 220Ω.','Backlight too dim: this screen already has its own 100Ω on the back (marked 101, next to R8). Move the A wire from E53 straight into the + strip and leave the 220Ω unused.','Garbled letters: one of D4 to D7, RS or E is in the wrong Uno pin. Compare with the table at the bottom of this page.','Upload error "port not found": another program (a serial monitor) is using the port. Close it and try again.']},
 
 {id:'led',title:'Fault light (red LED)',view:'zoom',
  intro:'The red LED lights whenever a fault is open.',
- needs:['Red LED','220Ω resistor','1 yellow and 1 black jumper'],
+ needs:['Red LED','The other beige 220Ω resistor','1 yellow and 1 black jumper'],
  items:[{id:'w8',k:'w',from:'U:8',to:'e46',c:'yellow'},{id:'r3',k:'r',a:'d46',b:'d41',v:'220'},{id:'led',k:'led',a:'c41',b:'c40'},{id:'w21',k:'w',from:'a40',to:'-40',c:'black'}],
  acts:[
   [null,`Unplug the USB cable.`],
@@ -300,7 +304,7 @@ pio run -e uno -t upload</code></pre>`]],
   ['w29',`Black wire: ${H('a32')} → ${MINUS}.`],
   [null,`Plug in the USB cable. Touch the LM35 after 10 seconds.`]],
  check:['The LM35 is not warm to the touch.','On the screen\'s bottom line, the first number is the temperature, for example <code>24C</code>: between 15 and 35.','Pinch the LM35 between two fingers for 30 seconds: the number goes up by 1 to 4.'],
- fix:['<b>Hot LM35: pull the USB cable out at once.</b> It is in backwards: turn it round so the flat face points right, toward the strips.','A reading near 70C or higher: the middle leg is not in D33, or the green wire is not in A0.']},
+ fix:['<b>Hot LM35: pull the USB cable out at once.</b> It is in backwards: turn it round so the flat face points right, toward the strips.','A reading near 70C or higher: the middle leg is not in D33, or the green wire is not in A0.','The bottom line shows <code>LOW OUT 0.00W</code> (or <code>PANEL CUT</code>, <code>SHADED</code>) instead of a temperature: that is normal for now. The light, voltage and current inputs are still empty, so their readings drift and open a fault, and a fault takes the place of the bottom line. Ask Claude to read the temperature from the Uno. The fault goes away once the voltage sensor is wired; until then, covering the light sensor (from step 11) also clears it for a moment.']},
 
 {id:'dust',title:'Dust knob (10k knob)',view:'zoom',
  intro:'The knob stands in for dust on the panel: turning it moves the dust reading from 0 to 100%.',
@@ -361,32 +365,32 @@ pio run -e uno -t upload</code></pre>`]],
  fix:['Several amps with nothing connected: OUT is not in A3, or VCC and GND are swapped. Unplug and check.']},
 
 {id:'button',title:'Demo button',view:'zoom',
- intro:'This button starts a demo fault on cue, for the presentation. It sits across the middle gap of the board.',
- needs:['Push button','1 green and 1 black jumper'],
- items:[{id:'btn',k:'btn',holes:['e24','e22','f24','f22']},{id:'w6p',k:'w',from:'U:6',to:'a24',c:'green'},{id:'wj39',k:'w',from:'j22',to:'-20',c:'black'}],
+ intro:'This button starts a demo fault on cue, for the presentation. Your button has two legs: pressing it joins them, so each leg needs its own line of holes.',
+ needs:['Push button (2 legs)','1 green and 1 black jumper'],
+ items:[{id:'btn',k:'btn',holes:['e24','e22']},{id:'w6p',k:'w',from:'U:6',to:'a24',c:'green'},{id:'wj39',k:'w',from:'a22',to:'-20',c:'black'}],
  acts:[
   [null,`Unplug the USB cable.`],
-  ['btn',`Button across the middle gap: legs in ${H('e24')}, ${H('e22')}, ${H('f24')}, ${H('f22')}. It only fits one way; if the legs do not line up, turn it a quarter turn. Press until it clicks flat.`],
+  ['btn',`Button: one leg in ${H('e24')}, the other in ${H('e22')}. Either way round is fine. If the legs are closer together, use ${H('e24')} and ${H('e23')}, and put the black wire in ${H('a23')} below.`],
   ['w6p',`Green wire: Uno pin ${PN('6')} → ${H('a24')}.`],
-  ['wj39',`Black wire: ${H('j22')} (left of the gap) → ${MINUS}. A24's line (right of the gap) and J22's line (left of the gap) meet the button at two opposite corners.`],
+  ['wj39',`Black wire: ${H('a22')} → ${MINUS} (any hole near number 20).`],
   [null,`Plug in the USB cable.`]],
  check:['A short press: a click from the buzzer, and within 1 second the bottom line shows <code>DEMO OVERHEAT</code>, the red LED lights and the buzzer beeps three times.','Each short press moves to the next demo fault.','Hold the button for 2 seconds: <code>DEMO END</code>, then the normal numbers return.'],
- fix:['Nothing happens: the green wire must be in A24 and the black one in J22, opposite corners. If both wires are on the same side of the gap, the button does nothing.']},
+ fix:['Nothing happens: the green wire and one leg must share number 24, the black wire and the other leg number 22. If both legs are in the same number, the button does nothing.','Demo mode starts or ends on its own without a press: the green wire touches the minus strip or the black wire. Move them apart.']},
 
 {id:'divider',title:'Link to the ESP32, part 1: the voltage step-down',view:'zoom',
- intro:'The Uno talks at 5V, but the ESP32 can only take 3.3V. Two resistors bring the Uno\'s signal down. You must measure the result before the ESP32 is connected.',
- needs:['1kΩ resistor','2.2kΩ resistor','1 yellow and 1 black jumper','Multimeter'],
- items:[{id:'wtx',k:'w',from:'U:1',to:'e19',c:'yellow'},{id:'r4',k:'r',a:'d19',b:'d14',v:'1k'},{id:'r5',k:'r',a:'c14',b:'c9',v:'2.2k'},{id:'w52',k:'w',from:'a9',to:'-9',c:'black'},{id:'probe',k:'probe',a:'b14'}],
+ intro:'The Uno talks at 5V, but the ESP32 can only take 3.3V. Three resistors of the same value bring the Uno\'s signal down: one on top, two below it in a chain, so the middle point sits at two thirds of 5V, about 3.3V. You must measure the result before the ESP32 is connected.',
+ needs:['Your 3 blue 220Ω resistors (red, red, black, black, brown)','1 yellow and 1 black jumper','Multimeter'],
+ items:[{id:'wtx',k:'w',from:'U:1',to:'e19',c:'yellow'},{id:'r4',k:'r',a:'d19',b:'d14',v:'220',blue:true},{id:'r5',k:'r',a:'c14',b:'c9',v:'220',blue:true},{id:'r6',k:'r',a:'b9',b:'b4',v:'220',blue:true},{id:'w52',k:'w',from:'a4',to:'-4',c:'black'},{id:'probe',k:'probe',a:'b14'}],
  acts:[
-  [null,`Unplug the USB cable.`],
+  [null,`Unplug the USB cable. Use the <b>three blue 220Ω</b> resistors you sorted in step 1, all three, and no beige one. They are precise (1%), so the middle point lands very close to 3.33V. Together they draw only about 8 mA from pin 1, which the Uno handles easily.`],
   ['wtx',`Yellow wire: Uno pin ${PN('1')} (marked TX→1, second from the right end) → ${H('e19')}. Never use pin 0.`],
-  ['r4',`<b>1kΩ</b>: ${H('d19')} → ${H('d14')}.`],
-  ['r5',`<b>2.2kΩ</b>: ${H('c14')} → ${H('c9')}.`],
-  ['w52',`Black wire: ${H('a9')} → ${MINUS}.`],
-  [null,`<i>No 2.2kΩ?</i> Use two 1kΩ instead: one from ${H('c14')} to ${H('c9')}, the second from ${H('b9')} to ${H('b4')}, and put the black wire in ${H('a4')} instead of A9. Three resistors of one value work the same way (for example three 220Ω): one from D19 to D14, two from C14 down to B4.`],
-  ['probe',`Plug in the USB cable. Multimeter on DC volts (20V range): <b>red probe in ${H('b14')}</b>, black probe in the ${MINUS}.`]],
- check:['The meter reads between <b>3.0 and 3.5V</b>. It may flicker slightly once a second: that is the Uno sending a line.'],
- fix:['Above 3.5V: <b>do not go on.</b> The two resistors are swapped (the 1kΩ must be the one touching the yellow wire\'s row) or one value is wrong. Measure them again.','About 5V: the 2.2kΩ or the black wire at A9 is missing.','0V: the yellow wire is not in pin 1, or the 1kΩ does not reach number 14.'],
+  ['r4',`Resistor 1 (the top one): ${H('d19')} → ${H('d14')}.`],
+  ['r5',`Resistor 2: ${H('c14')} → ${H('c9')}.`],
+  ['r6',`Resistor 3: ${H('b9')} → ${H('b4')}. Resistors 2 and 3 now form a chain through number 9.`],
+  ['w52',`Black wire: ${H('a4')} → ${MINUS}.`],
+  ['probe',`Plug in the USB cable. Multimeter on DC volts (the straight line V): <b>red probe in ${H('b14')}</b>, black probe in the ${MINUS}.`]],
+ check:['The meter reads between <b>3.0 and 3.5V</b> (about 3.3V). It may flicker slightly once a second: that is the Uno sending a line.'],
+ fix:['Above 3.5V: <b>do not go on.</b> One resistor of the chain below number 14 is missing or does not reach, or a beige one slipped in. Check all three are blue.','About 5V: resistor 2, resistor 3 or the black wire at A4 is missing.','About 2.5V: only one resistor is below number 14. Resistor 3 must go from B9 to B4, and the black wire from A4.','0V: the yellow wire is not in pin 1, or resistor 1 does not reach number 14.'],
  stop:'No multimeter yet? Stop here. Steps 1 to 14 already give you a working monitor on the desk. Come back to this step when you have the meter.'},
 
 {id:'esp',title:'Link to the ESP32, part 2: connect it',view:'zoom',
@@ -587,8 +591,9 @@ function drawItem(it,state,num){
   const A=pt(it.a),B=pt(it.b),mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2,len=Math.hypot(B[0]-A[0],B[1]-A[1]),bw=Math.min(40,len-12);
   const ang=Math.atan2(B[1]-A[1],B[0]-A[0])*180/Math.PI;
   if(glow)s+=`<rect x="${-len/2-8}" y="-14" width="${len+16}" height="28" rx="8" fill="#ffd84d" class="glow" transform="translate(${mx},${my}) rotate(${ang})"/>`;
-  s+=leg(A[0],A[1],B[0],B[1])+`<g transform="translate(${mx},${my}) rotate(${ang})"><rect x="${-bw/2}" y="-7" width="${bw}" height="14" rx="6" fill="#e3cf9f" stroke="#8c7a4e"/>`;
-  RES[it.v].forEach((c,i)=>s+=`<rect x="${-bw/2+6+i*(bw-14)/3.2}" y="-7" width="4" height="14" fill="${BAND[c]}"/>`);
+  const rb=it.blue?RES_BLUE[it.v]:RES[it.v],body=it.blue?['#5fb6e6','#2a7fae']:['#e3cf9f','#8c7a4e'];
+  s+=leg(A[0],A[1],B[0],B[1])+`<g transform="translate(${mx},${my}) rotate(${ang})"><rect x="${-bw/2}" y="-7" width="${bw}" height="14" rx="6" fill="${body[0]}" stroke="${body[1]}"/>`;
+  rb.forEach((c,i)=>s+=`<rect x="${-bw/2+6+i*(bw-14)/(rb.length-0.8)}" y="-7" width="4" height="14" fill="${BAND[c]}"/>`);
   s+=`</g>`;
   for(const P0 of [A,B])s+=`<circle cx="${P0[0]}" cy="${P0[1]}" r="3" fill="#9aa0a6"/>`;
   if(lab)s+=txt(mx+12,my+4,it.v.replace('k','kΩ')+(/k/.test(it.v)?'':'Ω'),'start');
@@ -694,14 +699,14 @@ function powerSVG(){
  return s+`</svg>`;
 }
 function resCards(){
- const card=(v,name,use)=>{const b=RES[v];return `<figure><svg viewBox="0 0 220 50" role="img" aria-label="${name} resistor colour bands"><line x1="0" y1="25" x2="220" y2="25" stroke="#9aa0a6" stroke-width="3"/><rect x="45" y="8" width="130" height="34" rx="14" fill="#e3cf9f" stroke="#8c7a4e"/>${b.map((c,i)=>`<rect x="${62+i*(i===3?31:24)}" y="8" width="11" height="34" fill="${BAND[c]}"/>`).join('')}</svg><figcaption><b>${name}</b><br>${b.slice(0,3).join(', ')}, then gold<br><span class="small">Meter reads ${use}</span></figcaption></figure>`;};
- return `<div class="rescards">${card('220','220Ω','210 to 230')}${card('1k','1kΩ','0.95k to 1.05k')}${card('2.2k','2.2kΩ','2.09k to 2.31k')}${card('330','330Ω (spare)','314 to 346')}${card('100','100Ω (not used)','95 to 105')}</div><p class="small">Read the bands starting from the end the bands are bunched toward; the gold band is always last. Blue-bodied resistors use the same colours.</p>`;
+ const card=(b,blue,name,use)=>{const xs=b.length===5?[60,80,100,120,154]:[62,86,110,141];const body=blue?['#5fb6e6','#2a7fae']:['#e3cf9f','#8c7a4e'];return `<figure><svg viewBox="0 0 220 50" role="img" aria-label="${name} resistor colour bands"><line x1="0" y1="25" x2="220" y2="25" stroke="#9aa0a6" stroke-width="3"/><rect x="45" y="8" width="130" height="34" rx="14" fill="${body[0]}" stroke="${body[1]}"/>${b.map((c,i)=>`<rect x="${xs[i]}" y="8" width="11" height="34" fill="${BAND[c]}"/>`).join('')}</svg><figcaption><b>${name}</b><br>${b.join(', ')}<br><span class="small">Meter reads ${use}</span></figcaption></figure>`;};
+ return `<div class="rescards">${card(RES_BLUE['220'],true,'Blue 220Ω ×3: the ESP32 step-down (step 15)','218 to 222')}${card(RES['220'],false,'Beige 220Ω ×2: backlight (step 4) and LED (step 7)','209 to 231')}${card(RES['1k'],false,'Beige 1kΩ ×1: screen contrast (step 4)','0.95k to 1.05k')}</div><p class="small">Read the bands from the end they are bunched toward; the last band (gold on the beige ones, brown on the blue ones) is the tolerance and sits a little apart. If the bands and the meter disagree, trust the meter.</p>`;
 }
 function fullTable(){
  const rows=[];
  STEPS.forEach((s,i)=>s.items.forEach(it=>{
   if(it.k==='w'&&!it.test)rows.push([i,s.title,nice(it.from),nice(it.to),it.c]);
-  else if(it.k==='r')rows.push([i,s.title,it.v.replace('k','kΩ')+(/k/.test(it.v)?'':'Ω')+' resistor',it.a+' ↔ '+it.b,'']);
+  else if(it.k==='r')rows.push([i,s.title,it.v.replace('k','kΩ')+(/k/.test(it.v)?'':'Ω')+' resistor'+(it.blue?', blue':', beige'),it.a+' ↔ '+it.b,'']);
   else if(it.k==='led')rows.push([i,s.title,'LED long / short leg',it.a+' / '+it.b,'']);
   else if(it.k==='lm35')rows.push([i,s.title,'LM35 left / middle / right (flat face to you)',[it.a,it.b,it.c].join(' / '),'']);
   else if(it.k==='pot')rows.push([i,s.title,'Knob legs',[it.a,it.b,it.c].join(' / '),'']);
